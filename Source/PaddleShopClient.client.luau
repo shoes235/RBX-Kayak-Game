@@ -21,7 +21,7 @@ local remote=shared:WaitForChild("ShopRequest")
 local player=Players.LocalPlayer
 local shop=player.PlayerGui:WaitForChild("SessionHUD"):WaitForChild("ShopPopup")
 local categories=shop:WaitForChild("Categories")
-local drawTab=categories.Daily:Clone()
+local drawTab=categories:FindFirstChild("Draw") or categories.Daily:Clone()
 drawTab.Name="Draw"
 drawTab.Text="DRAW"
 local tabs={categories.Daily,drawTab,categories.Inventory,categories.Cash}
@@ -34,7 +34,7 @@ for index,button in tabs do
 end
 categories.Daily.Text="SHOP"
 drawTab.Parent=categories
-local drawPanel=Instance.new("Frame")
+local drawPanel=shop:FindFirstChild("DrawPanel") or Instance.new("Frame")
 drawPanel.Name="DrawPanel"
 drawPanel.BackgroundTransparency=1
 drawPanel.ZIndex=shop.DailyProducts.ZIndex
