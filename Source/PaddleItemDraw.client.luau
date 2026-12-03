@@ -23,16 +23,21 @@ local function round(o,tint)
  create("UICorner",o,"Corner",{CornerRadius=UDim.new(0,9)})
  create("UIStroke",o,"Outline",{Color=tint or c.Ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 end
+local portrait=false
+local function fontLimit(object,maximum)
+ local limit=create("UITextSizeConstraint",object,"FontLimit",{MinTextSize=8,MaxTextSize=portrait and maximum*2 or maximum})
+ limit:SetAttribute("WideMaximum",maximum)
+end
 local function label(parent,name,text,pos,size,ink)
  local o=create("TextLabel",parent,name,{Text=text,Position=pos,Size=size,BackgroundTransparency=1,
   TextColor3=ink or c.Ink,TextScaled=true,TextWrapped=true,Font=theme.Fonts.Body})
- create("UITextSizeConstraint",o,"FontLimit",{MinTextSize=8,MaxTextSize=20})
+ fontLimit(o,20)
  return o
 end
 local function button(parent,name,text,pos,size,tint)
  local o=create("TextButton",parent,name,{Text=text,Position=pos,Size=size,BackgroundColor3=tint or c.Accent,
   TextColor3=c.Ink,Font=theme.Fonts.Title,TextScaled=true,TextWrapped=true,BorderSizePixel=0})
- create("UITextSizeConstraint",o,"FontLimit",{MinTextSize=8,MaxTextSize=18});round(o,Color3.new(1,1,1))
+ fontLimit(o,18);round(o,Color3.new(1,1,1))
  return o
 end
 local function picture(parent,name,pos,size)
@@ -170,7 +175,7 @@ local function showDetail(box)
  for index,item in items.Items do
   local rate=odds and odds.items[item.Id]
   if rate and rate>0 then
-   local row=frame(results,item.Id,UDim2.new(),UDim2.new(1,-7,0,51))
+   local row=frame(results,item.Id,UDim2.new(),UDim2.new(1,-7,0,portrait and 108 or 51))
    row.LayoutOrder=index;row.BackgroundTransparency=0;row.BackgroundColor3=white
    local icon=picture(row,"Art",s(.01,.04),s(.15,.92));items.applyIcon(icon,item)
    local name=label(row,"Name",item.DisplayName.."  ·  "..rarityNames[item.Rarity].."  "..percent(rate),s(.17,.02),s(.81,.46))
@@ -228,7 +233,7 @@ for index,box in items.Draw.Boxes do
 end
 -- ScrollingFrame scale coordinates use the full canvas. Each set of three occupies one visible page.
 local pages=math.max(1,math.ceil(#items.Draw.Boxes/3))
-home.CanvasSize=UDim2.fromScale(0,pages)
+home.CanvasSize=UDim2.fromScale(0,home.Size.Y.Scale*pages)
 for index,box in items.Draw.Boxes do
  local card=home[box.BoxId]
  card.Position=UDim2.new(((index-1)%3)/3,5,math.floor((index-1)/3)/pages,4)
@@ -282,7 +287,31 @@ accept.Activated:Connect(function()
  Tween:Create(openingModel,TweenInfo.new(.35,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Rotation=0}):Play()
  task.delay(.65,function() if visible() and state=="Opening" and receipt==result then reveal() end end)
 end)
+local wideShopSize,widePanelSize,widePanelPosition=shop.Size,panel.Size,panel.Position
+local function fitLayout(viewport)
+ local compact=visible() and viewport.X<600 and viewport.Y>viewport.X
+ if compact then
+  -- The shared popup scales uniformly to its width. Use the extra portrait height for readable cards.
+  local scale=math.min(1,math.max(1,viewport.X-theme.ViewportMargin)/wideShopSize.X.Offset)
+  local height=math.max(wideShopSize.Y.Offset,math.floor((viewport.Y-72)/scale))
+  shop.Size=UDim2.fromOffset(wideShopSize.X.Offset,height)
+  panel.Position=UDim2.fromOffset(18,120)
+  panel.Size=UDim2.new(1,-36,1,-144)
+ elseif portrait then
+  shop.Size=wideShopSize;panel.Size=widePanelSize;panel.Position=widePanelPosition
+ end
+ if portrait==compact then return end
+ portrait=compact
+ for _,limit in panel:GetDescendants() do
+  if limit:IsA("UITextSizeConstraint") and limit:GetAttribute("WideMaximum") then
+   limit.MaxTextSize=limit:GetAttribute("WideMaximum")*(compact and 2 or 1)
+  end
+ end
+ if state=="Detail" and selected then showDetail(selected) end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() fitLayout(gui.AbsoluteSize) end)
 local function navigation()
+ fitLayout(gui.AbsoluteSize)
  if not visible() then return end
  if receipt then reveal()
  elseif pending then count=pending.Count;showDetail(items.Draw.ById[pending.BoxId]);notice.Text="직전 요청의 결과를 확인하세요."
