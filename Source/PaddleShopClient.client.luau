@@ -26,6 +26,7 @@ local dailyPanel=shop:WaitForChild("DailyProducts")
 local dailyRows={}
 for index=1,8 do dailyRows[index]=dailyPanel:WaitForChild("Slot"..index) end
 local previewRenderer,previewStart,previewId
+local rotatingPreviews={}
 local previewRig
 do
  local character=player.Character or player.CharacterAdded:Wait()
@@ -56,6 +57,7 @@ local function onSale(id)
  return isCurrent() and table.find(rotation.ItemIds,id)~=nil
 end
 local function preview(view,item)
+ rotatingPreviews[view]=nil
  view.World:ClearAllChildren()
  local camera=view:FindFirstChild("PreviewCamera")
  if not camera then camera=Instance.new("Camera");camera.Name="PreviewCamera";camera.FieldOfView=35;camera.Parent=view end
@@ -90,6 +92,9 @@ local function preview(view,item)
  local distance=math.max(size.X,size.Y,size.Z,2)*1.8
  local offset=animation and Vector3.new(0,0,-distance) or Vector3.new(distance*.65,distance*.55,distance)
  camera.CFrame=CFrame.lookAt(cf.Position+offset,cf.Position)
+ if not animation and item.Category~="Victory" and item.Category~="Emote" then
+  rotatingPreviews[view]={Model=clone,Base=clone:GetPivot(),Center=cf.Position,Angle=0}
+ end
  if animation then
   local humanoid=clone:FindFirstChildOfClass("Humanoid")
   if humanoid then humanoid.AutoRotate=false end
@@ -142,11 +147,12 @@ local function rowFor(id)
 end
 local function showcaseOrder(ids)
  local ordered={}
- local slots={Kayak={1},Paddle={2,3},Victory={4,5,6,7,8}}
+ local slots={Kayak={1},Paddle={2,3},Mixed={4,5,6,7,8}}
  local counts={}
  for _,id in ids do
   local item=Catalog.ById[id]
   local category=item and item.Category
+  if category=="Victory" or category=="Emote" or category=="Aura" or category=="Trail" then category="Mixed" end
   local index=(counts[category] or 0)+1
   if slots[category] and slots[category][index] then
    counts[category]=index;ordered[slots[category][index]]=id
@@ -282,7 +288,23 @@ Run.Heartbeat:Connect(function()
  shop.RotationTimer.Text=current and string.format("다음 상품 갱신까지 %02d:%02d:%02d",math.floor(left/3600),math.floor(left/60)%60,left%60)
   or "상품 갱신 중..."
 end)
-Run.PreSimulation:Connect(function()
+Run.PreSimulation:Connect(function(dt)
+ for view,entry in rotatingPreviews do
+  if not entry.Model.Parent or not view:IsDescendantOf(shop) then
+   rotatingPreviews[view]=nil
+  else
+   local visible=shop.Visible
+   local ancestor=view
+   while visible and ancestor~=shop do
+    if ancestor:IsA("GuiObject") and not ancestor.Visible then visible=false end
+    ancestor=ancestor.Parent
+   end
+   if visible then
+    entry.Angle=(entry.Angle+math.rad(shop:GetAttribute("PreviewRotationSpeed") or 30)*dt)%(math.pi*2)
+    entry.Model:PivotTo(CFrame.new(entry.Center)*CFrame.Angles(0,entry.Angle,0)*CFrame.new(-entry.Center)*entry.Base)
+   end
+  end
+ end
  if previewRenderer and previewId and shop.Visible and details.Visible then
   local item=Emotes.ById[previewId];previewRenderer:update(previewId,(os.clock()-previewStart)%item.Duration)
  end

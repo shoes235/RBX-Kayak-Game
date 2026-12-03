@@ -25,7 +25,7 @@ local function copy(v)
  local result={};for k,x in v do result[k]=copy(x) end;return result
 end
 local function settings()
- local c=copy(Config);c.RetryDelay=0;c.CategoryLimits={};c.DefaultCategoryMax=100;c.StrictCategoryLimits=false
+ local c=copy(Config);c.RetryDelay=0;c.CategoryLimits={};c.CategoryGroups=nil;c.DefaultCategoryMax=100;c.StrictCategoryLimits=false
  return c
 end
 local function item(id,rarity,category)

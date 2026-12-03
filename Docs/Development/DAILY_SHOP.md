@@ -63,3 +63,9 @@ ServerScriptService.ShopRotationConfig:
 작업은 codex/shop-card-layout 전용 worktree에서 수행했으며 Studio 적용·실행 검사는 연결된 Studio 한 인스턴스를 사용했다. 운영 게시와 Git 원격 push는 수행하지 않는다.
 
 상점 이모트의 일반 애니메이션 카메라가 +Z(등 뒤)에 있던 문제를 -Z 정면 카메라로 수정했다. 정면 방향 내적 검사와 실제 화면을 확인했고 Studio 클라우드 버전 21에 저장했다. 게시하지 않았다.
+
+### 하단 혼합 상품 구성 후속 변경
+하단 5칸은 아우라(Aura), 트레일(Trail), 이모트(Victory/Emote) 공통 후보에서 희귀도 가중치로 무작위 선정한다. 카약 1개, 패들 2개, 혼합 최대 5개로 총 8칸을 유지한다. CategoryGroups의 합계 제한은 상단 상품 부족 시에도 하단이 5개를 초과하지 않게 한다. 기존 확정 목록은 재추첨하지 않는다.
+현재 Aura/Trail 4종은 ShopAssets 에셋이 없어 IsDailyShopEligible=false이며 임의로 활성화하지 않았다. 승인된 에셋 연결 후 새 목록부터 등장할 수 있다. 검증: 추첨 100 seeds, 재현성, 후보 부족, 하단 상한, 일일 회귀 49개, 기존 UI 34개 및 혼합 슬롯 바인딩 검사를 수행했다.
+
+카약·패들 등 비이모트 3D 미리보기는 자동 회전하며 이모트만 정면 고정한다. ShopPopup.PreviewRotationSpeed 속성(기본 초당 30도)으로 속도를 조절한다. 숨겨진 카드/창은 회전 업데이트하지 않는다. ApplyShopReadability.studio.luau는 기존 UI 작성 스크립트 이후 실행하며 글자 크기와 공간 배치를 확대한다. UI 검사 37개 통과 및 화면 확인 완료.

@@ -3,6 +3,8 @@ task.defer(function()
  local checks={}
  local function check(name,ok) assert(ok,name);table.insert(checks,name) end
  local ok,err=xpcall(function()
+  local mixed=showcaseOrder({"aura_mint","trail_blue","victory_cheer","aura_gold","trail_rainbow","kayak_classic","paddle_default"})
+  check("mixed category slots",mixed[1]=="kayak_classic" and mixed[2]=="paddle_default" and mixed[4]=="aura_mint" and mixed[5]=="trail_blue" and mixed[6]=="victory_cheer" and mixed[7]=="aura_gold" and mixed[8]=="trail_rainbow")
   setTab("Daily");task.wait(1)
   check("daily non-scrolling frame",dailyPanel:IsA("Frame") and not shop.Products.Visible)
   local count=0
@@ -16,7 +18,8 @@ task.defer(function()
   for index,card in dailyRows do
    if card.Visible then
     local category=Catalog.ById[card:GetAttribute("ItemId")].Category
-    check("slot category "..index,category==(index==1 and "Kayak" or index<=3 and "Paddle" or "Victory"))
+    local expected=index==1 and category=="Kayak" or index>=2 and index<=3 and category=="Paddle" or index>=4 and (category=="Victory" or category=="Emote" or category=="Aura" or category=="Trail")
+    check("slot category "..index,expected)
    end
   end
   check("featured kayak",Catalog.ById[dailyRows[1]:GetAttribute("ItemId")].Category=="Kayak")
@@ -34,7 +37,12 @@ task.defer(function()
   inventoryTools.Search.Text="";cycleFilter();task.wait()
   check("category filter",filterIndex==1 and rows.kayak_classic.Visible and not rows.paddle_default.Visible)
   filterIndex=0;inventoryTools.Filter.Text="필터: 전체";render()
-  choose("kayak_classic");check("equip preserved",details.Action.Text=="장착" or details.Action.Text=="해제");closeDetails()
+  choose("kayak_classic");check("equip preserved",details.Action.Text=="장착" or details.Action.Text=="해제")
+  local boat=details.Preview.World:FindFirstChildOfClass("Model")
+  local boatFacing=boat:GetPivot().LookVector;task.wait(.4)
+  check("non emote rotates",boatFacing:Dot(boat:GetPivot().LookVector)<.995)
+  closeDetails()
+  check("larger fonts",dailyRows[1].NameLabel.TextSize==26 and dailyRows[4].Price.TextSize==22 and shop.Categories.Daily.TextSize==28)
   check("selected tab color",shop.Categories.Inventory.BackgroundColor3==shop.Categories.Inventory:GetAttribute("SelectedColor"))
   choose("victory_cheer");task.wait(.5)
   local model=details.Preview.World:FindFirstChildOfClass("Model")

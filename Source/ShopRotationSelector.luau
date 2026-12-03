@@ -43,8 +43,16 @@ function Selector.select(items,config,seed,previousIds)
   for _,item in candidates do
    local limit=config.CategoryLimits[item.Category]
    local maximum=limit and limit.Max or config.DefaultCategoryMax
+   local groupAvailable=true
+   for _,group in config.CategoryGroups or {} do
+    if group.Categories[item.Category] then
+     local total=0
+     for category in group.Categories do total+=counts[category] or 0 end
+     if total>=group.Max then groupAvailable=false;break end
+    end
+   end
    if not picked[item.Id] and (not category or category==item.Category)
-    and (allowPrevious or not previous[item.Id])
+    and groupAvailable and (allowPrevious or not previous[item.Id])
     and (relaxMax and not config.StrictCategoryLimits or (counts[item.Category] or 0)<maximum) then
     groups[item.Rarity]=groups[item.Rarity] or {}
     table.insert(groups[item.Rarity],item)
