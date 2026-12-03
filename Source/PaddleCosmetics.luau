@@ -4,6 +4,39 @@ local assets=shared.ShopAssets
 local Skins=require(shared.MemeKayakCatalog)
 local Cosmetics={}
 
+local teamColorParts = {
+ RacingKayak = {["hull_geom"]=true, ["RacingStripe"]=true, ["RaisedRail"]=true},
+ LogKayak = {["seats_geom"]=true, ["RopeBand"]=true},
+ GhostKayak = {["body_geom"]=true, ["SpectralRib"]=true, ["GhostRail"]=true, ["TatteredPennant"]=true},
+ PirateKayak = {["sail_geom"]=true, ["Sail"]=true},
+ BananaKayak = {["seat_geom"]=true},
+ BathtubKayak = {["bathtub body_geom"]=true},
+ HotdogKayak = {["motor_geom"]=true},
+ ToiletKayak = {["seat ring_geom"]=true, ["cistern_geom"]=true},
+ CardboardKayak = {["packing tape_geom"]=true},
+ CrocodileKayak = {["tail_geom"]=true},
+ WatermelonKayak = {["motor_geom"]=true},
+ CoffinKayak = {["lid_geom"]=true, ["handles_geom"]=true},
+ SushiKayak = {["rice_geom"]=true},
+ SlipperKayak = {["body_geom"]=true},
+ ShoppingCartKayak = {["handle_geom"]=true, ["wheels_geom"]=true},
+ BreadKayak = {["bread loaf_geom"]=true},
+ GoldBananaKayak = {["banana sculpture_geom"]=true},
+ UFOKayak = {["cockpit dome_geom"]=true},
+}
+
+local function applyTeamColor(part, modelName, tint)
+ if not tint then return end
+ local selected = teamColorParts[modelName]
+ if modelName ~= "DuckKayak" and not (selected and selected[part.Name]) and not part:GetAttribute("TeamTint") then return end
+ local appearance = part:FindFirstChildOfClass("SurfaceAppearance")
+ if appearance then
+  appearance.Color = tint
+ else
+  part.Color = tint
+ end
+end
+
 function Cosmetics.asset(id)
  local item=Catalog.ById[id]
  local asset=item and assets:FindFirstChild(item.Asset)
@@ -34,8 +67,10 @@ function Cosmetics.boat(boat)
   local skin=Skins.ById[id]
   local offset=skin and Skins.modelOffset(boat,skin) or asset:GetAttribute("HullOffset") or CFrame.identity
   visual:PivotTo(boat.Hull.CFrame*offset)
+  local tint=boat:GetAttribute("TeamColor")
   for _,part in visual:GetDescendants() do
    if part:IsA("BasePart") then
+    applyTeamColor(part,asset.Name,tint)
     part.Anchored=false;part.Massless=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.RootPriority=-127
     if skin then part.EnableFluidForces=false end
     local motion=part:GetAttribute("CosmeticMotion")

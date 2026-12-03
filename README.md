@@ -32,6 +32,8 @@ Roblox Studio에서 실행하는 1인 및 2인 물리 협동 카약 레이싱 �
 
 ## Studio 구조
 
+레이스에서 스킨 카약은 배정된 팀 색상을 사용한다. 오리배는 전체 파츠, 해적선은 돛, 통나무배는 좌석 등 스킨마다 지정한 부분을 물들인다. 적용 부위는 `Source/PaddleCosmetics.luau`에서 조정하며, 모델의 추가 파츠에 `TeamTint` 속성을 true로 지정할 수도 있다.
+
 - `Workspace.PaddleLobby`에 로비 스폰과 전광판이 있다. `ServerStorage.Maps`의 맵을 라운드 시작 시 `Workspace.PaddlePanic.ActiveMap`에 로드한다. `Workspace.PaddlePanic.Kayaks`는 고정 유지한다. `ServerStorage.PaddlePanicKayak`에서 카약과 좌석을 수정할 수 있다.
 - `StarterGui.PaddleHUD`에서 로비, 경기 및 결과 UI를 편집할 수 있다. 클라이언트의 `PaddleClient`가 입력, HUD 표시와 카메라를 처리한다.
 - `PaddleServer`가 탑승, 입력 권한, 매칭과 경기 상태를 관리한다. `PaddleRace`, `PaddleDisasters`, `PaddleGear`, `PaddleData`가 각 시스템의 판정을 처리한다.
