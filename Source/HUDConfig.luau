@@ -4,6 +4,8 @@ return table.freeze({
  SpeedWorldOffset=Vector3.new(6,2,0),
  SpeedMaxScreenOffset=.22,
  FeedbackSeconds=.18,
+ ItemRollStep=.09,
+ ItemFeedbackSeconds=.8,
  EdgeScaleWidth=760,
  EdgeScaleHeight=600,
  MinimumControlScale=.85,

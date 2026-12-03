@@ -1,7 +1,8 @@
 local Lighting=game:GetService("Lighting")
 local Route=require(script.Parent.PaddleRoute)
-local items={}
-for _,item in require(game.ReplicatedStorage.PaddlePanic.ItemConfig).Items do items[item.Id]=item end
+local itemConfig=require(game.ReplicatedStorage.PaddlePanic.ItemConfig)
+local legacyItems={}
+for _,item in itemConfig.Legacy.Items do legacyItems[item.Id]=item end
 local Modes={}
 Modes.__index=Modes
 function Modes.new(shared,config)
@@ -37,9 +38,17 @@ function Modes:tuning(boat,now)
  local speed,thrust,water,angular=1,1,1,1
  if self.modifier=="Turbo" then speed=self.config.Turbo.Speed;thrust=self.config.Turbo.Thrust end
  if self.modifier=="Slippery" then water=self.config.Slippery.WaterDrag;angular=self.config.Slippery.AngularDrag end
- if now<(boat.boostUntil or 0) then speed*=items.Rocket.SpeedMultiplier;thrust*=items.Rocket.ThrustMultiplier end
- if now<(boat.superUntil or 0) then thrust*=items.SuperPaddle.ThrustMultiplier end
- if now<(boat.slowUntil or 0) then speed*=items.WaterBomb.SpeedMultiplier;thrust*=items.WaterBomb.SpeedMultiplier end
+ if itemConfig.LegacyModes[self.mode] then
+  if now<(boat.boostUntil or 0) then speed*=legacyItems.Rocket.SpeedMultiplier;thrust*=legacyItems.Rocket.ThrustMultiplier end
+  if now<(boat.superUntil or 0) then thrust*=legacyItems.SuperPaddle.ThrustMultiplier end
+  if now<(boat.slowUntil or 0) then speed*=legacyItems.WaterBomb.SpeedMultiplier;thrust*=legacyItems.WaterBomb.SpeedMultiplier end
+ else
+  local items=itemConfig.ById
+  if now<(boat.boostUntil or 0) then thrust*=items.Rocket.EffectParameters.ThrustMultiplier end
+  if now<(boat.superUntil or 0) then thrust*=items.SuperPaddle.EffectParameters.ThrustMultiplier end
+  if now<(boat.slowUntil or 0) then speed*=items.Anchor.EffectParameters.SpeedMultiplier;thrust*=items.Anchor.EffectParameters.SpeedMultiplier end
+  if now<(boat.iceUntil or 0) then angular*=items.Ice.EffectParameters.AngularDrag end
+ end
  if now<(boat.penaltyUntil or 0) then speed*=self.config.Escape.SpeedMultiplier;thrust=0 end
  return speed,thrust,water,angular
 end

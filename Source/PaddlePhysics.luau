@@ -165,10 +165,22 @@ function Physics:outOfBounds(position)
   or position.Z<(map and map:GetAttribute("BoundsMinZ") or config.BoundsMinZ)
   or position.Z>(map and map:GetAttribute("BoundsMaxZ") or config.BoundsMaxZ)
 end
+local function useTube(boat)
+ if not boat or (boat.tubeCharges or 0)<=0 or boat.race.finished or boat.race.dnf then return false end
+ boat.tubeCharges-=1
+ boat.model:SetAttribute("TubeCharges",boat.tubeCharges)
+ boat.model:SetAttribute("TubeBlockedAt",now())
+ return true
+end
+
 function Physics:eject(player,velocity,spin,ignoreProtection)
  local r=self.players[player]
  if not r or r.humanoid.Health<=0 or r.state=="Recovering" or r.state=="Ragdoll" then return false end
  if not ignoreProtection and now()<r.protectedUntil then return false end
+ if useTube(r.boat) then
+  if not r.humanoid.SeatPart then self:board(r,r.boat,r.boat.members[1]==player and 1 or 2) end
+  return false
+ end
  self:detach(r)
  Coop.reset(r.boat)
  r.boat.balanceLast[player]=nil
@@ -189,6 +201,7 @@ function Physics:blockEffect(boat,time)
  if time<(boat.shieldUntil or 0) then return true end
  if (boat.shieldCharges or 0)>0 and time<(boat.shieldExpires or 0) then
   boat.shieldCharges-=1
+  boat.model:SetAttribute("ShieldCharges",boat.shieldCharges)
   boat.model:SetAttribute("ShieldBlockedAt",time)
   return true
  end
@@ -213,6 +226,7 @@ function Physics:apply(target,effect)
  if effect.capsize then
   self:capsize(boat)
  elseif effect.eject then
+  if self:occupied(boat)>0 and useTube(boat) then return end
   for _,player in boat.members do
    local r=self.players[player]
    if r and r.humanoid.SeatPart and r.humanoid.SeatPart:IsDescendantOf(boat.model) then
@@ -224,6 +238,7 @@ function Physics:apply(target,effect)
 end
 function Physics:capsize(boat)
  if boat.capsized then return end
+ if useTube(boat) then self:right(boat);return end
  boat.capsized=true
  boat.capsizes+=1
  boat.capsizedAt=now()

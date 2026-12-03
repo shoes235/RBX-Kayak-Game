@@ -2,6 +2,7 @@ local Players=game:GetService("Players")
 local Http=game:GetService("HttpService")
 local shared=game.ReplicatedStorage:WaitForChild("PaddlePanic")
 local Catalog=require(shared:WaitForChild("ShopCatalog"))
+local RaceItems=require(shared:WaitForChild("ItemConfig"))
 local remote=shared:WaitForChild("ShopRequest")
 local player=Players.LocalPlayer
 local shop=player.PlayerGui:WaitForChild("SessionHUD"):WaitForChild("ShopPopup")
@@ -9,7 +10,17 @@ local assets=shared:WaitForChild("ShopAssets")
 local selected,category,busy,pending=nil,"Kayak",false,nil
 local inventory={Owned={},Equipped={}}
 local rows={}
+local raceRows={}
+local racePreview=shop.Products.Template.Thumbnail:Clone()
+racePreview.Name="RaceItemIcon";racePreview.AnchorPoint=Vector2.new(.5,.5)
+racePreview.Position=UDim2.fromScale(.5,.5);racePreview.Size=UDim2.fromScale(1,1)
+racePreview.ScaleType=Enum.ScaleType.Fit;racePreview.Visible=false;racePreview.Parent=shop.Preview
+local categories=table.clone(Catalog.Categories)
+table.insert(categories,{Id="RaceLoadout",Name="레이스 아이템"})
 local messages={Saved="저장 완료",SessionOnly="장착·구매 완료 (Studio 세션 한정)",SavePending="저장 재시도 중입니다. 재접속 전 저장 완료를 확인하세요.",Busy="저장 중입니다. 잠시 후 다시 시도하세요.",NotReady="데이터 준비 중입니다.",Owned="이미 보유한 상품입니다.",InsufficientCoins="코인이 부족합니다.",AssetPending="외형 검토 중인 상품입니다.",Unavailable="판매 중이 아닙니다.",PaymentUnavailable="결제가 아직 준비되지 않았습니다.",NotOwned="보유하지 않은 상품입니다.",RateLimited="잠시 후 다시 시도하세요."}
+messages.LoadoutFull="다른 아이템을 해제하면 이 아이템을 장착할 수 있습니다."
+messages.AlreadyEquipped="이미 장착한 아이템입니다."
+messages.NotEquipped="장착 중인 아이템이 아닙니다."
 local function preview(view,item)
  view.World:ClearAllChildren()
  local camera=view:FindFirstChild("PreviewCamera")
@@ -35,7 +46,25 @@ local function render()
   row.Visible=item.Category==category and (item.Active or inventory.Owned[id]==true)
   row.State.Text=inventory.Equipped[item.Category]==id and "장착 중" or inventory.Owned[id] and "보유" or ""
  end
+ local loadout=inventory.RaceLoadout or {}
+ for id,row in raceRows do
+  row.Visible=category=="RaceLoadout" and inventory.RaceOwned~=nil and inventory.RaceOwned[id]==true
+  local slot=table.find(loadout,id)
+  row.State.Text=slot and string.format("장착 %d",slot) or "보유"
+ end
  if not selected then return end
+ if category=="RaceLoadout" then
+  local item=RaceItems.ById[selected]
+  shop.ProductName.Text=item.DisplayName
+  shop.Rarity.Text=item.Category
+  shop.Rarity.TextColor3=Catalog.Rarities[item.Rarity]
+  shop.Description.Text=item.Description
+  shop.Price.Text=string.format("장착 %d / %d",#loadout,RaceItems.LoadoutLimit)
+  shop.Action.Text=table.find(loadout,selected) and "해제" or "장착"
+  shop.Action.Active=not busy and inventory.RaceOwned~=nil and inventory.RaceOwned[selected]==true
+  shop.BuyEquip.Visible=false
+  return
+ end
  local item=Catalog.ById[selected]
  shop.ProductName.Text=item.Name
  shop.Rarity.Text=item.Rarity;shop.Rarity.TextColor3=Catalog.Rarities[item.Rarity]
@@ -47,19 +76,37 @@ local function render()
  shop.Action.Active=not busy;shop.BuyEquip.Active=not busy
 end
 local function choose(id)
- selected=id;preview(shop.Preview,Catalog.ById[id]);render()
+ selected=id
+ racePreview.Visible=false
+ if category=="RaceLoadout" then
+  shop.Preview.World:ClearAllChildren()
+  racePreview.Visible=RaceItems.applyIcon(racePreview,RaceItems.ById[id])
+ else preview(shop.Preview,Catalog.ById[id]) end
+ render()
 end
-for order,entry in Catalog.Categories do
+for order,entry in categories do
  local b=shop.Categories.Template:Clone();b.Name=entry.Id;b.Text=entry.Name;b.LayoutOrder=order;b.Visible=true;b.Parent=shop.Categories
  b.Activated:Connect(function()
   category=entry.Id
   local first
-  for _,item in Catalog.Items do if item.Category==category and (item.Active or inventory.Owned[item.Id]) then first=item.Id;break end end
-  selected=nil;shop.Preview.World:ClearAllChildren()
+  if category=="RaceLoadout" then
+   for _,item in RaceItems.Items do if inventory.RaceOwned and inventory.RaceOwned[item.Id] then first=item.Id;break end end
+  else
+   for _,item in Catalog.Items do if item.Category==category and (item.Active or inventory.Owned[item.Id]) then first=item.Id;break end end
+  end
+  selected=nil;racePreview.Visible=false;shop.Preview.World:ClearAllChildren()
   shop.ProductName.Text="등록된 상품이 없습니다.";shop.Description.Text="";shop.Rarity.Text="";shop.Price.Text=""
   shop.Action.Visible=first~=nil;shop.BuyEquip.Visible=false
   if first then choose(first) else render() end
  end)
+end
+for order,item in RaceItems.Items do
+ local row=shop.Products.Template:Clone()
+ row.Name=item.ItemId;row.LayoutOrder=order;row.NameLabel.Text=item.DisplayName
+ row.NameLabel.TextColor3=Catalog.Rarities[item.Rarity];row.Price.Text=item.Category
+ row.Thumbnail.Visible=RaceItems.applyIcon(row.Thumbnail,item)
+ row.Parent=shop.Products;raceRows[item.Id]=row
+ row.Activated:Connect(function() if not busy then choose(item.Id) end end)
 end
 for _,item in Catalog.Items do
  local row=shop.Products.Template:Clone();row.Name=item.Id;row.LayoutOrder=item.SortOrder
@@ -86,6 +133,11 @@ local function purchase(equip)
 end
 shop.Action.Activated:Connect(function()
  if not selected or busy then return end
+ if category=="RaceLoadout" then
+  local equipped=table.find(inventory.RaceLoadout or {},selected)
+  send(equipped and "UnequipRaceItem" or "EquipRaceItem",selected,false)
+  return
+ end
  local item=Catalog.ById[selected]
  if inventory.Owned[selected] then send(inventory.Equipped[item.Category]==selected and "Unequip" or "Equip",selected,false)
  else purchase(false) end
