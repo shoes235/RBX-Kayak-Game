@@ -176,6 +176,10 @@ local function launch(player, partner, startsAt, lane)
  Rewards.begin(boat)
  boat.model:SetAttribute("RaceStatus","Racing")
  boat.hull.Anchored=true
+ for _,member in boat.members do
+  member.Character.Humanoid.JumpHeight=0
+  member.Character.Humanoid.JumpPower=0
+ end
  boat.model:SetAttribute("PartnerConnected",partner~=nil)
  boat.model:SetAttribute("Mode",partner and "Duo" or "Solo")
  kayaks[player] = boat
