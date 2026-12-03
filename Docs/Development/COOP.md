@@ -45,3 +45,12 @@ PaddleServer 끝에 Tests/CoopPlaytest.hook.luau의 임시 Studio 전용 실행�
 결과 원본은 Tests/CoopPlaytest.results.json에 있다. 고지연·패킷 손실, 실제 모바일 멀티터치, 전체 코스 장시간 자연 주행은 이번 변경에서 검증하지 않았다. Studio의 기존 asset 203785492 타입 경고는 남아 있다.
 
 Paddle Panic.rbxl에 저장했고 변경 전 파일은 Paddle Panic.before-coop.rbxl로 보존했다. 게시·Git commit·push는 하지 않았다.
+# 16종 통합 파일의 듀오 회귀 검증 (2026-12-03)
+
+대상은 별도로 편집 중인 `패들패닉-통합.rbxl`이다. 이 파일의 아이템 16종을 유지하려면 Edit 모드에서 `Tools/InstallPickupSeatGuard.studio.luau`, `Tools/InstallDuoReconnect.studio.luau`, `Tools/InstallUIVisualMotionSoundBinding.studio.luau`를 적용한다. 설치기는 대상 소스를 확인하고 필요한 구간만 수정한다.
+
+전용 Studio 사본에서 SessionConfig의 StudioServerType을 DUO로 설정하고 DataConfig.StudioSessionOnly를 확인한다. ServerStorage에 DuoCyclePlaytest, DuoPickupRuntime, DuoReconnectRuntime 테스트 모듈을 넣고 PaddleServer 끝에 해당 테스트 훅을 붙인다. 클라이언트는 SpectatorPlaytest.client와 SpectatorTest 리모트를 사용한다. 테스트 훅은 원본 파일에 넣지 않는다.
+
+- `ExecuteMultiplayerTestAsync(4,"DuoCycleFour")`에서 두 듀오의 실제 패들 입력, 장착품별 지급, 완주 관전, 결과 및 다음 경기 배정을 검사한다. 순위 전환을 반복 검증하기 위해 서버가 보트를 체크포인트 전후로 이동시킨다.
+- `ExecuteMultiplayerTestAsync(5,"DuoMidraceReconnect")`에서는 네 명이 경기하고 한 명은 로비에서 대기한다. 한 명이 접속을 종료하면 파트너가 양쪽을 조종한다. 다른 사용자의 좌석 접근이 거부되는지 먼저 확인하고, 테스트 서버에서만 예약 키를 치환해 원래 복귀 함수의 재탑승과 중복 청구 방지를 검사한다.
+- 경기 중 StudioTestService로 새 클라이언트 프로세스를 추가하는 경로에서 로컬 Studio 서버의 네이티브 비정상 종료가 관찰됐다. 실제 동일 계정의 네트워크 재접속은 미검증이다. 라운드 결과에서 새 클라이언트를 추가하는 경로는 별도로 실행했다.

@@ -1,0 +1,81 @@
+{
+  "joins": [
+    -1,
+    -2,
+    -3,
+    -4,
+    -5
+  ],
+  "returnedUserId": -6,
+  "clients": {
+    "Player2": {
+      "visible": true,
+      "spectating": true,
+      "paddles": false,
+      "progress": "#2  ·  Checkpoints 1 / 24",
+      "finite": true,
+      "item": false,
+      "up": 0.9271838068962097,
+      "team": "Player4 + Player1",
+      "target": "-4",
+      "camera": "Enum.CameraType.Scriptable",
+      "results": false
+    },
+    "Player5": {
+      "visible": true,
+      "spectating": true,
+      "paddles": false,
+      "progress": "#2  ·  Checkpoints 1 / 24",
+      "finite": true,
+      "item": false,
+      "up": 0.9271838068962097,
+      "team": "Player4 + Player1",
+      "target": "-4",
+      "camera": "Enum.CameraType.Scriptable",
+      "results": false
+    }
+  },
+  "checks": [
+    "Player1 lobby controls outside spectator mode",
+    "Player2 lobby controls outside spectator mode",
+    "Player3 lobby controls outside spectator mode",
+    "Player4 lobby controls outside spectator mode",
+    "Player5 lobby controls outside spectator mode",
+    "Player4 stroke accepted",
+    "Player1 stroke accepted",
+    "Player2 stroke accepted",
+    "Player3 stroke accepted",
+    "collect Rocket from eligible rider",
+    "collect WaterShield from eligible rider",
+    "pickup alternates back to first seat",
+    "collect WaterShield from eligible rider",
+    "rank switches following ordered gate crossings",
+    "surviving racer keeps original boat and progress",
+    "remaining racer can paddle the vacant side",
+    "unrelated client cannot take reserved seat",
+    "team and course restored",
+    "restored second seat submits valid strokes",
+    "Player2 spectates active team",
+    "Player5 spectates active team",
+    "Player1 received result",
+    "Player2 received result",
+    "Player4 received result",
+    "Player5 received result",
+    "previous boats removed",
+    "newly connected client enters round two",
+    "Player1 second-round assignment",
+    "Player2 second-round assignment",
+    "Player4 second-round assignment",
+    "Player6 second-round assignment"
+  ],
+  "ok": true,
+  "reconnect": {
+    "joinedUserId": -5,
+    "seat": 2,
+    "sameNetworkIdentity": false,
+    "departedUserId": -3,
+    "branch": "production handler with test-only reservation-key substitution"
+  },
+  "sameIdentity": false,
+  "leftUserId": -5
+}
