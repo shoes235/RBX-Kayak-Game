@@ -91,3 +91,14 @@ ShopAssets 아래 Asset 이름을 참조한다. 신규 아트는 사용자의 �
 3. 쓰기 권한과 API Services가 준비되면 별도 테스트 키로 실제 저장·재접속을 검증한다.
 
 Git은 master에 최초 커밋이 없는 상태이며 기존 파일 전체가 untracked다. 커밋·푸시는 수행하지 않았다.
+
+## 상품 이미지 등록과 카드 표시 (2026-12-03)
+
+카탈로그는 모든 상품을 등록한 뒤 `ProductArt`에서 상품 ID를 찾아 `Thumbnail`, `ThumbnailRectSize`, `ThumbnailRectOffset`을 채운다. 독립 이미지의 기존 Thumbnail도 지원한다. 일일 상점과 인벤토리 카드는 같은 영역을 표시하고, 상세 보기는 기존 모델·모션을 재생한다. 이미지 등록은 상품의 활성 상태, 가격, 소유권과 독립적이다.
+
+- Studio에서 원본 모델의 메시와 텍스처를 읽을 수 있으면 `Tools/RenderProductPixels.luau`로 256×256 RGB를 렌더한다. R6 패들 동작은 `PoseProductClip.luau`, 승리 연출은 `PoseVictoryProduct.luau`로 대표 자세를 만든다. 지원하지 않는 도형과 입자·트레일은 실제 모델 캡처 또는 원본 효과 데이터로 별도 검수한다.
+- RGB 버퍼는 `Tools/pack_product_images.py`에 파일명 순서를 전달해 4열 PNG로 묶는다. 이미 정사각형 PNG인 경우 파일명을 상품 ID로 두고 `BuildProductAtlas.ps1 -InputDirectory <폴더> -OutputPng <새 파일>`의 출력 JSON을 저장한다. 좌상단부터 오른쪽으로 읽는 순서가 상품 순서다.
+- 이미지와 상품별 타일을 검수한 후 ForgeGUI 무료 업로드 승인, 전송, 등록, artifact_publish, publication_status 순으로 처리한다. 게시 상태가 ready이고 Roblox 이미지 ID가 발급되면 `RegisterProductAtlas.ps1 -AssetId <숫자> -LayoutJson <배치 JSON>`으로 매핑을 추가한다. 변경된 ProductArt 모듈을 Studio 사본에 동기화한다.
+- `Tests/ShopProductArt.studio.luau`로 상품 ID, 타일 중복, 활성 상품 누락을 검증한다. 실제 이미지 다운로드와 모바일 표시 상태는 별도로 플레이 모드에서 검사한다.
+
+토스터 카약과 뒤집개 패들을 포함해 등록 상품 84종(활성 46종)의 Thumbnail을 확인했다. 기존 나무 패들 단독 이미지와 아틀라스를 함께 사용한다. 일일 카드 8개의 실제 타일과 희귀도, 사운드 설정 3종, 아이템 모델 5종의 생성·정리를 전용 Studio에서 검사했다. PC와 iPhone 13 가로 상점 캡처는 Tests/Screenshots/CatalogPC.jpg와 CatalogMobile.jpg에 있다. 테스트는 모바일 에뮬레이터에서 수행했다.

@@ -22,7 +22,7 @@ local function bind(o)
  if not screen or not screens[screen.Name] then return end
  local ancestor=o.Parent
  while ancestor and ancestor~=screen do if ancestor:GetAttribute("VisualExit") then return end;ancestor=ancestor.Parent end
- local button=o:IsA("GuiButton") and o.Name~="Dim"
+ local button=o:IsA("GuiButton") and o.Name~="Dim" and o.Name~="SettingsOverlay"
  local popup=popups[o.Name] and o.Parent==screen
  local feedback=(o.Name=="Countdown" or o.Name=="Notice") and screen.Name=="RacePresentation"
   or o.Name=="Warning" and screen.Name=="PaddleHUD"

@@ -37,6 +37,8 @@ local rows={
  {"aura_mint","Mint Aura","A soft mint glow surrounds your character.","Aura","Rare",800,"MintAura"},
  {"aura_gold","Gold Aura","Golden particles float around your character.","Aura","Legendary",1500,"GoldAura"},
  {"title_conqueror","River Conqueror","A title displayed above your character.","Title","Epic",1500,""},
+ {"kayak_toaster","토스터 카약","두 조각의 토스트와 함께 물길을 누비는 카약입니다.","Kayak","Epic",1200,"ToasterKayak"},
+ {"paddle_spatula","뒤집개 패들","양 끝의 슬롯이 뚫린 금속 뒤집개로 물을 저어요.","Paddle","Rare",700,"SpatulaPaddle"},
 }
 for _,category in Catalog.Categories do Catalog.ByCategory[category.Id]=category end
 for order,row in rows do
@@ -49,4 +51,13 @@ end
 -- Robux entries must supply real ProductId/PassId and a server receipt handler.
 -- Unknown payment types are deliberately rejected by the coin purchase path.
 require(script.Parent.MemeKayakCatalog).register(Catalog,script.Parent:FindFirstChild("ShopAssets"))
+local art = require(script.Parent.ProductArt)
+for _, item in Catalog.Items do
+	local entry = art[item.Id]
+	if entry then
+		item.Thumbnail = entry.Image
+		item.ThumbnailRectOffset = entry.Offset
+		item.ThumbnailRectSize = entry.Size
+	end
+end
 return Catalog

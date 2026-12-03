@@ -6,6 +6,8 @@ local assets=shared:WaitForChild('VisualAssets'):WaitForChild('Effects')
 local boats=workspace:WaitForChild('PaddlePanic'):WaitForChild('Kayaks')
 local player=Players.LocalPlayer
 local ui=player.PlayerGui:WaitForChild('RacePresentation')
+local startLights=ui.Countdown:FindFirstChild('StartLights')
+local raceAudio=game:GetService('SoundService'):WaitForChild('RaceEffects')
 local terrain=workspace.Terrain
 local parameters=RaycastParams.new()
 parameters.FilterType=Enum.RaycastFilterType.Include
@@ -13,7 +15,7 @@ parameters.FilterDescendantsInstances={terrain}
 parameters.IgnoreWater=false
 local players,boatEffects={},{}
 local phase,noticeUntil,lastCheckpoint,lastBoat=nil,0,nil,nil
-local lastImpact,lastFinish=0,nil
+local lastImpactAt,lastFinish=0,nil
 local cameraState,shakeUntil=nil,0
 local lastSpeed=0
 
@@ -87,6 +89,10 @@ RunService.Heartbeat:Connect(function(dt)
     local water=waterAt(tip.WorldPosition)
     if water and tip.WorldPosition.Y<=water.Y+1 then
      emitAt(r.splash,water,config.StrokeSplashCount);r.pending=false
+     if p==player then
+      local ownBoat=boats:FindFirstChild(player:GetAttribute('Boat') or '')
+      if ownBoat and ownBoat:GetAttribute('Mode')=='Solo' then raceAudio.PaddleStroke:Play() end
+     end
      gear:SetAttribute('LastSplashPosition',water)
     end
    end
@@ -111,7 +117,7 @@ RunService.Heartbeat:Connect(function(dt)
   end
  end
  local b=boats:FindFirstChild(player:GetAttribute('Boat') or '')
- if b~=lastBoat then lastBoat=b;lastCheckpoint=b and b:GetAttribute('Checkpoint');lastImpact=0;lastFinish=nil end
+ if b~=lastBoat then lastBoat=b;lastCheckpoint=b and b:GetAttribute('Checkpoint');lastImpactAt=b and b:GetAttribute('LastImpactAt') or 0;lastFinish=nil end
  ui.Crew.Visible=b~=nil and phase=='Playing' and not player:GetAttribute('Spectating')
  if b then
   local status={}
@@ -130,12 +136,37 @@ RunService.Heartbeat:Connect(function(dt)
   lastCheckpoint=cp
   local finish=b:GetAttribute('FinishTime')
   if finish and finish~=lastFinish then lastFinish=finish;ui.Notice.Text='FINISH!  #'..tostring(b:GetAttribute('Rank') or 1);noticeUntil=now+3 end
-  local impact=b:GetAttribute('LastImpact') or 0
-  if impact~=lastImpact then if impact>0 then shakeUntil=os.clock()+config.ShakeDuration end;lastImpact=impact end
+  local impactAt=b:GetAttribute('LastImpactAt') or 0
+  if impactAt~=lastImpactAt then
+   lastImpactAt=impactAt
+   if phase=='Playing' and (b:GetAttribute('LastImpact') or 0)>0 then
+    shakeUntil=os.clock()+config.ShakeDuration
+    local hull=b:FindFirstChild('Hull')
+    local cosmetic=hull and hull:FindFirstChild('CosmeticImpactSound')
+    if hull and not (cosmetic and cosmetic:IsA('Sound') and cosmetic.SoundId~='') and player:GetAttribute('PaddleState')~='Ragdoll' then
+     raceAudio.HullImpact:Play()
+    end
+    local r=players[player]
+    if hull and r then
+     local bow=hull.Position+hull.CFrame.LookVector*hull.Size.Z*.45
+     local water=waterAt(bow)
+     if water then emitAt(r.splash,water,config.StrokeSplashCount*2) end
+    end
+   end
+  end
  end
  ui.Notice.Visible=now<noticeUntil
  ui.Countdown.Visible=phase=='Starting' and b~=nil
- if ui.Countdown.Visible then ui.Countdown.Text=tostring(math.max(1,math.ceil((shared:GetAttribute('PhaseUntil') or now)-now))) end
+ if ui.Countdown.Visible then
+  local seconds=math.max(1,math.ceil((shared:GetAttribute('PhaseUntil') or now)-now))
+  ui.Countdown.Text=tostring(seconds)
+  if startLights then
+   startLights.Visible=seconds<=3
+   if startLights.Visible then
+    for i=1,3 do startLights['Lamp'..i].BackgroundTransparency=i<=4-seconds and 0 or .78 end
+   end
+  end
+ end
 end)
 
 -- Add presentation after the native camera; spectator owns its camera completely.

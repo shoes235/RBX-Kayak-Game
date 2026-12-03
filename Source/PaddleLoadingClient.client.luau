@@ -61,7 +61,7 @@ local function renderIntroduction()
   row.Visible=true;row.Parent=card.Hazards
  end
  card.Hero.Thumbnail.Image=data.ThumbnailImageId or ""
- card.Hero.Thumbnail.Visible=false
+ card.Hero.Thumbnail.Visible=card.Hero.Thumbnail.Image~=""
  card.Hero.MapView.Visible=not card.Hero.Thumbnail.Visible
  card.Hero.Caption.Text=card.Hero.Thumbnail.Visible and "COURSE PREVIEW" or "Preparing the course preview"
  if previewWorld then previewWorld:Destroy();previewWorld=nil end
@@ -83,6 +83,7 @@ local function mapPreview()
  previewSize=size
  camera.FieldOfView=config.PreviewFieldOfView;camera.Parent=viewport;viewport.CurrentCamera=camera
  previewCamera=camera;previewWorld=world;world.Parent=viewport
+ card.Hero.Thumbnail.Visible=false;viewport.Visible=true
  card.Hero.Caption.Text="3D TRACK · FULL COURSE"
 end
 local function beginLoad()

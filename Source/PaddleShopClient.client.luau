@@ -65,7 +65,12 @@ for _,item in Catalog.Items do
  local row=shop.Products.Template:Clone();row.Name=item.Id;row.LayoutOrder=item.SortOrder
  row.NameLabel.Text=item.Name;row.NameLabel.TextColor3=Catalog.Rarities[item.Rarity]
  row.Price.Text=item.Default and "FREE" or tostring(item.Price).." COINS"
- if item.Thumbnail~="" then row.Thumbnail.Image=item.Thumbnail;row.Thumbnail.Visible=true else preview(row.Preview,item) end
+ if item.Thumbnail~="" then
+   row.Thumbnail.Image=item.Thumbnail
+   row.Thumbnail.ImageRectSize=item.ThumbnailRectSize or Vector2.zero
+   row.Thumbnail.ImageRectOffset=item.ThumbnailRectOffset or Vector2.zero
+   row.Thumbnail.Visible=true
+ else preview(row.Preview,item) end
  row.Parent=shop.Products;rows[item.Id]=row
  row.Activated:Connect(function() if not busy then choose(item.Id) end end)
 end
