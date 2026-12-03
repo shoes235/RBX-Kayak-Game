@@ -10,7 +10,11 @@ local function play(sound)
 end
 
 local function bind(object)
- if object:IsA("GuiButton") then object.Activated:Connect(function() play(clickSound) end) end
+ if object:IsA("GuiButton") then
+  object.Activated:Connect(function()
+   if not object:GetAttribute("OwnsClickSound") then play(clickSound) end
+  end)
+ end
 end
 
 for _,object in player:WaitForChild("PlayerGui"):GetDescendants() do bind(object) end

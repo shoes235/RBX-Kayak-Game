@@ -1,7 +1,7 @@
 -- The store owns tab navigation. This controller owns quotes, confirmation and receipts.
 local Players=game:GetService("Players")
 local Http=game:GetService("HttpService")
-local Tween=game:GetService("TweenService")
+
 local shared=game.ReplicatedStorage:WaitForChild("PaddlePanic")
 local items=require(shared:WaitForChild("ItemConfig"))
 local theme=require(shared:WaitForChild("UITheme"))
@@ -84,11 +84,13 @@ local quantity=button(detail,"Quantity","",s(.02,.82),s(.22,.16),paper)
 local accept=button(detail,"ConfirmPurchase","",s(.26,.82),s(.72,.16),c.Accent)
 local reelPage=frame(panel,"Reel",s(.012,.115),s(.976,.855))
 reelPage.BackgroundTransparency=0;reelPage.BackgroundColor3=paper;round(reelPage,white)
+reelPage.Active=true
 local reelWash=create("UIGradient",reelPage,"Wash",{Rotation=90})
 local reelTitle=label(reelPage,"BoxName","",s(.04,.035),s(.92,.13),nil,26)
 reelTitle.Font=Enum.Font.GothamBlack
 local reelHost=frame(reelPage,"Track",s(.025,.19),s(.95,.58))
-local progressLabel=label(reelPage,"ProgressLabel","",s(.045,.80),s(.48,.09))
+accept:SetAttribute("OwnsClickSound",true)
+local progressLabel=label(reelPage,"ProgressLabel","추첨 중...",s(.045,.80),s(.48,.09))
 progressLabel.TextXAlignment=Enum.TextXAlignment.Left
 local progressTrack=frame(reelPage,"ProgressBar",s(.045,.91),s(.56,.026))
 progressTrack.BackgroundTransparency=0;progressTrack.BackgroundColor3=c.Ink:Lerp(white,.8)
@@ -101,28 +103,36 @@ local reel=require(shared:WaitForChild("DrawReel")).new(reelHost)
 local function updateProgress()
  local progress=math.clamp(reelHost:GetAttribute("Progress") or 0,0,1)
  progressFill.Size=s(progress,1)
- progressLabel.Text=string.format("진행률  %d%%",math.floor(progress*100+.5))
+
 end
 reelHost:GetAttributeChangedSignal("Progress"):Connect(updateProgress)
 
-local award=frame(panel,"Result",s(.012,.115),s(.976,.855))
-award.BackgroundColor3=white;award.BackgroundTransparency=0;round(award,white)
-local resultWash=create("UIGradient",award,"Wash",{Rotation=90})
-local acquired=label(award,"Heading","ITEM ACQUIRED",s(.13,.02),s(.74,.10),nil,26)
-acquired.Font=Enum.Font.GothamBlack
-local counter=label(award,"Counter","",s(.81,.035),s(.16,.06))
-counter.TextXAlignment=Enum.TextXAlignment.Right
-local art=picture(award,"Art",s(.29,.135),s(.42,.37))
-local particles=frame(award,"Particles",s(.20,.13),s(.60,.38))
-local badge=label(award,"New","NEW",s(.60,.145),s(.10,.075),c.Ink)
-badge.BackgroundTransparency=0;badge.BackgroundColor3=c.Accent;badge.Font=Enum.Font.GothamBlack;round(badge,white)
-local awardName=label(award,"Name","",s(.07,.49),s(.86,.105),nil,27)
-awardName.Font=Enum.Font.GothamBlack
-local awardRarity=label(award,"Rarity","",s(.37,.61),s(.26,.075))
-awardRarity.Font=Enum.Font.GothamBlack;awardRarity.BackgroundTransparency=0;round(awardRarity,white)
-local effect=label(award,"Effect","",s(.075,.70),s(.85,.11))
-local finish=button(award,"Done","확인",s(.08,.835),s(.40,.13),c.Accent)
-local inventoryButton=button(award,"Inventory","인벤토리 보기",s(.52,.835),s(.40,.13),white)
+local award=frame(panel,"Result",s(.008,.006),s(.984,.982))
+award.Active=true
+award.BackgroundColor3=white;award.BackgroundTransparency=0;award.ClipsDescendants=true;round(award,white)
+create("UIGradient",award,"Wash",{Rotation=90})
+local acquired=label(award,"Heading","ITEM ACQUIRED",s(.5,.078),s(.78,.14),nil,48)
+acquired.AnchorPoint=Vector2.new(.5,.5);acquired.Font=Enum.Font.GothamBlack;acquired.ZIndex=7
+local counter=label(award,"Counter","",s(.83,.014),s(.145,.058))
+counter.TextXAlignment=Enum.TextXAlignment.Right;counter.ZIndex=8
+local art=picture(award,"Art",s(.5,.373),s(.76,.50))
+art.AnchorPoint=Vector2.new(.5,.5);art.ZIndex=4
+local badge=label(award,"New","NEW",s(.67,.17),s(.12,.078),c.Ink)
+badge.BackgroundTransparency=0;badge.BackgroundColor3=c.Accent;badge.Font=Enum.Font.GothamBlack
+badge.ZIndex=6;badge.Rotation=6;round(badge,white)
+local info=frame(award,"InfoPaper",s(.045,.623),s(.91,.224))
+info.BackgroundColor3=paper;info.BackgroundTransparency=.09;info.ZIndex=2;round(info,white)
+local awardName=label(award,"Name","",s(.07,.63),s(.86,.078),nil,30)
+awardName.Font=Enum.Font.GothamBlack;awardName.ZIndex=5
+local awardRarity=label(award,"Rarity","",s(.38,.712),s(.24,.054),white)
+awardRarity.Font=Enum.Font.GothamBlack;awardRarity.ZIndex=5;round(awardRarity,white)
+local effect=label(award,"Effect","",s(.07,.769),s(.86,.072),nil,19)
+effect.ZIndex=5
+local finish=button(award,"Done","확인",s(.06,.868),s(.49,.106),c.Accent)
+local inventoryButton=button(award,"Inventory","인벤토리 보기",s(.57,.868),s(.37,.106),white)
+finish.ZIndex=5;inventoryButton.ZIndex=5
+
+local resultSound=require(shared:WaitForChild("DrawResultAudio")).new()
 local inventoryRequested=panel:WaitForChild("OpenRaceInventory")
 local cards={}
 local data,selected,pending,receipt={},nil,nil,nil
@@ -157,6 +167,7 @@ end
 local function setPage(page)
  state=page;home.Visible=page=="Home";detail.Visible=page=="Detail"
  reelPage.Visible=page=="Opening";award.Visible=page=="Result"
+ header.Visible=not award.Visible;currency.Visible=not award.Visible;purse.Visible=not award.Visible
  notice.Visible=home.Visible or detail.Visible
 end
 local function addPreview(view,box)
@@ -315,59 +326,33 @@ quantity.Activated:Connect(function()
  count=count==1 and 10 or 1
  showDetail(selected)
 end)
-local particleTweens={}
-local function clearParticles()
- for image,tween in particleTweens do
-  particleTweens[image]=nil;tween:Cancel();tween:Destroy();image:Destroy()
- end
-end
-local function celebrate(rarity)
- clearParticles()
- local tint=rarityColors[rarity] or c.Main
- local count=3+(table.find(rarities,rarity) or 1)
- for index=1,count do
-  local angle=(index-.4)*2*math.pi/count
-  local dx,dy=math.cos(angle),math.sin(angle)
-  local spark=picture(particles,"Spark",s(.5+.10*dx,.5+.15*dy),s(.09,.17))
-  spark.AnchorPoint=Vector2.new(.5,.5);spark.ImageColor3=tint
-  spark.Image="rbxasset://textures/particles/sparkles_main.dds"
-  local tween=Tween:Create(spark,TweenInfo.new(.48,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),
-   {Position=s(.5+.43*dx,.5+.44*dy),ImageTransparency=1,Rotation=35*dx})
-  particleTweens[spark]=tween
-  tween.Completed:Once(function()
-   if particleTweens[spark]~=tween then return end
-   particleTweens[spark]=nil;spark:Destroy();tween:Destroy()
-  end)
-  tween:Play()
- end
-end
+local resultView=require(shared:WaitForChild("DrawResultPresentation")).new(award,rarityColors)
 local function reveal(animate)
  if not alive or not visible() or not receipt then return end
  local id=receipt.Items[resultIndex]
  local item=items.ById[id]
- if not item then
-  warn("Unknown item in confirmed draw receipt",id)
-  setPage("Result");award:SetAttribute("RewardItemId",id)
-  art.Visible=false;badge.Visible=false;awardName.Text=tostring(id)
-  awardRarity.Visible=false;effect.Text="획득 기록은 인벤토리에서 확인할 수 있습니다."
+ local hasArt,isNew=false,false
+ resultSound:stop()
+ setPage("Result");award:SetAttribute("RewardItemId",id)
+ awardRarity.Visible=item~=nil
+ if item then
+  hasArt=items.applyIcon(art,item)
+  -- Owned items are excluded from the pre-purchase quote, including on receipt retries.
+  isNew=(receiptOdds[id] or 0)>0 and table.find(receipt.Items,id)==resultIndex
+  awardName.Text=item.DisplayName
+  effect.Text=isNew and item.Description or item.Description.." · 보유 아이템은 중복 지급되지 않습니다."
+  awardRarity.Text=rarityNames[item.Rarity] or item.Rarity
  else
-  setPage("Result");award:SetAttribute("RewardItemId",id)
-  local tint=rarityColors[item.Rarity] or c.Main
-  resultWash.Color=ColorSequence.new(white,tint:Lerp(white,.78))
-  award.Outline.Color=tint
-  art.Visible=true;items.applyIcon(art,item)
-  -- The pre-purchase quote excludes owned items. A retry keeps that same quote.
-  local first=table.find(receipt.Items,id)
-  badge.Visible=receiptOdds[id]~=nil and first==resultIndex
-  awardName.Text=item.DisplayName;effect.Text=item.Description
-  awardRarity.Visible=true;awardRarity.Text=rarityNames[item.Rarity] or item.Rarity
-  awardRarity.BackgroundColor3=tint:Lerp(white,.50);awardRarity.Outline.Color=tint
-  if animate then celebrate(item.Rarity) end
+  warn("Unknown item in confirmed draw receipt",id)
+  awardName.Text=tostring(id);effect.Text="획득 기록은 인벤토리에서 확인할 수 있습니다."
  end
  counter.Text=#receipt.Items>1 and string.format("%d / %d",resultIndex,#receipt.Items) or ""
  finish.Text=resultIndex<#receipt.Items and "다음 아이템" or "확인"
+ resultView:show(item and item.Rarity or "Common",isNew,hasArt,animate)
+ if animate and item then resultSound:play(item.Rarity) end
 end
 local function presentReceipt()
+ resultView:cancel();resultSound:stop()
  local confirmed=receipt
  local box=items.Draw.ById[confirmed.BoxId]
  if not box or not items.ById[confirmed.Items[1]] then reveal(false);return end
@@ -376,15 +361,15 @@ local function presentReceipt()
  reelWash.Color=ColorSequence.new(white,box.ThemeColor:Lerp(white,.64))
  reelPage.Outline.Color=box.ThemeColor;progressFill.BackgroundColor3=box.ThemeColor
  updateProgress()
- reel:play(confirmed.Items[1],receiptOdds,function()
-  if receipt==confirmed and state=="Opening" then reveal(true) end
+ reel:play(confirmed.Items[1],receiptOdds,function(skipped)
+  if receipt==confirmed and state=="Opening" then reveal(not skipped) end
  end)
 end
 skip.Activated:Connect(function()
  if state=="Opening" and visible() then reel:skip() end
 end)
 local function dismiss()
- clearParticles();reel:cancel();receipt=nil;receiptOdds={};resultIndex=1
+ resultView:cancel();resultSound:stop();reel:cancel();receipt=nil;receiptOdds={};resultIndex=1
  award:SetAttribute("RewardItemId",nil)
  setPage("Home");notice.Text="인벤토리에서 레이스 아이템을 장착할 수 있습니다.";refresh()
 end
@@ -402,6 +387,7 @@ accept.Activated:Connect(function()
  if not pending then
   local odds=data.BoxOdds and data.BoxOdds[selected.BoxId]
   if not odds or odds.remaining<count or balance()<items.Draw.price(selected,count) then refresh();return end
+  resultSound:confirm()
   pending={Id=Http:GenerateGUID(false),BoxId=selected.BoxId,Count=count,Revision=data.Revision,Odds=table.clone(odds.items)}
  end
  busy=true;notice.Text="구매를 확인하고 있습니다…";refresh()
@@ -454,7 +440,7 @@ local function navigation()
  if show==shown then return end
  shown=show
  if not show then
-  reel:cancel();clearParticles()
+  reel:cancel();resultView:cancel();resultSound:stop()
   return
  end
  if receipt then reveal(false)
@@ -466,7 +452,7 @@ local function teardown()
  if not alive then return end
  alive=false
  for _,connection in connections do connection:Disconnect() end
- clearParticles();reel:destroy()
+ resultView:destroy();resultSound:destroy();reel:destroy()
  for _,object in {header,currency,purse,home,notice,detail,reelPage,award} do object:Destroy() end
 end
 table.insert(connections,script.Destroying:Once(teardown))

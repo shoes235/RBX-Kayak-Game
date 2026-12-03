@@ -1,0 +1,168 @@
+{
+  "audioEnvironment": "Roblox Studio Edit; detached SoundGroup and Sound instances; controlled delayed callback for cancellation; no listening test",
+  "audio": {
+    "accentCancelledOnSkip": true,
+    "channelCleanup": true,
+    "loaded": {
+      "rbxassetid://5852470908": "Success",
+      "rbxassetid://73564587774488": "Success"
+    },
+    "phrases": {
+      "Legendary": [
+        29,
+        29.540000915527344,
+        1.2000000476837158
+      ],
+      "Common": [
+        15,
+        15.239999771118164,
+        0.8600000143051147
+      ],
+      "Epic": [
+        20,
+        20.700000762939453,
+        1.1200000047683716
+      ],
+      "Uncommon": [
+        15,
+        15.380000114440918,
+        1.0800000429153442
+      ],
+      "Rare": [
+        16,
+        16.559999465942383,
+        1.0299999713897705
+      ]
+    },
+    "confirmationRespectsClickAndRaceMute": true,
+    "legendaryAccentDistinct": true
+  },
+  "server": {
+    "engine": "Roblox Studio Edit; no place writes",
+    "suite": [
+      "legacy session loads",
+      "legacy cash excluded and built-ins occupy no equipment slots",
+      "BOX_NORMAL actual probabilities",
+      "BOX_PREMIUM actual probabilities",
+      "BOX_LEGENDARY actual probabilities",
+      "unknown box rejected",
+      "inactive and disabled items excluded from effective odds",
+      "unowned equipment rejected",
+      "unknown-source money cannot pay",
+      "premium receipt credits normal wallet only",
+      "receipt replay cannot fund draws",
+      "negative and unsupported batch sizes rejected",
+      "invalid request identity rejected",
+      "play reward granted",
+      "round cannot yield twice",
+      "concurrent request during persistent write rejected",
+      "one debit despite lost store acknowledgement",
+      "same request returns original item",
+      "stale revision cannot spend",
+      "request ID cannot change count",
+      "request ID cannot change box",
+      "equip a newly won item",
+      "duplicate equipped rejected",
+      "outage retains pending transaction",
+      "pending rewards withheld from inventory",
+      "second request blocked during outage",
+      "retry commits exactly ten",
+      "fourth slot available",
+      "fifth slot refused",
+      "replace one slot",
+      "42 catalog rewards deplete without duplicates",
+      "short pool rejects full pack without charging",
+      "full collection has empty odds",
+      "session releases",
+      "empty equipment and full collection persist",
+      "rejoin replay has no charge",
+      "BOX_NORMAL failure before disconnect",
+      "BOX_NORMAL persisted grant after disconnect",
+      "BOX_PREMIUM failure before disconnect",
+      "BOX_PREMIUM persisted grant after disconnect",
+      "BOX_LEGENDARY failure before disconnect",
+      "BOX_LEGENDARY persisted grant after disconnect",
+      "seven built-ins occupy no inventory slots",
+      "explicit empty expanded selection survives",
+      "previous ownership preserved for newly drawable items",
+      "legacy paid effects remain equipable",
+      "all 42 catalog models and gameplay fields mapped",
+      "ordinary spending cannot leave more earned coins than total coins"
+    ],
+    "boxes": {
+      "BOX_PREMIUM": {
+        "outcomeAfterDisconnect": "Saved",
+        "revision": 1,
+        "rarity": "Rare",
+        "duringOutage": "SavePending",
+        "price": 750,
+        "receiptReplaySameItem": true,
+        "eligible": 42,
+        "receiptReplayNoWrite": true,
+        "equippedAfterRejoin": true,
+        "initialBalance": 781,
+        "oddsPercent": [
+          15,
+          35,
+          35,
+          12,
+          3
+        ],
+        "balanceAfterRejoin": 31,
+        "concurrentRequest": "SavePending",
+        "changingBoxOnReceipt": "InvalidDraw",
+        "insufficientFunds": "InsufficientPlayCoins",
+        "award": "Rocket"
+      },
+      "BOX_LEGENDARY": {
+        "outcomeAfterDisconnect": "Saved",
+        "revision": 1,
+        "rarity": "Legendary",
+        "duringOutage": "SavePending",
+        "price": 2000,
+        "receiptReplaySameItem": true,
+        "eligible": 27,
+        "receiptReplayNoWrite": true,
+        "equippedAfterRejoin": true,
+        "initialBalance": 2031,
+        "oddsPercent": [
+          0,
+          0,
+          45,
+          40,
+          15
+        ],
+        "balanceAfterRejoin": 31,
+        "concurrentRequest": "SavePending",
+        "changingBoxOnReceipt": "InvalidDraw",
+        "insufficientFunds": "InsufficientPlayCoins",
+        "award": "ChickenLauncher"
+      },
+      "BOX_NORMAL": {
+        "outcomeAfterDisconnect": "Saved",
+        "revision": 1,
+        "rarity": "Common",
+        "duringOutage": "SavePending",
+        "price": 250,
+        "receiptReplaySameItem": true,
+        "eligible": 42,
+        "receiptReplayNoWrite": true,
+        "equippedAfterRejoin": true,
+        "initialBalance": 281,
+        "oddsPercent": [
+          55,
+          30,
+          12,
+          2.5,
+          0.5
+        ],
+        "balanceAfterRejoin": 31,
+        "concurrentRequest": "SavePending",
+        "changingBoxOnReceipt": "InvalidDraw",
+        "insufficientFunds": "InsufficientPlayCoins",
+        "award": "WaterBomb"
+      }
+    },
+    "dataStore": "memory UpdateAsync; refused DataStoreService"
+  }
+}

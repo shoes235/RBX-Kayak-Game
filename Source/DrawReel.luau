@@ -1,5 +1,4 @@
 -- Client presentation only. The server receipt supplies the only winning card.
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local shared = game.ReplicatedStorage:WaitForChild("PaddlePanic")
@@ -11,8 +10,11 @@ local white = Color3.new(1, 1, 1)
 local ink = c.Ink
 local teal = Color3.fromRGB(20, 135, 162)
 local rarityLabels = {Common="일반", Uncommon="고급", Rare="희귀", Epic="에픽", Legendary="전설"}
-local runTime, accentTime = 2.36, .32
+local accelerationTime, cruiseTime, brakingTime, accentTime = .50, 1.03, 1.56, .38
+local runTime = accelerationTime + cruiseTime + brakingTime
+local travelAtFullSpeed = accelerationTime*.5 + cruiseTime + brakingTime*.5
 local bufferCards, startIndex, winningIndex = 5, 6, 22
+local halftoneImage = "rbxassetid://134203995155583"
 local random = Random.new()
 local scale = UDim2.fromScale
 
@@ -49,25 +51,37 @@ local function createCard(strip, layer)
   Color=white, Thickness=2, ApplyStrokeMode=Enum.ApplyStrokeMode.Border,
  })
  local gradient = create(card, "UIGradient", "RarityGradient", {Rotation=80})
+ local dots = create(card, "ImageLabel", "Halftone", {
+  Size=scale(1,1), Image=halftoneImage, BackgroundTransparency=1,
+  ImageTransparency=.89, ZIndex=layer,
+ })
+ corner(dots,9)
  local icon = create(card, "ImageLabel", "ItemImage", {
-  Position=scale(.06,.04), Size=scale(.88,.56), ScaleType=Enum.ScaleType.Fit,
+  Position=scale(.025,.015), Size=scale(.95,.67), ScaleType=Enum.ScaleType.Fit,
   BackgroundTransparency=1, ZIndex=layer+1,
  })
- local name = text(card, "ItemName", "", scale(.035,.60), scale(.93,.18), ink, layer+1, 18)
- local badge = text(card, "Rarity", "", scale(.15,.80), scale(.70,.15), white, layer+1, 13)
+ local name = text(card, "ItemName", "", scale(.035,.675), scale(.93,.15), ink, layer+1, 20)
+ local badge = text(card, "Rarity", "", scale(.18,.835), scale(.64,.125), white, layer+1, 13)
  badge.BackgroundTransparency=0
  corner(badge, 6)
+ local shade = create(card,"Frame","DistanceShade",{
+  Size=scale(1,1), BackgroundColor3=ink, BorderSizePixel=0, BackgroundTransparency=1, ZIndex=layer+2,
+ })
+ corner(shade,9)
  local flash = create(card, "Frame", "RevealFlash", {
-  Size=scale(1,1), BackgroundColor3=white, BorderSizePixel=0, BackgroundTransparency=1, ZIndex=layer+2,
+  Size=scale(1,1), BackgroundColor3=white, BorderSizePixel=0, BackgroundTransparency=1, ZIndex=layer+3,
  })
  corner(flash, 9)
  local zoom = create(card, "UIScale", "Emphasis", {Scale=1})
- return {frame=card, icon=icon, name=name, badge=badge, outline=outline, gradient=gradient, flash=flash, zoom=zoom}
+ return {frame=card, icon=icon, name=name, badge=badge, outline=outline, gradient=gradient,
+  dots=dots, shade=shade, flash=flash, zoom=zoom}
 end
 
 local function setItem(card, item)
  local tint = colors[item.Rarity]
- card.gradient.Color = ColorSequence.new(tint:Lerp(white,.83), tint:Lerp(white,.22))
+ card.outline.Color = tint:Lerp(ink,.22)
+ card.gradient.Color = ColorSequence.new(tint:Lerp(white,.86), tint:Lerp(white,.31))
+ card.dots.ImageColor3 = tint:Lerp(ink,.35)
  card.badge.BackgroundColor3 = tint:Lerp(ink,.48)
  card.badge.Text = rarityLabels[item.Rarity] or item.Rarity
  card.name.Text = item.DisplayName
@@ -77,8 +91,8 @@ end
 
 local function fadeEdge(track, side, layer)
  local fade = create(track, "Frame", side == 0 and "LeftFade" or "RightFade", {
-  AnchorPoint=Vector2.new(side,0), Position=scale(side,0), Size=scale(.09,1),
-  BackgroundColor3=teal, BorderSizePixel=0, ZIndex=layer,
+  AnchorPoint=Vector2.new(side,0), Position=scale(side,0), Size=scale(.105,1),
+  BackgroundColor3=teal:Lerp(ink,.22), BorderSizePixel=0, ZIndex=layer,
  })
  create(fade,"UIGradient","EdgeGradient",{
   Rotation=side*180, Transparency=NumberSequence.new(.03,1),
@@ -96,18 +110,26 @@ local function buildTrack(host)
   Color=ColorSequence.new(Color3.fromRGB(102,224,221),teal), Rotation=70,
  })
  local dots = create(track, "ImageLabel", "Halftone", {
-  Size=scale(1,1), Image="rbxassetid://134203995155583", BackgroundTransparency=1,
+  Size=scale(1,1), Image=halftoneImage, BackgroundTransparency=1,
   ImageTransparency=.83, ImageColor3=teal, ZIndex=z+1,
  })
  corner(dots,12)
  local strip = create(track,"Frame","Strip",{
   Size=scale(1,1), BackgroundTransparency=1, BorderSizePixel=0, ZIndex=z+2,
  })
- fadeEdge(track,0,z+6)
- fadeEdge(track,1,z+6)
+ fadeEdge(track,0,z+7)
+ fadeEdge(track,1,z+7)
+ local selection=create(track,"Frame","SelectionFrame",{
+  AnchorPoint=Vector2.new(.5,.5), Position=scale(.5,.5), BackgroundTransparency=1,
+  BorderSizePixel=0, ZIndex=z+8,
+ })
+ corner(selection,11)
+ create(selection,"UIStroke","GoldBorder",{
+  Color=c.Accent, Thickness=3, ApplyStrokeMode=Enum.ApplyStrokeMode.Border,
+ })
  local line=create(track,"Frame","CenterLine",{
   AnchorPoint=Vector2.new(.5,0), Position=scale(.5,0), Size=UDim2.new(0,2,1,0),
-  BackgroundColor3=c.Accent, BorderSizePixel=0, ZIndex=z+6,
+  BackgroundColor3=c.Accent, BorderSizePixel=0, ZIndex=z+8,
  })
  create(line,"UIGradient","MarkerFade",{
   Rotation=90, Transparency=NumberSequence.new({
@@ -117,27 +139,24 @@ local function buildTrack(host)
  })
  for i, glyph in {"▼","▲"} do
   local marker = text(track, i==1 and "TopMarker" or "BottomMarker", glyph,
-   scale(.5,i==1 and 0 or 1), scale(.10,.18), c.Accent, z+7, 39)
+   scale(.5,i==1 and 0 or 1), scale(.10,.17), c.Accent, z+9, 39)
   marker.AnchorPoint=Vector2.new(.5,i==1 and 0 or 1)
   marker.Font=Enum.Font.GothamBlack
   marker.TextStrokeTransparency=.14
   marker.TextStrokeColor3=ink
  end
- return track,strip
+ return track,strip,selection
 end
 
 local function createSounds(parent)
  local group=SoundService:FindFirstChild("RaceEffects")
  local click=SoundService:FindFirstChild("ButtonClickSound")
  local tickId=click and click.SoundId~="" and click.SoundId or "rbxasset://sounds/volume_slider.ogg"
- local pickup=group and group:FindFirstChild("ItemPickup")
- local rewardId=pickup and pickup.SoundId~="" and pickup.SoundId or tickId
  local sounds={}
  for _,cue in {
   {"Opening","rbxasset://sounds/impact_water.mp3",.23,1.32},
   {"Tick",tickId,.12,1.64},
   {"Stop","rbxasset://sounds/action_jump_land.mp3",.18,1.24},
-  {"Reward",rewardId,.28,1.34},
  } do
   sounds[cue[1]]=create(parent,"Sound",cue[1],{
    SoundId=cue[2], Volume=cue[3], PlaybackSpeed=cue[4], SoundGroup=group,
@@ -179,8 +198,8 @@ local function makeSequence(winner, weights)
 end
 
 function DrawReel.new(host)
- local track,strip=buildTrack(host)
- local self=setmetatable({host=host,track=track,strip=strip,cards={},cursor=startIndex},DrawReel)
+ local track,strip,selection=buildTrack(host)
+ local self=setmetatable({host=host,track=track,strip=strip,selection=selection,cards={},cursor=startIndex},DrawReel)
  for i=1,bufferCards*2+1 do self.cards[i]=createCard(strip,host.ZIndex+3) end
  self.sounds=createSounds(track)
  self.resize=track:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() self:_layout() end)
@@ -192,9 +211,10 @@ end
 function DrawReel:_layout()
  local pixels=self.track.AbsoluteSize
  local aspect=pixels.X/math.max(1,pixels.Y)
- local width=math.clamp(.64/math.max(.01,aspect),.13,.40)
- self.pitch=width*1.09
- local height=math.min(.76,width*aspect/.84)
+ local width=math.clamp(.83/math.max(.01,aspect),.18,.53)
+ self.pitch=width*1.10
+ local height=math.min(.82,width*aspect/1.02)
+ self.selection.Size=scale(width*1.08,height*1.08)
  for _,card in self.cards do card.frame.Size=scale(width,height) end
  if self.sequence then self:_move(self.cursor,true) end
 end
@@ -203,21 +223,25 @@ function DrawReel:_move(cursor,force)
  self.cursor=cursor
  self.strip.Position=scale(.5-(cursor-1)*self.pitch,0)
  local center=math.floor(cursor+.5)
- if self.center==center and not force then return end
+ local refreshCards=self.center~=center or force
  self.center=center
  for index=center-bufferCards,center+bufferCards do
   local card=self.cards[(index-1)%#self.cards+1]
-  local item=self.sequence[index]
-  card.frame.Visible=item~=nil
-  if item then
-   if card.item~=item then
-    setItem(card,item)
-    card.item=item
+  if refreshCards then
+   local item=self.sequence[index]
+   card.frame.Visible=item~=nil
+   if item then
+    if card.item~=item then
+     setItem(card,item)
+     card.item=item
+    end
+    card.frame.Name=index==winningIndex and "RewardCard" or "Card"
+    card.frame.Position=scale((index-1)*self.pitch,.5)
+    if index==winningIndex then self.winningCard=card end
    end
-   card.frame.Name=index==winningIndex and "RewardCard" or "Card"
-   card.frame.Position=scale((index-1)*self.pitch,.5)
-   if index==winningIndex then self.winningCard=card end
   end
+  local distance=math.min(1,math.abs(index-cursor)*self.pitch*2)
+  card.shade.BackgroundTransparency=1-.23*distance
  end
 end
 
@@ -225,17 +249,10 @@ function DrawReel:_stop(silent)
  if self.stopped then return end
  self.stopped=true
  self:_move(winningIndex,true)
- self.winningCard.outline.Color=c.Accent
- self.winningCard.outline.Thickness=4
+ self.winningCard.outline.Thickness=3
  self.host:SetAttribute("CenteredItemId",self.winner.Id)
  self.sounds.Tick:Stop()
  if not silent then playCue(self.sounds.Stop) end
-end
-
-function DrawReel:_rewardSound()
- if self.rewardHeard then return end
- self.rewardHeard=true
- playCue(self.sounds.Reward)
 end
 
 function DrawReel:_finish(silent)
@@ -246,14 +263,30 @@ function DrawReel:_finish(silent)
   for _,sound in self.sounds do sound:Stop() end
  end
  self:_stop(silent)
- if not silent then self:_rewardSound() end
  self.winningCard.zoom.Scale=1.045
  self.winningCard.flash.BackgroundTransparency=1
  self.host:SetAttribute("Progress",1)
  self.host:SetAttribute("Running",false)
  local callback=self.callback
  self.callback=nil
- if callback then callback() end
+ if callback then callback(silent==true) end
+end
+
+-- Integrating a smoothstep velocity ramp keeps speed continuous at the cruise boundaries.
+local function rampDistance(u)
+ return u*u*u*(1-.5*u)
+end
+
+local function travelFraction(elapsed)
+ if elapsed<accelerationTime then
+  return accelerationTime*rampDistance(elapsed/accelerationTime)/travelAtFullSpeed
+ end
+ local cruising=elapsed-accelerationTime
+ if cruising<cruiseTime then
+  return (.5*accelerationTime+cruising)/travelAtFullSpeed
+ end
+ local remaining=math.clamp((runTime-elapsed)/brakingTime,0,1)
+ return 1-brakingTime*rampDistance(remaining)/travelAtFullSpeed
 end
 
 function DrawReel:play(winnerId, oddsItems, onFinished)
@@ -262,7 +295,6 @@ function DrawReel:play(winnerId, oddsItems, onFinished)
  self.winner=winner
  self.callback=onFinished
  self.active=true
- self.rewardHeard=false
  self.stopped=false
  self.host:SetAttribute("Running",true)
  self.host:SetAttribute("Progress",0)
@@ -276,25 +308,20 @@ function DrawReel:play(winnerId, oddsItems, onFinished)
  end
  self:_move(startIndex,true)
  playCue(self.sounds.Opening)
- local elapsed,lastTick=0,-1
+ local elapsed=0
  self.step=RunService.RenderStepped:Connect(function(dt)
   elapsed+=dt
-  local t=math.clamp(elapsed/runTime,0,1)
   self.host:SetAttribute("Progress",math.min(1,elapsed/(runTime+accentTime)))
-  if t<1 then
-   local eased=TweenService:GetValue(t,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+  if elapsed<runTime then
+   local fraction=travelFraction(elapsed)
    local previous=self.center
-   self:_move(startIndex+(winningIndex-startIndex)*eased,false)
-   if previous~=self.center and elapsed-lastTick>=.045 then
-    lastTick=elapsed
-    playCue(self.sounds.Tick)
-   end
+   self:_move(startIndex+(winningIndex-startIndex)*fraction,false)
+   if previous~=self.center then playCue(self.sounds.Tick) end
   else
    self:_stop()
    local k=math.clamp((elapsed-runTime)/accentTime,0,1)
-   self.winningCard.zoom.Scale=1+.045*k+.085*math.sin(math.pi*k)
+   self.winningCard.zoom.Scale=1+.045*k+.074*math.sin(math.pi*k)
    self.winningCard.flash.BackgroundTransparency=.66+.34*k
-   if k>=.35 then self:_rewardSound() end
    if k>=1 then self:_finish() end
   end
  end)
@@ -312,7 +339,6 @@ function DrawReel:cancel()
  if self.winningCard then
   self.winningCard.zoom.Scale=1
   self.winningCard.flash.BackgroundTransparency=1
-  self.winningCard.outline.Color=white
   self.winningCard.outline.Thickness=2
  end
  self.sequence=nil

@@ -19,7 +19,15 @@ lobby.ServerButton.Activated:Connect(function() if popup=="Server" then popup=ni
 lobby.PartyButton.Activated:Connect(function() if popup=="Party" then popup=nil else popup="Party" end end)
 server.Close.Activated:Connect(function() popup=nil end)
 party.Close.Activated:Connect(function() popup=nil end)
-gui.Dim.Activated:Connect(function() popup=nil end)
+gui.Dim.Activated:Connect(function(input)
+ -- A second tap can land on the backdrop as the purchase button leaves the screen.
+ if popup=="Shop" and (input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1) then
+  local point=input.Position
+  local origin,size=shop.AbsolutePosition,shop.AbsoluteSize
+  if point.X>=origin.X and point.Y>=origin.Y and point.X<origin.X+size.X and point.Y<origin.Y+size.Y then return end
+ end
+ popup=nil
+end)
 inputService.InputBegan:Connect(function(input,processed) if not processed and input.KeyCode==Enum.KeyCode.Escape then popup=nil end end)
 local function send(action,value) remote:FireServer(action,value) end
 local tween=game:GetService("TweenService")
