@@ -87,7 +87,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
  server.Visible=popup=="Server"
  party.Visible=popup=="Party"
  shop.Visible=popup=="Shop"
- gui.Coins.Value.Text="COINS  "..tostring(player:GetAttribute("Coins") or "--")
+ gui.Coins.Value.Text=tostring(player:GetAttribute("Coins") or "--")
  gui.Vote.Visible=voting
  local seconds=math.max(0,math.ceil((shared:GetAttribute("PhaseUntil") or 0)-workspace:GetServerTimeNow()))
  gui.Vote.Title.Text=(phase=="ModeVote" and "CHOOSE GAME MODE" or "CHOOSE MAP").." · "..seconds.."s"

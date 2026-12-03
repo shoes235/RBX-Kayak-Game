@@ -17,7 +17,8 @@ function SpectatorCamera.new(player, shared, gui, boats)
  self.panel.Previous.Activated:Connect(function() request("SpectatePrevious") end)
  self.panel.Next.Activated:Connect(function() request("SpectateNext") end)
  self.panel.Exit.Activated:Connect(function() request("SpectateExit") end)
- gui.Spectate.Activated:Connect(function() request("Spectate") end)
+ self.enter = gui.RoundInfo:FindFirstChild("Spectate") or gui:WaitForChild("Spectate")
+ self.enter.Activated:Connect(function() request("Spectate") end)
  Input.InputBegan:Connect(function(event, processed)
   if processed or not self.active then return end
   if event.UserInputType==Enum.UserInputType.Touch then self.touch=event end
@@ -64,7 +65,7 @@ function SpectatorCamera:update(dt)
  local phase=self.shared:GetAttribute("Phase")
  local enabled=self.player:GetAttribute("Spectating")==true and phase~="Results" and phase~="Resetting" and phase~="Preparing"
  local boat=self.boats:FindFirstChild(self.player:GetAttribute("Boat") or "")
- self.gui.Spectate.Visible=not enabled and phase~="Results" and phase~="Resetting" and phase~="Preparing"
+ self.enter.Visible=not enabled and phase=="Playing" and self.catalog:FindFirstChildWhichIsA("StringValue")~=nil
   and (not boat or boat:GetAttribute("RaceStatus")~="Racing")
  self.panel.Visible=enabled
  local camera=workspace.CurrentCamera

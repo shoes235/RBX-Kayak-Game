@@ -132,9 +132,19 @@ run:BindToRenderStep("PaddleCamera",Enum.RenderPriority.Camera.Value-1,function(
  local result=player:GetAttribute("Result")
  info.Visible=not hull or phase=="Results"
  info.AFK.Visible=not hull
- info.AFK.Text=player:GetAttribute("AFK") and "AFK · ON" or "AFK · OFF"
+ local away=player:GetAttribute("AFK")==true
+ info.AFK.Text=away and "Away · On" or "Away · Off"
+ info.AFK.BackgroundColor3=away and Color3.fromHex("FFD447") or Color3.fromHex("43C6E8")
  info.Status.Text=(shared:GetAttribute("MapName") and shared:GetAttribute("MapName").." · " or "")..phase..(countdown>0 and " · "..countdown.."s" or "")
 
+ if info:FindFirstChild("LobbyTimer") then
+  local waiting=phase=="Intermission"
+  info.LobbyTimer.Visible=waiting
+  if waiting then
+   info.Status.Text="Next race"
+   info.LobbyTimer.Text=string.format("%02d:%02d",math.floor(countdown/60),countdown%60)
+  end
+ end
  info.Results.Visible=result~=nil
  info.Results.Text=result or ""
  info.Size=UDim2.new(.85,0,0,result and 150 or 40)
