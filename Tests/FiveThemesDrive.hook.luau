@@ -6,9 +6,12 @@ local ts=game:GetService("StudioTestService")
 local args=ts:GetTestArgs()
 if type(args)~="string" or string.sub(args,1,16)~="FiveThemesDrive:" then return false end
 local mapId=string.sub(args,17)
-assert(({WildRiver=true,Sewer=true,HauntedMansion=true,EgyptianOasis=true,LostOcean=true,Remaining=true,AvatarContacts=true,BatchAvatars=true,FinalRegression=true})[mapId],"Unknown test map")
+local canonical={"WildRiver","RapidCanyon","TropicalIsland","PirateBay","FrozenOcean","LostOcean","StormySea","FloodedCity","VolcanicIsland","Sewer","HauntedMansion","EgyptianOasis"}
+assert(table.find(canonical,mapId) or ({Remaining=true,AvatarContacts=true,BatchAvatars=true,FinalRegression=true,Canonical=true,CanonicalStability=true})[mapId],"Unknown test map")
 local avatarContacts=mapId=="AvatarContacts"
-local mapIds=mapId=="Remaining" and {"Sewer","HauntedMansion","EgyptianOasis","LostOcean"}
+local mapIds=mapId=="Canonical" and canonical
+ or mapId=="CanonicalStability" and {"WildRiver","RapidCanyon","TropicalIsland"}
+ or mapId=="Remaining" and {"Sewer","HauntedMansion","EgyptianOasis","LostOcean"}
  or mapId=="FinalRegression" and {"WildRiver","HauntedMansion","EgyptianOasis"}
  or (avatarContacts or mapId=="BatchAvatars") and {"HauntedMansion","EgyptianOasis"} or {mapId}
 local shared=game.ReplicatedStorage.PaddlePanic
@@ -71,11 +74,20 @@ Rounds.new=function(...)
  task.defer(function()
   local batch={ok=true,maps={}}
   for _,id in mapIds do
+   local stats=game:GetService("Stats")
+   local startMemoryMB=stats:GetTotalMemoryUsageMb()
    context.mapId=id;context.clients={};context.recoveries=0;context.reboardRequests=0;context.recoveryDiagnostics={}
    local ok,result=pcall(function()
     return require(avatarContacts and script.Parent.AvatarContactServer or script.Parent.FiveThemesDriveServer)(context)
    end)
    if not ok then result={ok=false,error=tostring(result),map=id,clients=context.clients,recoveries=context.recoveries,cleanupOk=false} end
+   result.beforeMapMemoryMB=startMemoryMB
+   result.afterReset={
+    serverMemoryMB=stats:GetTotalMemoryUsageMb(),serverInstances=stats.InstanceCount,
+    workspaceDescendants=#workspace:GetDescendants(),boats=#workspace.PaddlePanic.Kayaks:GetChildren(),
+    activeMapPresent=workspace.PaddlePanic:FindFirstChild("ActiveMap")~=nil,
+   }
+   print("FIVE_THEMES_RESET",game.HttpService:JSONEncode({map=id,ok=result.ok,afterReset=result.afterReset}))
    result.recoveryDiagnostics=context.recoveryDiagnostics
    table.insert(batch.maps,result)
    if not result.ok then batch.ok=false end
