@@ -43,6 +43,19 @@ local function label(parent,name,text,x,width)
  child(view,"UITextSizeConstraint","TextBounds").MaxTextSize = 23
  return view
 end
+local function comicIcon(parent,name,index,x,size)
+ local old=parent:FindFirstChild(name)
+ if old and old:IsA("TextLabel") then old:Destroy() end
+ local icon=child(parent,"ImageLabel",name)
+ icon.BackgroundTransparency=1
+ icon.AnchorPoint=Vector2.new(0,.5)
+ icon.Position=UDim2.new(0,x,.5,0)
+ icon.Size=UDim2.fromOffset(size,size)
+ icon.Image="rbxassetid://91564163652290"
+ icon.ImageRectOffset=Vector2.new(index%3*128,math.floor(index/3)*128)
+ icon.ImageRectSize=Vector2.new(128,128)
+ icon.ZIndex=parent.ZIndex+2
+end
 local translations = {}
 local function title(button,base,dots,icon,en,ko)
  local shadow=child(button,"Frame","StickerShadow")
@@ -53,15 +66,15 @@ local function title(button,base,dots,icon,en,ko)
  button.AutoButtonColor=false
  surface(button,base,dots)
  button.TextTransparency = 1
- label(button,"LobbyIcon",icon,6,0).AutoLocalize = false
+ comicIcon(button,"LobbyIcon",icon,4,30)
  label(button,"LobbyCaption",en,36,1)
  translations[en] = ko
 end
-title(session.Lobby.ShopButton,"FFD447","E8AF25","🛍","Shop","상점")
-title(session.Lobby.ServerButton,"43C6E8","198FBF","🌐","Servers","서버")
-title(session.Lobby.PartyButton,"FF8243","D95D29","👥","Party","파티")
+title(session.Lobby.ShopButton,"FFD447","E8AF25",0,"Shop","상점")
+title(session.Lobby.ServerButton,"43C6E8","198FBF",1,"Servers","서버")
+title(session.Lobby.PartyButton,"FF8243","D95D29",2,"Party","파티")
 local settings=session.Lobby:FindFirstChild("SettingsButton")
-if settings then title(settings,"A6B1C3","758399","⚙","Settings","설정") end
+if settings then title(settings,"A6B1C3","758399",3,"Settings","설정") end
 local spectate=info:FindFirstChild("Spectate") or hud.Spectate
 spectate.Parent=info
 spectate.AnchorPoint=Vector2.new(1,0)
@@ -69,7 +82,7 @@ local afk=info.AFK
 spectate.Position=UDim2.new(afk.Position.X.Scale+afk.Size.X.Scale,afk.Position.X.Offset+afk.Size.X.Offset,afk.Position.Y.Scale+afk.Size.Y.Scale,afk.Position.Y.Offset+afk.Size.Y.Offset+10)
 spectate.Size=UDim2.new(afk.Size.X.Scale,afk.Size.X.Offset,0,36)
 info.ClipsDescendants=false
-title(spectate,"FFD447","E8AF25","👁","Spectate","관전하기")
+title(spectate,"FFD447","E8AF25",4,"Spectate","관전하기")
 surface(info,"198FBF","2DAFD6",.65)
 info.Status.ZIndex=info.ZIndex+2
 info.Status.TextColor3=white
@@ -92,15 +105,7 @@ session.Coins.Size=UDim2.fromOffset(126,44)
 session.Coins.Outline.Color=white
 local bounds=session.Coins:FindFirstChildOfClass("UISizeConstraint")
 if bounds then bounds.MinSize=Vector2.new(0,bounds.MinSize.Y) end
-local coin=label(session.Coins,"CoinIcon","¢",8,0)
-coin.AutoLocalize=false
-coin.AnchorPoint=Vector2.new(0,.5)
-coin.Position=UDim2.new(0,8,.5,0)
-coin.Size=UDim2.fromOffset(25,25)
-coin.BackgroundTransparency=0
-coin.BackgroundColor3=Color3.fromHex("FFD447")
-coin.TextColor3=Color3.fromHex("78501B")
-child(coin,"UICorner","Corner").CornerRadius=UDim.new(.5,0)
+comicIcon(session.Coins,"CoinIcon",5,6,29)
 session.Coins.Value.Position=UDim2.fromOffset(39,5)
 session.Coins.Value.Size=UDim2.new(1,-45,1,-10)
 session.Coins.Value.Font=Enum.Font.GothamBlack
