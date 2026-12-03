@@ -1,6 +1,7 @@
 local config=require(game.ReplicatedStorage.PaddlePanic.DataConfig)
 local HttpService=game:GetService("HttpService")
 local Catalog=require(game.ReplicatedStorage.PaddlePanic.ShopCatalog)
+local RaceDeck=require(game.ReplicatedStorage.PaddlePanic.RaceDeck)
 local Data={}
 Data.__index=Data
 
@@ -46,6 +47,8 @@ function Data.new(store,settings)
 end
 
 function Data:publish(player,p)
+ local equipped,owned=RaceDeck.read(p)
+ player:SetAttribute("LegacyRaceDeck",HttpService:JSONEncode({Equipped=equipped,Owned=owned}))
  for _,key in {"Coins","Participations","Finishes","Wins"} do player:SetAttribute(key,p[key]) end
  player:SetAttribute("BestTimes",HttpService:JSONEncode(p.BestTimes))
  player:SetAttribute("ShopInventory",HttpService:JSONEncode({Owned=p.Owned,Equipped=p.Equipped}))
@@ -98,6 +101,26 @@ end
 function Data:ready(player)
  local e=self.profiles[player]
  return not self.closing and e~=nil and e.ready==true and not e.leaving
+end
+
+function Data:getRaceDeck(player)
+ if not self:ready(player) then return {} end
+ local equipped=RaceDeck.read(self.profiles[player].data)
+ return equipped
+end
+
+function Data:setRaceItem(player,id,equip)
+ if not self:ready(player) then return false,"NotReady" end
+ if player:GetAttribute("Boat") then return false,"InRace" end
+ local e=self.profiles[player]
+ if e.saving or e.shopPending then return false,"Busy" end
+ local ok,code=RaceDeck.set(e.data,id,equip)
+ if not ok or code=="Unchanged" then return ok,code end
+ e.shopPending=true
+ player:SetAttribute("ShopSavePending",true)
+ self:publish(player,e.data)
+ local saved=self:flush(player)
+ return saved,saved and "Saved" or "SavePending"
 end
 
 function Data:shop(player,action,id,equipAfter)

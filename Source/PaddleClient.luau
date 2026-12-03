@@ -12,7 +12,7 @@ local lighting = game:GetService("Lighting")
 local gui = player.PlayerGui:WaitForChild("PaddleHUD")
 local lobby = gui:WaitForChild("Lobby")
 local boats = workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
-local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.F]="Item"}
+local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.Q]="Left",[Enum.KeyCode.E]="Right",[Enum.KeyCode.F]="Item"}
 local config = require(shared:WaitForChild("KayakConfig"))
 local environmentConfig = require(shared:WaitForChild("EnvironmentConfig"))
 local raceOcclusion = {active=false, fogStart=nil, fogEnd=nil, lobbyState={}}
@@ -91,7 +91,8 @@ local nextBalance=0
 local coopConfig=require(shared:WaitForChild("CoopConfig"))
 
 local function isHeld(side)
- return pressed[side] or pointers[side] ~= nil
+ for key in pressed do if keys[key]==side then return true end end
+ return pointers[side] ~= nil
 end
 
 local function startPaddle(side)
@@ -99,15 +100,15 @@ local function startPaddle(side)
   table.clear(pending)
   table.clear(nextStroke)
  elseif not nextStroke[side] then
-  pending[side] = os.clock() + config.PaddleChordWindow
+  pending[side] = pending[side] or os.clock() + config.PaddleChordWindow
   nextStroke[side] = pending[side] + config.PaddleHoldInterval
  end
 end
 
 input.InputBegan:Connect(function(event, processed)
  local side = keys[event.KeyCode]
- if processed or not side or pressed[side] or not canPaddle() then return end
- pressed[side] = true
+ if processed or not side or pressed[event.KeyCode] or not canPaddle() then return end
+ pressed[event.KeyCode] = true
  if side == "Left" or side == "Right" then
   startPaddle(side)
  else
@@ -116,7 +117,7 @@ input.InputBegan:Connect(function(event, processed)
 end)
 input.InputEnded:Connect(function(event)
  local side = keys[event.KeyCode]
- if side then pressed[side] = nil end
+ if side then pressed[event.KeyCode] = nil end
  for _,paddle in paddleSides do
   local pointer = pointers[paddle]
   if pointer == event or (pointer and pointer.UserInputType == Enum.UserInputType.MouseButton1

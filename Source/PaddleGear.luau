@@ -4,12 +4,17 @@ local byId={}
 for _,item in config.Items do byId[item.Id]=item end
 local random=Random.new()
 
-function Gear.pick(rank,count)
- local band=count<3 and 2 or math.clamp(math.ceil(rank/count*3),1,3)
+function Gear.pick(rank,count,equipped)
+ local band=count==1 and 2 or math.clamp(math.ceil(rank/count*3),1,3)
+ if count==2 and rank==1 then band=1 end
  local total=0
- for _,item in config.Items do total+=item.Weights[band] end
+ for _,item in config.Items do
+  if not equipped or equipped[item.Id] then total+=item.Weights[band] end
+ end
+ if total==0 then return nil end
  local target=random:NextInteger(1,total)
  for _,item in config.Items do
+  if equipped and not equipped[item.Id] then continue end
   target-=item.Weights[band]
   if target<=0 then return item.Id end
  end

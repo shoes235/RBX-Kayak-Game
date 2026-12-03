@@ -32,6 +32,7 @@ local template = game.ServerStorage.PaddlePanicKayak
 local Physics = require(script.Parent.PaddlePhysics)
 local physics = Physics.new(course)
 local Coop = require(script.Parent.PaddleCoop)
+local Drive = require(script.Parent.PaddleDrive)
 
 local Kayak = {}
 Kayak.__index = Kayak
@@ -50,27 +51,17 @@ function Kayak.new(player, character, lane, startsAt)
 end
 
 function Kayak:stroke(player, side, now)
- local last = self.last[player]
- if not last then
-  last = {}
-  self.last[player] = last
- end
- if now - (last[side] or -math.huge) < config.StrokeInterval then return end
- last[side] = now
+ local alternate = Drive.accept(self,player,side,now)
+ if alternate == nil then return end
+ physics:paddled(player)
  local multiplier = Coop.stroke(self,player,now,physics:occupied(self))
  local hull = self.hull
- if self.capsized then return end
  Rewards.stroke(self,player,now)
- local forward = hull.CFrame.LookVector * Vector3.new(1,0,1)
- local speed = hull.AssemblyLinearVelocity:Dot(forward)
  local speedScale,thrustScale=modes:tuning(self,workspace:GetServerTimeNow())
- local gain = math.clamp(config.MaxSpeed*speedScale-speed,0,config.StrokeSpeed*multiplier*thrustScale)
- hull:ApplyImpulse(forward * hull.AssemblyMass * gain)
  local angular = hull.AssemblyAngularVelocity
- local direction = side == "Left" and 1 or -1
- local availableYaw = config.MaxPaddleYaw - angular.Y * direction
- local yaw = math.clamp(availableYaw, 0, config.StrokeYaw) * direction
- hull.AssemblyAngularVelocity = angular + Vector3.yAxis * yaw
+ local impulse,yaw = Drive.motion(hull.CFrame.LookVector,hull.AssemblyLinearVelocity,angular.Y,side,alternate,multiplier,speedScale,thrustScale)
+ hull:ApplyImpulse(impulse*hull.AssemblyMass)
+ hull.AssemblyAngularVelocity = Vector3.new(angular.X,yaw,angular.Z)
  self.strokes += 1
  self.model:SetAttribute("Strokes", self.strokes)
  self.model:SetAttribute(side.."StrokeAt", workspace:GetServerTimeNow())
@@ -257,7 +248,6 @@ shared.Action.OnServerEvent:Connect(function(player, side, direction)
  if side=="Balance" then physics:balance(player,kayak); return end
  if side=="Item" then Gear.item(kayak,raceNow,active,map.ItemBoxes);return end
  if physics:occupied(kayak)==2 and ((slot==1 and side~="Left") or (slot==2 and side~="Right")) then return end
- physics:paddled(player)
  kayak:stroke(player,side,now)
 end)
 
@@ -280,9 +270,18 @@ for _,box in map.ItemBoxes:GetChildren() do
   local now=workspace:GetServerTimeNow()
   for boat in active do
    if round.phase~="Playing" or boat.hull~=part or now<boat.startsAt or boat.race.finished or boat.model:GetAttribute("Item") then continue end
+   local equipped={}
+   for slot,member in boat.members do
+    local occupant=boat.model["Seat"..slot].Occupant
+    if occupant and occupant.Parent==member.Character and occupant.Health>0 then
+     for id in Data:getRaceDeck(member) do equipped[id]=true end
+    end
+   end
+   local draw=Gear.pick(boat.model:GetAttribute("Rank") or 1,boat.model:GetAttribute("FieldSize") or 1,equipped)
+   if not draw then continue end
    boxReady[box]=os.clock()+itemConfig.BoxRespawnTime
    box.Transparency=1
-   boat.model:SetAttribute("Item",Gear.pick(boat.model:GetAttribute("Rank") or 1,boat.model:GetAttribute("FieldSize") or 1))
+   boat.model:SetAttribute("Item",draw)
    local expires=boxReady[box]
    boxThreads[box]=task.delay(itemConfig.BoxRespawnTime,function()
     boxThreads[box]=nil
