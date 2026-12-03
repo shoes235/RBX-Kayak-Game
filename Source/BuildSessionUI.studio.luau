@@ -22,7 +22,9 @@ local function label(parent,name,text,x,y,w,h)
 end
 local function button(parent,name,text,x,y,w,h)
  local b=make("TextButton",parent,name,{Text=text,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=yellow,TextColor3=navy,Font=Enum.Font.GothamBold,TextSize=14,BorderSizePixel=0})
- make("UICorner",b,"Corner",{CornerRadius=UDim.new(0,8)});return b
+ make("UICorner",b,"Corner",{CornerRadius=UDim.new(0,8)})
+ make("UIStroke",b,"Outline",{Color=white,Transparency=.25,Thickness=2})
+ return b
 end
 local lobby=panel("Lobby",UDim2.fromOffset(360,250),UDim2.new(0,14,1,-14),Vector2.new(0,1))
 label(lobby,"Server","SOLO SERVER",12,8,336,24)
@@ -48,6 +50,7 @@ for i=1,4 do
  local count=label(b,"Count","0 votes",8,80,280,20);count.TextColor3=navy
 end
 local status=panel("Status",UDim2.fromOffset(330,52),UDim2.new(.5,0,0,86),Vector2.new(.5,0));status.Visible=false
+status:SetAttribute("PreferredScale",.8)
 label(status,"Mode","Classic",8,4,314,22)
 label(status,"Team","",8,27,314,18).TextSize=12
 -- Reuse an existing approved sound; no generated artwork/audio is introduced.

@@ -49,6 +49,34 @@ gui.Invitation.Decline.Activated:Connect(function() send("Decline") end)
 local options={}
 local modeConfig=require(shared:WaitForChild("ModeConfig"))
 local voteButtons={}
+local panelStyles={
+ River={Background=Color3.fromRGB(57,164,164),Accent=Color3.fromRGB(214,255,246),Text=Color3.fromRGB(18,52,62)},
+ Chaos={Background=Color3.fromRGB(184,72,165),Accent=Color3.fromRGB(255,224,252),Text=Color3.fromRGB(64,20,62)},
+ Disaster={Background=Color3.fromRGB(224,116,51),Accent=Color3.fromRGB(255,242,210),Text=Color3.fromRGB(74,35,16)},
+ Escape={Background=Color3.fromRGB(205,68,72),Accent=Color3.fromRGB(255,230,205),Text=Color3.fromRGB(70,22,28)},
+ Tropical={Background=Color3.fromRGB(52,170,131),Accent=Color3.fromRGB(224,255,220),Text=Color3.fromRGB(16,58,48)},
+ Canyon={Background=Color3.fromRGB(190,112,54),Accent=Color3.fromRGB(255,235,194),Text=Color3.fromRGB(70,35,16)},
+ Frozen={Background=Color3.fromRGB(78,153,204),Accent=Color3.fromRGB(226,249,255),Text=Color3.fromRGB(18,48,76)},
+ City={Background=Color3.fromRGB(91,119,171),Accent=Color3.fromRGB(226,237,255),Text=Color3.fromRGB(25,37,73)},
+ Pirate={Background=Color3.fromRGB(126,82,157),Accent=Color3.fromRGB(247,225,255),Text=Color3.fromRGB(48,24,68)},
+ Storm={Background=Color3.fromRGB(67,91,147),Accent=Color3.fromRGB(221,234,255),Text=Color3.fromRGB(20,32,70)},
+ Volcano={Background=Color3.fromRGB(194,65,48),Accent=Color3.fromRGB(255,225,190),Text=Color3.fromRGB(70,22,15)},
+ Sewer={Background=Color3.fromRGB(88,139,96),Accent=Color3.fromRGB(227,255,213),Text=Color3.fromRGB(24,57,30)},
+ Haunted={Background=Color3.fromRGB(112,78,153),Accent=Color3.fromRGB(239,225,255),Text=Color3.fromRGB(39,24,65)},
+ Oasis={Background=Color3.fromRGB(217,165,68),Accent=Color3.fromRGB(255,247,209),Text=Color3.fromRGB(72,46,13)},
+ Ocean={Background=Color3.fromRGB(40,133,180),Accent=Color3.fromRGB(218,249,255),Text=Color3.fromRGB(13,48,70)},
+}
+local function applyPanelStyle(button,styleName,selected)
+ local style=panelStyles[styleName] or panelStyles.River
+ button.BackgroundColor3=selected and style.Accent or style.Background
+ button.TextColor3=style.Text
+ local outline=button:FindFirstChild("Outline")
+ if outline and outline:IsA("UIStroke") then outline.Color=style.Accent;outline.Transparency=selected and .05 or .25;outline.Thickness=selected and 3 or 2 end
+ for _,name in {"Title","Description","Count"} do
+  local label=button:FindFirstChild(name)
+  if label and label:IsA("TextLabel") then label.TextColor3=selected and style.Text or style.Accent end
+ end
+end
 for i=1,math.max(modeConfig.MaxModeCandidates,modeConfig.MaxMapCandidates) do
  local button=gui.Vote:WaitForChild("Option"..i,10)
  assert(button,"Missing authored vote button Option"..i)
@@ -65,9 +93,11 @@ local function votes()
   local option=options[i]
   b.Visible=option~=nil
   if option then
+   local selected=player:GetAttribute("VoteChoice")==option.Id
    b.Title.Text=option.Name
    b.Description.Text=option.Description
-   b.Count.Text=(player:GetAttribute("VoteChoice")==option.Id and "SELECTED · " or "")..tostring(counts[option.Id] or 0).." votes"
+   b.Count.Text=(selected and "SELECTED · " or "")..tostring(counts[option.Id] or 0).." votes"
+   applyPanelStyle(b,option.Style,selected)
    b.Thumbnail.Image=option.Thumbnail or "";b.Thumbnail.Visible=b.Thumbnail.Image~=""
   end
  end

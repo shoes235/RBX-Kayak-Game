@@ -6,10 +6,15 @@ function Voting.new(shared,config,storage)
 end
 function Voting:maps(mode)
  local choices={}
+ local mapStyles={
+  TropicalIsland="Tropical",RapidCanyon="Canyon",FrozenOcean="Frozen",FloodedCity="City",
+  PirateBay="Pirate",StormySea="Storm",VolcanicIsland="Volcano",WildRiver="River",
+  Sewer="Sewer",HauntedMansion="Haunted",EgyptianOasis="Oasis",LostOcean="Ocean",
+ }
  for _,map in self.storage:GetChildren() do
   local supports=","..(map:GetAttribute("SupportedModes") or "Classic,Chaos,NaturalDisaster,Escape")..","
   if map:IsA("Model") and map:GetAttribute("Enabled")~=false and string.find(supports,","..mode..",",1,true) then
-   table.insert(choices,{Id=map.Name,Name=map:GetAttribute("DisplayName") or map.Name,Description=mode.." race",Thumbnail=map:GetAttribute("Thumbnail") or ""})
+   table.insert(choices,{Id=map.Name,Name=map:GetAttribute("DisplayName") or map.Name,Description=mode.." race",Thumbnail=map:GetAttribute("Thumbnail") or "",Style=map:GetAttribute("VoteStyle") or mapStyles[map.Name] or "River"})
   end
  end
  return choices
