@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-02",
+  "pc": {
+    "popups": true,
+    "outsideClose": true,
+    "coins": true,
+    "lobbyMinimapHidden": true
+  },
+  "mobile": {
+    "device": "iPhone 17 Pro",
+    "landscapePopupWithinViewport": true,
+    "portraitPopupWithinViewport": true,
+    "portraitCoinStatusNoOverlap": true,
+    "menuOrder": [
+      "Shop",
+      "Server",
+      "Party"
+    ],
+    "lobbyMinimapHidden": true
+  },
+  "roundStateSequence": [
+    "WaitingForPlayers",
+    "Intermission",
+    "ModeVote",
+    "MapVote",
+    "Preparing",
+    "Starting",
+    "Playing",
+    "Results",
+    "Resetting",
+    "WaitingForPlayers"
+  ],
+  "limitations": [
+    "Published teleports and persistence not tested",
+    "Existing asset 203785492 type mismatch warning",
+    "Real mobile hardware not tested"
+  ]
+}

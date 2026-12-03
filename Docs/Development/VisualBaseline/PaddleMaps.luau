@@ -1,0 +1,109 @@
+local physicsConfig = require(game.ReplicatedStorage.PaddlePanic.PhysicsConfig)
+local Maps = {}
+Maps.__index = Maps
+
+function Maps.new(container, storage, shared)
+ return setmetatable({container=container,storage=storage,shared=shared,random=Random.new()},Maps)
+end
+
+function Maps:load()
+ self:unload()
+ local choices={}
+ for _,model in self.storage:GetChildren() do
+  if model:IsA("Model") and model:GetAttribute("Enabled")~=false and model.Name~=self.previous then
+   table.insert(choices,model)
+  end
+ end
+ assert(#choices>0,"Maps requires at least two enabled map models to avoid repeats")
+ local template=choices[self.random:NextInteger(1,#choices)]
+ local map=template:Clone()
+ map.Name="ActiveMap"
+ self:createWater(map)
+ map.Parent=self.container
+ self.active=map
+ self.previous=template.Name
+ self.shared:SetAttribute("MapId",template.Name)
+ self.shared:SetAttribute("MapName",map:GetAttribute("DisplayName"))
+ return map
+end
+
+function Maps:createWater(map)
+ if map:FindFirstChild("RouteNodes") then return self:createRouteWater(map) end
+ local terrain=workspace.Terrain
+ local river=map.River
+ local top=math.round((river.Position.Y+river.Size.Y/2)/4)*4
+ local bottom=top-physicsConfig.WaterDepth
+ local minZ=math.floor(map:GetAttribute("BoundsMinZ")/4)*4
+ local maxZ=math.ceil(map:GetAttribute("BoundsMaxZ")/4)*4
+ self.water={}
+ -- Disjoint chunks preserve pre-existing Terrain across map changes.
+ for z=minZ,maxZ-4,256 do
+  local region=Region3.new(Vector3.new(-river.Size.X/2,bottom,z),
+   Vector3.new(river.Size.X/2,top,math.min(z+256,maxZ))):ExpandToGrid(4)
+  local materials,occupancy=terrain:ReadVoxels(region,4)
+  table.insert(self.water,{region=region,materials=materials,occupancy=occupancy})
+  terrain:FillBlock(region.CFrame,region.Size,Enum.Material.Water)
+  task.wait()
+ end
+ for _,part in map:GetDescendants() do
+  if part:IsA("BasePart") then
+   if part.Name=="River" or part.Name=="WaterSegment" then
+    part.Transparency=1
+   elseif part.Name=="Riverbed" then
+    part.Position=Vector3.new(part.Position.X,bottom-part.Size.Y/2,part.Position.Z)
+   end
+  end
+ end
+end
+
+function Maps:createRouteWater(map)
+ local terrain=workspace.Terrain
+ local top=8
+ local bottom=top-physicsConfig.WaterDepth
+ local tiles={}
+ local surfaces={}
+ for _,p in map:GetChildren() do
+  if p:IsA("BasePart") and (p.Name=="River" or p.Name=="WaterSegment") then
+   table.insert(surfaces,p)
+   local half=p.Size/2
+   local minX,maxX,minZ,maxZ=math.huge,-math.huge,math.huge,-math.huge
+   for _,x in {-half.X,half.X} do for _,z in {-half.Z,half.Z} do
+    local point=p.CFrame:PointToWorldSpace(Vector3.new(x,0,z))
+    minX=math.min(minX,point.X);maxX=math.max(maxX,point.X)
+    minZ=math.min(minZ,point.Z);maxZ=math.max(maxZ,point.Z)
+   end end
+   for x=math.floor((minX-4)/128),math.floor((maxX+4)/128) do
+    for z=math.floor((minZ-4)/128),math.floor((maxZ+4)/128) do
+     tiles[x..":"..z]=Vector3.new(x*128,bottom,z*128)
+    end
+   end
+  end
+ end
+ self.water={}
+ -- Snapshot disjoint tiles before any overlapping, rotated channel fills.
+ for _,p in tiles do
+  local region=Region3.new(p,p+Vector3.new(128,physicsConfig.WaterDepth,128)):ExpandToGrid(4)
+  local materials,occupancy=terrain:ReadVoxels(region,4)
+  table.insert(self.water,{region=region,materials=materials,occupancy=occupancy})
+  if #self.water%16==0 then task.wait() end
+ end
+ for i,p in surfaces do
+  local cf=CFrame.new(p.Position.X,(top+bottom)/2,p.Position.Z)*p.CFrame.Rotation
+  terrain:FillBlock(cf,Vector3.new(p.Size.X,physicsConfig.WaterDepth,p.Size.Z),Enum.Material.Water)
+  p.Transparency=1
+  if i%16==0 then task.wait() end
+ end
+end
+
+function Maps:unload()
+ for _,chunk in self.water or {} do
+  workspace.Terrain:WriteVoxels(chunk.region,4,chunk.materials,chunk.occupancy)
+  task.wait()
+ end
+ self.water=nil
+ if self.active then self.active:Destroy();self.active=nil end
+ self.shared:SetAttribute("MapId",nil)
+ self.shared:SetAttribute("MapName",nil)
+end
+return Maps
+

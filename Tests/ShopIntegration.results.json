@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-03",
+  "liveDataStore": false,
+  "clients": 2,
+  "reports": [
+    {
+      "skin": "kayak_duck",
+      "ok": true,
+      "mass": {
+        "kayak_pirate": 39.8072509765625,
+        "kayak_log": 39.8072509765625,
+        "kayak_duck": 39.8072509765625,
+        "kayak_racing": 39.8072509765625,
+        "kayak_ghost": 39.8072509765625
+      },
+      "rounds": {
+        "1": {
+          "strokes": 6,
+          "mode": "SOLO",
+          "owner": "Player2",
+          "skin": "kayak_duck"
+        },
+        "2": {
+          "strokes": 12,
+          "mode": "DUO",
+          "owner": "Player2",
+          "skin": "kayak_duck"
+        }
+      },
+      "checkCount": 35,
+      "note": "Duck result received directly; summary retained."
+    },
+    {
+      "skin": "kayak_racing",
+      "ok": true,
+      "mass": {
+        "kayak_pirate": 39.8072509765625,
+        "kayak_log": 39.8072509765625,
+        "kayak_duck": 39.8072509765625,
+        "kayak_racing": 39.8072509765625,
+        "kayak_ghost": 39.8072509765625
+      },
+      "rounds": {
+        "1": {
+          "strokes": 6,
+          "mode": "SOLO",
+          "owner": "Player2",
+          "skin": "kayak_racing"
+        },
+        "2": {
+          "strokes": 12,
+          "mode": "DUO",
+          "owner": "Player2",
+          "skin": "kayak_racing"
+        }
+      },
+      "checks": {
+        "1": "purchase and equip kayak_racing",
+        "2": "purchase and equip kayak_log",
+        "3": "purchase and equip kayak_duck",
+        "4": "purchase and equip kayak_ghost",
+        "5": "purchase and equip kayak_pirate",
+        "6": "duplicate purchase rejected",
+        "7": "unowned equip rejected",
+        "8": "invalid ID rejected",
+        "9": "second player buys distinct skin",
+        "10": "exact debit",
+        "11": "16 product rows replicated",
+        "12": "mass preserved kayak_racing",
+        "13": "center preserved kayak_racing",
+        "14": "hull remains root kayak_racing",
+        "15": "mass preserved kayak_log",
+        "16": "center preserved kayak_log",
+        "17": "hull remains root kayak_log",
+        "18": "mass preserved kayak_duck",
+        "19": "center preserved kayak_duck",
+        "20": "hull remains root kayak_duck",
+        "21": "mass preserved kayak_ghost",
+        "22": "center preserved kayak_ghost",
+        "23": "hull remains root kayak_ghost",
+        "24": "mass preserved kayak_pirate",
+        "25": "center preserved kayak_pirate",
+        "26": "hull remains root kayak_pirate",
+        "27": "SOLO owner skin kayak_racing",
+        "28": "SOLO actual geometry kayak_racing",
+        "29": "SOLO paddle input kayak_racing",
+        "30": "SOLO paddle rig kayak_racing",
+        "31": "DUO owner skin kayak_racing",
+        "32": "DUO actual geometry kayak_racing",
+        "33": "DUO paddle input kayak_racing",
+        "34": "DUO paddle rig kayak_racing",
+        "35": "unequip to default"
+      }
+    },
+    {
+      "skin": "kayak_log",
+      "ok": true,
+      "mass": {
+        "kayak_pirate": 39.8072509765625,
+        "kayak_log": 39.8072509765625,
+        "kayak_duck": 39.8072509765625,
+        "kayak_racing": 39.8072509765625,
+        "kayak_ghost": 39.8072509765625
+      },
+      "rounds": {
+        "1": {
+          "strokes": 6,
+          "mode": "SOLO",
+          "owner": "Player2",
+          "skin": "kayak_log"
+        },
+        "2": {
+          "strokes": 12,
+          "mode": "DUO",
+          "owner": "Player2",
+          "skin": "kayak_log"
+        }
+      },
+      "checks": {
+        "1": "purchase and equip kayak_racing",
+        "2": "purchase and equip kayak_log",
+        "3": "purchase and equip kayak_duck",
+        "4": "purchase and equip kayak_ghost",
+        "5": "purchase and equip kayak_pirate",
+        "6": "duplicate purchase rejected",
+        "7": "unowned equip rejected",
+        "8": "invalid ID rejected",
+        "9": "second player buys distinct skin",
+        "10": "exact debit",
+        "11": "16 product rows replicated",
+        "12": "mass preserved kayak_racing",
+        "13": "center preserved kayak_racing",
+        "14": "hull remains root kayak_racing",
+        "15": "mass preserved kayak_log",
+        "16": "center preserved kayak_log",
+        "17": "hull remains root kayak_log",
+        "18": "mass preserved kayak_duck",
+        "19": "center preserved kayak_duck",
+        "20": "hull remains root kayak_duck",
+        "21": "mass preserved kayak_ghost",
+        "22": "center preserved kayak_ghost",
+        "23": "hull remains root kayak_ghost",
+        "24": "mass preserved kayak_pirate",
+        "25": "center preserved kayak_pirate",
+        "26": "hull remains root kayak_pirate",
+        "27": "SOLO owner skin kayak_log",
+        "28": "SOLO actual geometry kayak_log",
+        "29": "SOLO paddle input kayak_log",
+        "30": "SOLO paddle rig kayak_log",
+        "31": "DUO owner skin kayak_log",
+        "32": "DUO actual geometry kayak_log",
+        "33": "DUO paddle input kayak_log",
+        "34": "DUO paddle rig kayak_log",
+        "35": "unequip to default"
+      }
+    },
+    {
+      "skin": "kayak_ghost",
+      "ok": true,
+      "mass": {
+        "kayak_pirate": 39.8072509765625,
+        "kayak_log": 39.8072509765625,
+        "kayak_duck": 39.8072509765625,
+        "kayak_racing": 39.8072509765625,
+        "kayak_ghost": 39.8072509765625
+      },
+      "rounds": {
+        "1": {
+          "strokes": 6,
+          "mode": "SOLO",
+          "owner": "Player2",
+          "skin": "kayak_ghost"
+        },
+        "2": {
+          "strokes": 12,
+          "mode": "DUO",
+          "owner": "Player2",
+          "skin": "kayak_ghost"
+        }
+      },
+      "checks": {
+        "1": "purchase and equip kayak_racing",
+        "2": "purchase and equip kayak_log",
+        "3": "purchase and equip kayak_duck",
+        "4": "purchase and equip kayak_ghost",
+        "5": "purchase and equip kayak_pirate",
+        "6": "duplicate purchase rejected",
+        "7": "unowned equip rejected",
+        "8": "invalid ID rejected",
+        "9": "second player buys distinct skin",
+        "10": "exact debit",
+        "11": "16 product rows replicated",
+        "12": "mass preserved kayak_racing",
+        "13": "center preserved kayak_racing",
+        "14": "hull remains root kayak_racing",
+        "15": "mass preserved kayak_log",
+        "16": "center preserved kayak_log",
+        "17": "hull remains root kayak_log",
+        "18": "mass preserved kayak_duck",
+        "19": "center preserved kayak_duck",
+        "20": "hull remains root kayak_duck",
+        "21": "mass preserved kayak_ghost",
+        "22": "center preserved kayak_ghost",
+        "23": "hull remains root kayak_ghost",
+        "24": "mass preserved kayak_pirate",
+        "25": "center preserved kayak_pirate",
+        "26": "hull remains root kayak_pirate",
+        "27": "SOLO owner skin kayak_ghost",
+        "28": "SOLO actual geometry kayak_ghost",
+        "29": "SOLO paddle input kayak_ghost",
+        "30": "SOLO paddle rig kayak_ghost",
+        "31": "DUO owner skin kayak_ghost",
+        "32": "DUO actual geometry kayak_ghost",
+        "33": "DUO paddle input kayak_ghost",
+        "34": "DUO paddle rig kayak_ghost",
+        "35": "unequip to default"
+      }
+    },
+    {
+      "skin": "kayak_pirate",
+      "ok": true,
+      "mass": {
+        "kayak_pirate": 39.8072509765625,
+        "kayak_log": 39.8072509765625,
+        "kayak_duck": 39.8072509765625,
+        "kayak_racing": 39.8072509765625,
+        "kayak_ghost": 39.8072509765625
+      },
+      "rounds": {
+        "1": {
+          "strokes": 6,
+          "mode": "SOLO",
+          "owner": "Player2",
+          "skin": "kayak_pirate"
+        },
+        "2": {
+          "strokes": 12,
+          "mode": "DUO",
+          "owner": "Player2",
+          "skin": "kayak_pirate"
+        }
+      },
+      "checks": {
+        "1": "purchase and equip kayak_racing",
+        "2": "purchase and equip kayak_log",
+        "3": "purchase and equip kayak_duck",
+        "4": "purchase and equip kayak_ghost",
+        "5": "purchase and equip kayak_pirate",
+        "6": "duplicate purchase rejected",
+        "7": "unowned equip rejected",
+        "8": "invalid ID rejected",
+        "9": "second player buys distinct skin",
+        "10": "exact debit",
+        "11": "16 product rows replicated",
+        "12": "mass preserved kayak_racing",
+        "13": "center preserved kayak_racing",
+        "14": "hull remains root kayak_racing",
+        "15": "mass preserved kayak_log",
+        "16": "center preserved kayak_log",
+        "17": "hull remains root kayak_log",
+        "18": "mass preserved kayak_duck",
+        "19": "center preserved kayak_duck",
+        "20": "hull remains root kayak_duck",
+        "21": "mass preserved kayak_ghost",
+        "22": "center preserved kayak_ghost",
+        "23": "hull remains root kayak_ghost",
+        "24": "mass preserved kayak_pirate",
+        "25": "center preserved kayak_pirate",
+        "26": "hull remains root kayak_pirate",
+        "27": "SOLO owner skin kayak_pirate",
+        "28": "SOLO actual geometry kayak_pirate",
+        "29": "SOLO paddle input kayak_pirate",
+        "30": "SOLO paddle rig kayak_pirate",
+        "31": "DUO owner skin kayak_pirate",
+        "32": "DUO actual geometry kayak_pirate",
+        "33": "DUO paddle input kayak_pirate",
+        "34": "DUO paddle rig kayak_pirate",
+        "35": "unequip to default"
+      }
+    }
+  ]
+}

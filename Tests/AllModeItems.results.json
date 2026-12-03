@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-02",
+  "environment": "Roblox Studio server play mode; isolated module fixtures",
+  "passed": [
+    "ModeVote exposes four candidates and rejects ItemRace",
+    "Classic, Chaos, NaturalDisaster, Escape: seven item types consumed",
+    "All four modes: boost and super paddle tuning applied",
+    "All four modes: expired whirlpool cleaned up",
+    "Twelve map templates retain visible, touch-enabled item boxes",
+    "Edit state retains four patched scripts and twelve updated map metadata entries"
+  ],
+  "notVerified": [
+    "Actual kayak collision pickup and respawn in each mode",
+    "Client HUD visual check and F/mobile input end-to-end",
+    "Published server behavior"
+  ],
+  "limitations": [
+    "Studio returned to Edit mode before follow-up client checks",
+    "Console reports existing FiveThemesDriveClient wait for FiveThemesDriveTest",
+    "Console reports asset 203785492 type mismatch"
+  ]
+}

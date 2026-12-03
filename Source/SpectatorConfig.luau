@@ -1,0 +1,18 @@
+return {
+ RequestInterval = .18,
+ Distance = 26,
+ MinDistance = 10,
+ MaxDistance = 65,
+ ZoomStep = 3,
+ Pitch = math.rad(22),
+ MinPitch = math.rad(5),
+ MaxPitch = math.rad(70),
+ RotationSensitivity = .005,
+ PositionSharpness = 9,
+ HeadingSharpness = 3,
+ HeadingSpeedThreshold = 3,
+ FocusHeight = 2,
+ CollisionPadding = 1,
+ LobbyFocus = Vector3.new(0, 34, 175),
+ LobbyOffset = Vector3.new(0, 28, 38),
+}

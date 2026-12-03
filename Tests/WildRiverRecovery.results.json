@@ -1,0 +1,217 @@
+{
+  "ok": true,
+  "result": {
+    "ok": true,
+    "gates": [
+      {
+        "heading": true,
+        "name": "Gate1",
+        "order": 1,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate2",
+        "order": 2,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate3",
+        "order": 3,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate4",
+        "order": 4,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate5",
+        "order": 5,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate6",
+        "order": 6,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate7",
+        "order": 7,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate8",
+        "order": 8,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate9",
+        "order": 9,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate10",
+        "order": 10,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate11",
+        "order": 11,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate12",
+        "order": 12,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate13",
+        "order": 13,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate14",
+        "order": 14,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate15",
+        "order": 15,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 41
+      },
+      {
+        "heading": true,
+        "name": "Gate16",
+        "order": 16,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      },
+      {
+        "heading": true,
+        "name": "Gate17",
+        "order": 17,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      },
+      {
+        "heading": true,
+        "name": "Gate18",
+        "order": 18,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      },
+      {
+        "heading": true,
+        "name": "Gate19",
+        "order": 19,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      },
+      {
+        "heading": true,
+        "name": "Gate20",
+        "order": 20,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      },
+      {
+        "heading": true,
+        "name": "Gate21",
+        "order": 21,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      },
+      {
+        "heading": true,
+        "name": "Gate22",
+        "order": 22,
+        "terrainWater": true,
+        "progressRetained": true,
+        "height": 9
+      }
+    ],
+    "cleanupOk": true,
+    "upper": 15,
+    "scope": "Injected server checkpoint and automatic out-of-bounds recovery; no player/natural-drive proof",
+    "startBoundary": [
+      {
+        "waterHeight": 41,
+        "terrainWater": true,
+        "position": "0, 41, 40",
+        "behind": 0,
+        "expectedStartHeight": 41
+      },
+      {
+        "waterHeight": 41,
+        "terrainWater": true,
+        "position": "0, 41, 50",
+        "behind": 10,
+        "expectedStartHeight": 41
+      },
+      {
+        "waterHeight": 41,
+        "terrainWater": true,
+        "position": "0, 41, 70",
+        "behind": 30,
+        "expectedStartHeight": 41
+      }
+    ],
+    "initialSpawn": {
+      "hull": "0, 41, 40",
+      "waterHeight": 41,
+      "pivot": "0, 41, 40",
+      "startHeight": 41
+    },
+    "lower": 7
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "integration": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"ok\":true,\"result\":{\"9\":\"duo finish rank and time\",\"1\":\"three players assigned two kayak teams\",\"15\":\"round result rank and completion time\",\"3\":\"invalid finish recovery keeps checkpoint\",\"2\":\"finish skipped before checkpoints rejected\",\"5\":\"existing remount accepted\",\"4\":\"water ejection preserves team\",\"7\":\"last checkpoint recovery\",\"6\":\"checkpoint advanced once\",\"14\":\"unfinished team DNF\",\"8\":\"character replacement preserves team and progress\",\"16\":\"round result DNF\",\"17\":\"reset clears boats and spectator state\",\"13\":\"client spectator camera and hidden controls\",\"12\":\"finished rank stable\",\"11\":\"finished boat removed from physics\",\"10\":\"both members spectate\"},\"checks\":{\"9\":\"duo finish rank and time\",\"1\":\"three players assigned two kayak teams\",\"15\":\"round result rank and completion time\",\"3\":\"invalid finish recovery keeps checkpoint\",\"2\":\"finish skipped before checkpoints rejected\",\"5\":\"existing remount accepted\",\"4\":\"water ejection preserves team\",\"7\":\"last checkpoint recovery\",\"6\":\"checkpoint advanced once\",\"14\":\"unfinished team DNF\",\"8\":\"character replacement preserves team and progress\",\"16\":\"round result DNF\",\"17\":\"reset clears boats and spectator state\",\"13\":\"client spectator camera and hidden controls\",\"12\":\"finished rank stable\",\"11\":\"finished boat removed from physics\",\"10\":\"both members spectate\"}}"
+      }
+    ],
+    "isError": false
+  },
+  "rules": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"21\":\"VolcanicIsland sequential finish\",\"22\":\"rotated route projected progress\",\"27\":\"finish time beats iteration and name order\",\"26\":\"rotated finish timestamp interpolated\",\"25\":\"large teleport rejected\",\"24\":\"reverse finish rejected\",\"23\":\"rotated gate crosses forward\",\"28\":\"final rank remains locked\",\"29\":\"duplicate checkpoint order rejected\",\"20\":\"VolcanicIsland rejects outside gate\",\"19\":\"VolcanicIsland rejects skipped finish\",\"18\":\"StormySea sequential finish\",\"9\":\"FrozenOcean sequential finish\",\"1\":\"TropicalIsland rejects skipped finish\",\"15\":\"PirateBay sequential finish\",\"3\":\"TropicalIsland sequential finish\",\"2\":\"TropicalIsland rejects outside gate\",\"5\":\"RapidCanyon rejects outside gate\",\"4\":\"RapidCanyon rejects skipped finish\",\"7\":\"FrozenOcean rejects skipped finish\",\"6\":\"RapidCanyon sequential finish\",\"14\":\"PirateBay rejects outside gate\",\"8\":\"FrozenOcean rejects outside gate\",\"16\":\"StormySea rejects skipped finish\",\"17\":\"StormySea rejects outside gate\",\"13\":\"PirateBay rejects skipped finish\",\"12\":\"FloodedCity sequential finish\",\"11\":\"FloodedCity rejects outside gate\",\"10\":\"FloodedCity rejects skipped finish\"}"
+      }
+    ],
+    "isError": false
+  }
+}

@@ -1,0 +1,10 @@
+.worktrees/
+
+# Roblox Studio temporary and local files
+*.rbxl.lock
+*.rbxlx.lock
+
+# Editor and OS noise
+.vscode/
+.idea/
+Thumbs.db

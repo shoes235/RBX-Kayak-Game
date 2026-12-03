@@ -1,0 +1,1236 @@
+{
+  "ok": true,
+  "result": {
+    "ok": true,
+    "result": {
+      "scope": "Injected server integration; no human players or natural completion time",
+      "modeCreationGuard": {
+        "Chaos": false,
+        "source": "Source/PaddleServer.luau",
+        "Classic": false,
+        "NaturalDisaster": true,
+        "scope": "Static source inspection, not end-to-end round execution",
+        "expression": "if modes.mode==\"NaturalDisaster\" then disasters=Disaster.new(map,map.Checkpoints,shared,map) end"
+      },
+      "maps": [
+        {
+          "clockTime": {
+            "applied": 15,
+            "requested": 15,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 1,
+          "safeLanes": {
+            "minimumOpenWidth": 108.8409423828125,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "WildRiver",
+          "checkpoints": 23,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://96563309323536": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "gimmicks": {
+            "Whirlpool": 1
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "disasters": {
+            "ROCKFALL": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "RAPIDS": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          }
+        },
+        {
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 7,
+          "safeLanes": {
+            "minimumOpenWidth": 54.99996566772461,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "Sewer",
+          "checkpoints": 23,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://76194911147932": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 9,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 9
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "gimmicks": {
+            "Jet": 3,
+            "Rotate": 3,
+            "Chase": 1,
+            "Gate": 3
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "disasters": {
+            "SURGE": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "STEAM": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          }
+        },
+        {
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 4,
+          "safeLanes": {
+            "minimumOpenWidth": 79,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "blackoutSceneryLights": 3,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "HauntedMansion",
+          "checkpoints": 24,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 7,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 7
+              },
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://9043345732": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://125209584906878": {
+                "loaded": 3,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 3
+              },
+              "rbxassetid://127992015008072": {
+                "loaded": 8,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 8
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "gimmicks": {
+            "Gate": 3,
+            "Blackout": 1,
+            "Rotate": 3,
+            "Ghost": 1,
+            "Chase": 8
+          },
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "disasters": {
+            "GUST": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "LIGHTNING": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "playerTargetActors": [
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar01",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar02",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar03",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar04",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar05",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar06",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar07",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar08",
+              "nativeR15": true
+            }
+          ]
+        },
+        {
+          "clockTime": {
+            "applied": 13,
+            "requested": 13,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 6,
+          "safeLanes": {
+            "minimumOpenWidth": 101.4825439453125,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "EgyptianOasis",
+          "checkpoints": 24,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://9114057128": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 9,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 9
+              },
+              "rbxassetid://127992015008072": {
+                "loaded": 6,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 6
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "gimmicks": {
+            "Gate": 3,
+            "Rotate": 3,
+            "Rockfall": 3,
+            "Chase": 6
+          },
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "disasters": {
+            "GUST": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "ROCKFALL": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "playerTargetActors": [
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar01",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar02",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar03",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar04",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar05",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar06",
+              "nativeR15": true
+            }
+          ]
+        },
+        {
+          "clockTime": {
+            "applied": 16.79972267150879,
+            "requested": 16.8,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 6,
+          "safeLanes": {
+            "minimumOpenWidth": 198.9998779296875,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "LostOcean",
+          "checkpoints": 24,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://137826155053556": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 5,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 5
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "gimmicks": {
+            "Wave": 4,
+            "Chase": 1,
+            "Ghost": 1
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "disasters": {
+            "WHIRLPOOL": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "TSUNAMI": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          }
+        },
+        {
+          "map": "WildRiver",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 15,
+            "requested": 15,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "Sewer",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "HauntedMansion",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "EgyptianOasis",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 13,
+            "requested": 13,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "LostOcean",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 16.79972267150879,
+            "requested": 16.8,
+            "toleranceSeconds": 1.01
+          }
+        }
+      ],
+      "kinds": {
+        "Blackout": true,
+        "Chase": true,
+        "Jet": true,
+        "Wave": true,
+        "Rockfall": true,
+        "Gate": true,
+        "Whirlpool": true,
+        "Rotate": true,
+        "Ghost": true
+      }
+    },
+    "report": {
+      "scope": "Injected server integration; no human players or natural completion time",
+      "modeCreationGuard": {
+        "Chaos": false,
+        "source": "Source/PaddleServer.luau",
+        "Classic": false,
+        "NaturalDisaster": true,
+        "scope": "Static source inspection, not end-to-end round execution",
+        "expression": "if modes.mode==\"NaturalDisaster\" then disasters=Disaster.new(map,map.Checkpoints,shared,map) end"
+      },
+      "maps": [
+        {
+          "clockTime": {
+            "applied": 15,
+            "requested": 15,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 1,
+          "safeLanes": {
+            "minimumOpenWidth": 108.8409423828125,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "WildRiver",
+          "checkpoints": 23,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://96563309323536": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "gimmicks": {
+            "Whirlpool": 1
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "disasters": {
+            "ROCKFALL": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "RAPIDS": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          }
+        },
+        {
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 7,
+          "safeLanes": {
+            "minimumOpenWidth": 54.99996566772461,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "Sewer",
+          "checkpoints": 23,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://76194911147932": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 9,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 9
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "gimmicks": {
+            "Jet": 3,
+            "Rotate": 3,
+            "Chase": 1,
+            "Gate": 3
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "disasters": {
+            "SURGE": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "STEAM": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          }
+        },
+        {
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 4,
+          "safeLanes": {
+            "minimumOpenWidth": 79,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "blackoutSceneryLights": 3,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "HauntedMansion",
+          "checkpoints": 24,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 7,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 7
+              },
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://9043345732": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://125209584906878": {
+                "loaded": 3,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 3
+              },
+              "rbxassetid://127992015008072": {
+                "loaded": 8,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 8
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "gimmicks": {
+            "Gate": 3,
+            "Blackout": 1,
+            "Rotate": 3,
+            "Ghost": 1,
+            "Chase": 8
+          },
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "disasters": {
+            "GUST": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "LIGHTNING": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "playerTargetActors": [
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar01",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar02",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar03",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar04",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar05",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar06",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar07",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "ZombieAvatar08",
+              "nativeR15": true
+            }
+          ]
+        },
+        {
+          "clockTime": {
+            "applied": 13,
+            "requested": 13,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 6,
+          "safeLanes": {
+            "minimumOpenWidth": 101.4825439453125,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "EgyptianOasis",
+          "checkpoints": 24,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://9114057128": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 9,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 9
+              },
+              "rbxassetid://127992015008072": {
+                "loaded": 6,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 6
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "gimmicks": {
+            "Gate": 3,
+            "Rotate": 3,
+            "Rockfall": 3,
+            "Chase": 6
+          },
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "disasters": {
+            "GUST": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "ROCKFALL": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "playerTargetActors": [
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar01",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar02",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar03",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar04",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar05",
+              "nativeR15": true
+            },
+            {
+              "idleWithoutPlayers": true,
+              "pending": "Requires separate multiplayer nearest-player, contact, ragdoll and cooldown test",
+              "name": "MummyAvatar06",
+              "nativeR15": true
+            }
+          ]
+        },
+        {
+          "clockTime": {
+            "applied": 16.79972267150879,
+            "requested": 16.8,
+            "toleranceSeconds": 1.01
+          },
+          "effectsApplied": 6,
+          "safeLanes": {
+            "minimumOpenWidth": 198.9998779296875,
+            "scope": "Static kayak clearance and simultaneous local hazard footprints; no driving proof",
+            "sites": 8
+          },
+          "hitProtection": true,
+          "orderedFinish": true,
+          "modeIntervals": {
+            "Classic": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "Chaos": {
+              "interval": 0.65,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            },
+            "NaturalDisaster": {
+              "interval": 1,
+              "enabled": true,
+              "intrinsicModuleCreatesNoDisasters": true
+            }
+          },
+          "map": "LostOcean",
+          "checkpoints": 24,
+          "audio": {
+            "completed": true,
+            "assets": {
+              "rbxasset://sounds/impact_water.mp3": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxassetid://137826155053556": {
+                "loaded": 1,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 1
+              },
+              "rbxasset://sounds/switch.wav": {
+                "loaded": 5,
+                "fetchStatus": "Enum.AssetFetchStatus.Success",
+                "instances": 5
+              }
+            },
+            "scope": "Server preload/IsLoaded diagnostics; not a listening test",
+            "timeoutSeconds": 4
+          },
+          "waterSamples": 13,
+          "terrainRestored": true,
+          "realAngularImpulse": true,
+          "cycle": 1,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "gimmicks": {
+            "Wave": 4,
+            "Chase": 1,
+            "Ghost": 1
+          },
+          "environmentRestored": true,
+          "skipRejected": true,
+          "disasters": {
+            "WHIRLPOOL": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            },
+            "TSUNAMI": {
+              "realImpulse": true,
+              "warning": true,
+              "noEarlyHit": true,
+              "expiry": true
+            }
+          }
+        },
+        {
+          "map": "WildRiver",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 15,
+            "requested": 15,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "Sewer",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "HauntedMansion",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 0,
+            "requested": 0,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "EgyptianOasis",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 13,
+            "requested": 13,
+            "toleranceSeconds": 1.01
+          }
+        },
+        {
+          "map": "LostOcean",
+          "cycle": 2,
+          "noMapLeak": true,
+          "environmentApplied": true,
+          "waterSamples": 13,
+          "environmentRestored": true,
+          "terrainRestored": true,
+          "clockTime": {
+            "applied": 16.79972267150879,
+            "requested": 16.8,
+            "toleranceSeconds": 1.01
+          }
+        }
+      ],
+      "kinds": {
+        "Blackout": true,
+        "Chase": true,
+        "Jet": true,
+        "Wave": true,
+        "Rockfall": true,
+        "Gate": true,
+        "Whirlpool": true,
+        "Rotate": true,
+        "Ghost": true
+      }
+    }
+  }
+}

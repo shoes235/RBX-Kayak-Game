@@ -1,0 +1,17 @@
+return table.freeze({
+ EffectDistance=240,
+ EffectUpdateInterval=.05,
+ WaterRayHeight=16,
+ WaterRayDepth=40,
+ StrokeSplashCount=7,
+ EntrySplashCount=28,
+ WakeMinSpeed=3,
+ WakeMaxRate=16,
+ WakeSpeedScale=35,
+ FOVGain=7,
+ FOVResponse=4,
+ ImpactShake=.08,
+ ShakeDuration=.22,
+ AccelerationThreshold=18,
+ NoticeSeconds=2,
+})

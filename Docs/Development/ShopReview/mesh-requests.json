@@ -1,0 +1,52 @@
+[
+  {
+    "name": "DuckKayak",
+    "size": {
+      "x": 8,
+      "y": 6,
+      "z": 11
+    },
+    "maxTriangles": 3500,
+    "prompt": "A playful low-poly rubber duck pedal boat for a colorful Roblox river racing game. Entire boat silhouette is a big plump yellow rubber duck, broad oval hollow body with a recessed passenger cockpit for two people one behind the other, oversized round duck head at front, large orange flat beak, black expressive eyes, sculpted wings on sides and upturned tail at rear. Boat, not animal statue: open usable cockpit. Wide rounded friendly proportions, polished yellow toy material, flat shaded stylized geometry. No kayak shape, no long narrow hull, no existing kayak seats pasted on top. Designed from scratch. No people, water, ground, text or surrounding scene. Front faces negative Z. Cosmetic review asset only."
+  },
+  {
+    "name": "RacingKayak",
+    "size": {
+      "x": 4.2,
+      "y": 2.5,
+      "z": 17
+    },
+    "maxTriangles": 3500,
+    "prompt": "An original low-poly futuristic racing canoe for a colorful Roblox river race. Long needle-like single hull, elegantly curved pointed bow and tapered stern, two recessed inline cockpits, integrated low sculpted bucket seating, aerodynamic raised rear deck and narrow stabilizer fins. Coral red, warm white racing bands, charcoal cockpit recess. A cohesive professionally modeled hull, not blocks or split prongs, not a motorboat, no engine. Flat shaded stylized game art, clear sleek speed silhouette. No people, text, ground or water. Front negative Z. Cosmetic review asset only."
+  },
+  {
+    "name": "LogKayak",
+    "size": {
+      "x": 6,
+      "y": 3.4,
+      "z": 10
+    },
+    "maxTriangles": 3500,
+    "prompt": "An original low-poly dugout log canoe for a colorful Roblox river racing game. A single thick short oak trunk hollowed out into a deep open passenger trough, rough irregular bark exterior, visible pale wood rings at blunt ends, hand carved inner wood surfaces, two simple integrated wooden bench seats one behind the other. A small branch stump on one outer side, a few rope wraps, rustic asymmetry. Entire silhouette is a chunky hollow log boat, not a raft of parallel logs and not a recolored modern kayak. Flat shaded warm brown game art. No people, text, water or scenery. Front negative Z. Cosmetic review asset only."
+  },
+  {
+    "name": "GhostKayak",
+    "size": {
+      "x": 7,
+      "y": 7,
+      "z": 14
+    },
+    "maxTriangles": 3500,
+    "prompt": "An original low-poly miniature ghost sailing ship for a colorful Roblox river racing game. Recognizable ship hull with curved high pointed prow, raised sterncastle, a deep open deck for two passengers inline, skeletal exposed curved ribs, weathered gray teal planking, one short tilted mast with torn pale mint sail positioned at rear so cockpit is open. Pale cyan luminous accents, eerie but friendly stylized silhouette, cohesive hand modeled fantasy ghost vessel. A real little haunted ship, not a kayak with decorations. No people, skull gore, text, water, ground or scene. Front negative Z. Cosmetic review asset only."
+  },
+  {
+    "name": "PirateKayak",
+    "size": {
+      "x": 8,
+      "y": 9,
+      "z": 15
+    },
+    "maxTriangles": 3500,
+    "prompt": "An original low-poly miniature pirate sailing ship for a colorful Roblox river racing game. Broad rounded dark walnut wooden hull, upturned bow with bowsprit, raised aft deck, gold bulwark edging, round portholes, compact mast toward the stern with a cream square sail and plain dark pennant, rope details and a small ship wheel. Main deck open and recessed for two passengers inline. Strong recognizable pirate ship profile with varied height and volume, cohesive sculpted ship construction, not a kayak with accessories. No cannons, people, text, water or scenery. Front negative Z. Cosmetic review asset only."
+  }
+]

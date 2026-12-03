@@ -1,0 +1,756 @@
+{
+  "ok": true,
+  "clients": {
+    "race Player3": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 1,
+          "position": [
+            139,
+            133
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 2,
+          "position": [
+            138,
+            133
+          ]
+        }
+      },
+      "fill": 0,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-3",
+      "speedValue": "0",
+      "timer": true,
+      "time": "04:42",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "item ready": {
+      "itemName": "Rocket",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            128,
+            86
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            128,
+            87
+          ]
+        }
+      },
+      "fill": 0.4353237748146057,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "18",
+      "timer": true,
+      "time": "04:39",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "results": {
+      "itemName": "EMPTY",
+      "errors": [
+        "Deck is not a valid member of Model \"Workspace.PaddleLobby\"",
+        "RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Deck is not a valid member of Model \"Workspace.PaddleLobby\""
+      ],
+      "spectator": false,
+      "right": false,
+      "left": false,
+      "item": false,
+      "speed": false,
+      "markers": [],
+      "fill": 0.00003915667184628546,
+      "map": false,
+      "phase": "Results",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "0",
+      "timer": false,
+      "time": "00:25",
+      "segments": 0,
+      "rows": []
+    },
+    "race Player2": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 1,
+          "position": [
+            139,
+            133
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 2,
+          "position": [
+            138,
+            133
+          ]
+        }
+      },
+      "fill": 0,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-3",
+      "speedValue": "0",
+      "timer": true,
+      "time": "04:45",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "item empty": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            128,
+            86
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            128,
+            87
+          ]
+        }
+      },
+      "fill": 0.45753827691078186,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "19",
+      "timer": true,
+      "time": "04:38",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "finished spectator": {
+      "itemName": "EMPTY",
+      "errors": [
+        "Deck is not a valid member of Model \"Workspace.PaddleLobby\"",
+        "RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Deck is not a valid member of Model \"Workspace.PaddleLobby\""
+      ],
+      "spectator": true,
+      "right": false,
+      "left": false,
+      "item": false,
+      "speed": false,
+      "markers": {
+        "-1": {
+          "status": "Finished",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            134,
+            3
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            129,
+            78
+          ]
+        }
+      },
+      "fill": 0.00003915667184628546,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "0",
+      "timer": true,
+      "time": "04:28",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "FINISH",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "next round": {
+      "itemName": "EMPTY",
+      "errors": [
+        "Deck is not a valid member of Model \"Workspace.PaddleLobby\"",
+        "RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Deck is not a valid member of Model \"Workspace.PaddleLobby\""
+      ],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            47,
+            85
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            47,
+            85
+          ]
+        }
+      },
+      "fill": 0.03134356439113617,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Pirate Bay",
+      "own": "-1",
+      "speedValue": "1",
+      "timer": true,
+      "time": "05:00",
+      "segments": 117,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1 + Player2",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "race Player1": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            160,
+            155
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            160,
+            155
+          ]
+        }
+      },
+      "fill": 0,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "0",
+      "timer": true,
+      "time": "04:54",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "checkpoint return": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 2,
+          "position": [
+            128,
+            85
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 1,
+          "position": [
+            129,
+            78
+          ]
+        }
+      },
+      "fill": 0.09582313895225525,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "4",
+      "timer": true,
+      "time": "04:34",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "2"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "1"
+        }
+      }
+    },
+    "dnf": {
+      "itemName": "EMPTY",
+      "errors": [
+        "Deck is not a valid member of Model \"Workspace.PaddleLobby\"",
+        "RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Deck is not a valid member of Model \"Workspace.PaddleLobby\""
+      ],
+      "spectator": true,
+      "right": false,
+      "left": false,
+      "item": false,
+      "speed": false,
+      "markers": {
+        "-1": {
+          "status": "Finished",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            134,
+            3
+          ]
+        },
+        "-3": {
+          "status": "DNF",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            129,
+            78
+          ]
+        }
+      },
+      "fill": 0.00003915667184628546,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "0",
+      "timer": true,
+      "time": "04:27",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "FINISH",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "DNF",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "leader change": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 2,
+          "position": [
+            128,
+            85
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 1,
+          "position": [
+            129,
+            78
+          ]
+        }
+      },
+      "fill": 0.18812239170074463,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "8",
+      "timer": true,
+      "time": "04:36",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "2"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "1"
+        }
+      }
+    },
+    "speed": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": true,
+      "left": true,
+      "item": true,
+      "speed": true,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            128,
+            87
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            128,
+            87
+          ]
+        }
+      },
+      "fill": 0.7008870244026184,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "29",
+      "timer": true,
+      "time": "04:40",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "low timer": {
+      "itemName": "EMPTY",
+      "errors": [
+        "Deck is not a valid member of Model \"Workspace.PaddleLobby\"",
+        "RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Deck is not a valid member of Model \"Workspace.PaddleLobby\""
+      ],
+      "spectator": true,
+      "right": false,
+      "left": false,
+      "item": false,
+      "speed": false,
+      "markers": {
+        "-1": {
+          "status": "Finished",
+          "yellow": true,
+          "rank": 1,
+          "position": [
+            134,
+            3
+          ]
+        },
+        "-3": {
+          "status": "DNF",
+          "yellow": false,
+          "rank": 2,
+          "position": [
+            129,
+            78
+          ]
+        }
+      },
+      "fill": 0.00003915667184628546,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "0",
+      "timer": true,
+      "time": "00:25",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "FINISH",
+          "team": "Player1",
+          "rank": "1"
+        },
+        "-3": {
+          "status": "DNF",
+          "team": "Player2 + Player3",
+          "rank": "2"
+        }
+      }
+    },
+    "ragdoll": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": false,
+      "left": false,
+      "item": true,
+      "speed": false,
+      "markers": {
+        "-1": {
+          "status": "Racing",
+          "yellow": true,
+          "rank": 2,
+          "position": [
+            128,
+            85
+          ]
+        },
+        "-3": {
+          "status": "Racing",
+          "yellow": false,
+          "rank": 1,
+          "position": [
+            129,
+            78
+          ]
+        }
+      },
+      "fill": 0.0949929878115654,
+      "map": true,
+      "phase": "Playing",
+      "mapName": "Frozen Ocean",
+      "own": "-1",
+      "speedValue": "4",
+      "timer": true,
+      "time": "04:32",
+      "segments": 114,
+      "rows": {
+        "-1": {
+          "status": "",
+          "team": "Player1",
+          "rank": "2"
+        },
+        "-3": {
+          "status": "",
+          "team": "Player2 + Player3",
+          "rank": "1"
+        }
+      }
+    },
+    "lobby": {
+      "itemName": "EMPTY",
+      "errors": [],
+      "spectator": false,
+      "right": false,
+      "left": false,
+      "item": false,
+      "speed": false,
+      "markers": [],
+      "fill": 0,
+      "map": false,
+      "phase": "WaitingForPlayers",
+      "mapName": "RACE MAP",
+      "speedValue": "0",
+      "timer": false,
+      "time": "05:00",
+      "segments": 0,
+      "rows": []
+    },
+    "reset": {
+      "itemName": "EMPTY",
+      "errors": [
+        "Deck is not a valid member of Model \"Workspace.PaddleLobby\"",
+        "RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback: Deck is not a valid member of Model \"Workspace.PaddleLobby\""
+      ],
+      "spectator": false,
+      "right": false,
+      "left": false,
+      "item": false,
+      "speed": false,
+      "markers": [],
+      "fill": 0.00003915667184628546,
+      "map": false,
+      "phase": "WaitingForPlayers",
+      "mapName": "Frozen Ocean",
+      "speedValue": "0",
+      "timer": false,
+      "time": "00:25",
+      "segments": 0,
+      "rows": []
+    }
+  },
+  "checks": [
+    "lobby hides racing HUD",
+    "solo and duo share team HUD",
+    "Player1 sees two numbered kayak markers",
+    "Player1 paddle buttons and item slot",
+    "Player2 sees two numbered kayak markers",
+    "Player2 paddle buttons and item slot",
+    "Player3 sees two numbered kayak markers",
+    "Player3 paddle buttons and item slot",
+    "existing paddle actions accepted",
+    "speed gauge shows real velocity",
+    "held item icon label",
+    "item uses existing server system",
+    "empty slot after consumption",
+    "server checkpoint ranking reaches HUD",
+    "checkpoint recovery keeps team marker",
+    "ragdoll keeps marker hides controls",
+    "finished row and spectator map",
+    "spectator hides driving widgets",
+    "DNF distinct and finish rank fixed",
+    "timer MM SS uses round deadline",
+    "results hides racing HUD",
+    "round reset clears marker objects",
+    "new map route and HUD restored"
+  ]
+}

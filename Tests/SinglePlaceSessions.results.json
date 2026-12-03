@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-02",
+  "placeId": 99998777309065,
+  "savedVersion": 3,
+  "published": false,
+  "moduleTests": 19,
+  "tests": "Tests/SinglePlaceSessions.studio.luau",
+  "runtime": {
+    "soloPhase": "Intermission",
+    "studioSwitch": "safe notice without teleport",
+    "duoPhase": "WaitingForPlayers",
+    "partyCreation": true,
+    "restoredStudioMode": "SOLO"
+  },
+  "liveTeleportVerified": false,
+  "liveMemoryStoreVerified": false
+}
