@@ -1,6 +1,10 @@
 local config=require(game.ReplicatedStorage.PaddlePanic.DataConfig)
 local HttpService=game:GetService("HttpService")
 local Catalog=require(game.ReplicatedStorage.PaddlePanic.ShopCatalog)
+local Victory=require(game.ReplicatedStorage.PaddlePanic.VictoryEmoteData)
+local PaddleAnimations=require(game.ReplicatedStorage.PaddlePanic.PaddleAnimationData)
+local RaceItems=require(game.ReplicatedStorage.PaddlePanic.ItemConfig)
+local RaceDraw=require(script.Parent.RaceItemDraw)
 local Data={}
 Data.__index=Data
 
@@ -21,9 +25,15 @@ local function profile(value)
  local result=table.clone(value)
  result.BestTimes=table.clone(value.BestTimes)
  result.Version=2
+ result.VictoryRandom=value.VictoryRandom==true
  result.Owned=table.clone(value.Owned or {})
  result.Equipped=table.clone(value.Equipped or {})
  result.Purchases={}
+ result.RobuxReceipts={}
+ for id,receipt in value.RobuxReceipts or {} do
+  assert(type(id)=="string" and type(receipt)=="table" and natural(receipt.ProductId) and natural(receipt.Coins) and natural(receipt.At),"Invalid Robux receipt")
+  result.RobuxReceipts[id]=table.clone(receipt)
+ end
  for id,receipt in value.Purchases or {} do
   assert(type(id)=="string" and type(receipt)=="table" and natural(receipt.Price) and natural(receipt.At),"Invalid purchase")
   result.Purchases[id]=table.clone(receipt)
@@ -34,21 +44,59 @@ local function profile(value)
   local item=Catalog.ById[id]
   if not item or item.Category~=category or not result.Owned[id] then result.Equipped[category]=nil end
  end
+ -- Old coin balances have no source ledger. Only recorded play rewards qualify for draws.
+ result.RaceEarnedCoins=value.RaceEarnedCoins or 0
+ assert(natural(result.RaceEarnedCoins),"Invalid play coin balance")
+ -- Older servers can spend ordinary coins without updating the source ledger.
+ result.RaceEarnedCoins=math.min(result.RaceEarnedCoins,result.Coins)
+ result.RaceDrawRevision=value.RaceDrawRevision or 0
+ assert(natural(result.RaceDrawRevision),"Invalid race draw revision")
+ result.RaceDrawReceipts={}
+ for requestId,receipt in value.RaceDrawReceipts or {} do
+  assert(type(requestId)=="string" and type(receipt)=="table" and natural(receipt.Revision)
+   and type(receipt.Items)=="table" and #receipt.Items==receipt.Count,"Invalid race draw receipt")
+  result.RaceDrawReceipts[requestId]={Revision=receipt.Revision,Count=receipt.Count,Items=table.clone(receipt.Items)}
+ end
+ result.RaceOwned=table.clone(value.RaceOwned or {})
+ for id,owned in pairs(result.RaceOwned) do assert(type(id)=="string" and owned==true,"Invalid race ownership") end
+ for _,gear in RaceItems.Items do
+  if gear.IsStarterItem then result.RaceOwned[gear.Id]=true end
+ end
+ -- A missing field denotes a legacy profile. An empty array is an intentional loadout.
+ result.RaceLoadout={}
+ local source=value.RaceLoadout
+ if source==nil then source=RaceItems.DefaultLoadout end
+ assert(type(source)=="table","Invalid race loadout")
+ for _,id in ipairs(source) do
+  local item=RaceItems.ById[id]
+  if item and result.RaceOwned[item.Id] and not table.find(result.RaceLoadout,item.Id) then
+   table.insert(result.RaceLoadout,item.Id)
+   if #result.RaceLoadout==RaceItems.LoadoutLimit then break end
+  end
+ end
  for _,item in Catalog.Items do if item.Default then result.Owned[item.Id]=true end end
+ -- Existing version-2 profiles predate this category. Preserve every other selection.
+ result.Equipped.PaddleAnimation=result.Equipped.PaddleAnimation or PaddleAnimations.DefaultId
  if value.Version==1 then
   for _,category in Catalog.Categories do result.Equipped[category.Id]=category.Default end
  end
  return result
 end
 
-function Data.new(store,settings)
- return setmetatable({store=store,config=settings or config,profiles={},closing=false},Data)
+function Data.new(store,settings,dailyShop)
+ return setmetatable({store=store,config=settings or config,profiles={},closing=false,dailyShop=dailyShop},Data)
 end
 
 function Data:publish(player,p)
+ local e=self.profiles[player]
+ if e and e.drawPending then return end
  for _,key in {"Coins","Participations","Finishes","Wins"} do player:SetAttribute(key,p[key]) end
  player:SetAttribute("BestTimes",HttpService:JSONEncode(p.BestTimes))
- player:SetAttribute("ShopInventory",HttpService:JSONEncode({Owned=p.Owned,Equipped=p.Equipped}))
+ player:SetAttribute("RaceEarnedCoins",p.RaceEarnedCoins)
+ player:SetAttribute("ShopInventory",HttpService:JSONEncode({
+  Owned=p.Owned,Equipped=p.Equipped,VictoryRandom=p.VictoryRandom,RaceOwned=p.RaceOwned,RaceLoadout=p.RaceLoadout,RaceDrawRevision=p.RaceDrawRevision,
+ }))
+ player:SetAttribute("VictoryRandom",p.VictoryRandom)
  for _,category in Catalog.Categories do player:SetAttribute("Equipped"..category.Id,p.Equipped[category.Id]) end
 end
 
@@ -100,28 +148,104 @@ function Data:ready(player)
  return not self.closing and e~=nil and e.ready==true and not e.leaving
 end
 
+function Data:getRaceLoadout(player)
+ if not self:ready(player) then return {} end
+ return table.clone(self.profiles[player].data.RaceLoadout)
+end
+
+function Data:raceDrawOdds(player)
+ if not self:ready(player) then return {Ok=false,Code="NotReady"} end
+ local e=self.profiles[player]
+ if e.shopPending or e.saving then return {Ok=false,Code="Busy"} end
+ local p=e.data
+ return {Ok=true,Code="Ready",Odds=RaceDraw.odds(p.RaceOwned),Balance=p.RaceEarnedCoins,Revision=p.RaceDrawRevision}
+end
+
+function Data:raceDraw(player,requestId,request)
+ if not self:ready(player) then return {Ok=false,Code="NotReady"} end
+ if type(requestId)~="string" or #requestId~=36 or not requestId:match("^[%x%-]+$")
+  or type(request)~="table" or not natural(request.Revision)
+  or not natural(request.Count) then return {Ok=false,Code="InvalidDraw"} end
+ local e=self.profiles[player]
+ if e.saving then return {Ok=false,Code="Busy"} end
+ local p=e.data
+ local receipt=p.RaceDrawReceipts[requestId]
+ if receipt then
+  if receipt.Revision~=request.Revision or receipt.Count~=request.Count then return {Ok=false,Code="InvalidDraw"} end
+ elseif e.shopPending then return {Ok=false,Code="SavePending"}
+ elseif request.Revision~=p.RaceDrawRevision then return {Ok=false,Code="StaleDraw"}
+ else
+  local price=RaceItems.Draw.Prices[request.Count]
+  if not natural(price) or price==0 then return {Ok=false,Code="InvalidDraw"} end
+  local odds=RaceDraw.odds(p.RaceOwned)
+  if odds.remaining<request.Count then return {Ok=false,Code="PoolTooSmall"} end
+  if p.RaceEarnedCoins<price or p.Coins<price then return {Ok=false,Code="InsufficientPlayCoins"} end
+  local items=RaceDraw.roll(p.RaceOwned,request.Count,Random.new())
+  if not items or #items~=request.Count then return {Ok=false,Code="PoolTooSmall"} end
+  -- All rewards are permanent and unique, which bounds the receipt ledger by catalog size.
+  receipt={Revision=request.Revision,Count=request.Count,Items=items}
+  for _,id in items do p.RaceOwned[id]=true end
+  p.RaceDrawReceipts[requestId]=receipt
+  p.Coins-=price;p.RaceEarnedCoins-=price;p.RaceDrawRevision+=1
+  e.shopPending=true
+  e.drawPending=true
+  player:SetAttribute("ShopSavePending",true)
+ end
+ -- A retry of an ambiguous write always flushes the same grant and debit.
+ if e.shopPending and not self:flush(player) then return {Ok=false,Code="SavePending"} end
+ return {Ok=true,Code=self.store and "Saved" or "SessionOnly",Items=table.clone(receipt.Items),
+  Odds=RaceDraw.odds(p.RaceOwned),Balance=p.RaceEarnedCoins,Revision=p.RaceDrawRevision}
+end
+
 function Data:shop(player,action,id,equipAfter)
  if not self:ready(player) then return false,"NotReady" end
  local e=self.profiles[player]
  if e.saving or e.shopPending then return false,"Busy" end
  if type(id)~="string" or #id>80 then return false,"InvalidItem" end
  local item=Catalog.ById[id]
- if not item then return false,"InvalidItem" end
  local p=e.data
- if action=="Buy" then
+ if action=="Random" and id=="Victory" and type(equipAfter)=="boolean" then
+  p.VictoryRandom=equipAfter
+  e.shopPending=true;player:SetAttribute("ShopSavePending",true);self:publish(player,p)
+  local saved=self:flush(player)
+  return saved,saved and (self.store and "Saved" or "SessionOnly") or "SavePending"
+ end
+ if action=="EquipRaceItem" or action=="UnequipRaceItem" then
+  local gear=RaceItems.ById[id]
+  if not gear then return false,"InvalidItem" end
+  if not p.RaceOwned[gear.Id] then return false,"NotOwned" end
+  local slot=table.find(p.RaceLoadout,gear.Id)
+  if action=="EquipRaceItem" then
+   if slot then return false,"AlreadyEquipped" end
+   if #p.RaceLoadout>=RaceItems.LoadoutLimit then return false,"LoadoutFull" end
+   table.insert(p.RaceLoadout,gear.Id)
+  else
+   if not slot then return false,"NotEquipped" end
+   table.remove(p.RaceLoadout,slot)
+  end
+ elseif not item then return false,"InvalidItem"
+ elseif item.PaddleAnimationId and not item.Default and action~="Unequip"
+  and not PaddleAnimations.isReady(PaddleAnimations.ById[id]) then return false,"AssetPending"
+ elseif item.VictoryId and action~="Unequip" and (not Victory.ById[item.VictoryId] or not Victory.ById[item.VictoryId].IsEnabled or Victory.ById[item.VictoryId].AssetStatus~="Approved") then return false,"AssetPending"
+ elseif action=="Buy" then
+  if not self.dailyShop then return false,"ShopUnavailable" end
+  local allowed,reason=self.dailyShop:canPurchase(id)
+  if not allowed then return false,reason end
   if p.Owned[id] then return false,"Owned" end
   if not item.Active then return false,"Unavailable" end
   if item.Currency~="Coins" or item.PaymentType~="Coins" then return false,"PaymentUnavailable" end
   if not natural(item.Price) then return false,"InvalidPrice" end
   if p.Coins<item.Price then return false,"InsufficientCoins" end
   p.Coins-=item.Price
+  p.RaceEarnedCoins=math.min(p.RaceEarnedCoins,p.Coins)
   p.Owned[id]=true
   p.Purchases[id]={Price=item.Price,Currency=item.Currency,At=os.time()}
   if equipAfter==true then p.Equipped[item.Category]=id end
  elseif action=="Equip" or action=="Unequip" then
   if not p.Owned[id] then return false,"NotOwned" end
   if action=="Equip" then p.Equipped[item.Category]=id
-  elseif p.Equipped[item.Category]==id then p.Equipped[item.Category]=nil
+  elseif p.Equipped[item.Category]==id then
+   p.Equipped[item.Category]=item.Category=="PaddleAnimation" and PaddleAnimations.DefaultId or nil
   else return false,"NotEquipped" end
  else return false,"InvalidAction" end
  -- No yield between validation and mutation. Save coin debit and ownership together.
@@ -131,6 +255,32 @@ function Data:shop(player,action,id,equipAfter)
  self:publish(player,p)
  local saved=self:flush(player)
  return saved,saved and (self.store and "Saved" or "SessionOnly") or "SavePending"
+end
+
+-- Called only by the server's MarketplaceService.ProcessReceipt handler.
+function Data:receipt(player,receipt,coins)
+ if not self.store then return false,"SessionOnly" end
+ if type(receipt)~="table" or receipt.PlayerId~=player.UserId or not natural(receipt.ProductId)
+  or type(receipt.PurchaseId)~="string" or #receipt.PurchaseId==0 or #receipt.PurchaseId>128
+  or not natural(coins) or coins==0 then return false,"InvalidReceipt" end
+ if not self:ready(player) then return false,"NotReady" end
+ local e=self.profiles[player]
+ if e.saving then return false,"Busy" end
+ local p=e.data
+ local previous=p.RobuxReceipts[receipt.PurchaseId]
+ if previous then
+  if previous.ProductId~=receipt.ProductId then return false,"ReceiptConflict" end
+  if not e.shopPending then return true,"AlreadyGranted" end
+  return self:flush(player),"SavePending"
+ end
+ if e.shopPending then return false,"Busy" end
+ -- Receipt ID and coins share one profile write under the existing session lock.
+ p.Coins+=coins
+ p.RobuxReceipts[receipt.PurchaseId]={ProductId=receipt.ProductId,Coins=coins,At=os.time()}
+ e.shopPending=true;player:SetAttribute("ShopSavePending",true)
+ self:publish(player,p)
+ local saved=self:flush(player)
+ return saved,saved and "Saved" or "SavePending"
 end
 
 function Data:participate(player,id)
@@ -150,6 +300,7 @@ function Data:complete(player,id,reward,mapId,time,rank)
  e.rounds[id]="Completed"
  local p=e.data
  p.Coins+=reward.total
+ p.RaceEarnedCoins+=reward.total
  if reward.eligible and reward.reason=="FINISHED" then
   p.Finishes+=1
   if rank==1 then p.Wins+=1 end
@@ -188,6 +339,10 @@ function Data:flush(player,release)
   return false
  end
  e.shopPending=nil
+ if e.drawPending then
+  e.drawPending=nil
+  self:publish(player,e.data)
+ end
  player:SetAttribute("ShopSavePending",false)
  player:SetAttribute("DataStatus",self.store and "Ready" or "SessionOnly")
  if release then self.profiles[player]=nil end

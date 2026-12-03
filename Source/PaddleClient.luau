@@ -12,7 +12,7 @@ local lighting = game:GetService("Lighting")
 local gui = player.PlayerGui:WaitForChild("PaddleHUD")
 local lobby = gui:WaitForChild("Lobby")
 local boats = workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
-local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.F]="Item"}
+local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.F]="Item",[Enum.KeyCode.ButtonY]="Item"}
 local config = require(shared:WaitForChild("KayakConfig"))
 local environmentConfig = require(shared:WaitForChild("EnvironmentConfig"))
 local raceOcclusion = {active=false, fogStart=nil, fogEnd=nil, lobbyState={}}
@@ -82,6 +82,14 @@ local function canPaddle()
  local state=player:GetAttribute("PaddleState")
  return state=="Seated" or state=="Paddling"
 end
+local function useItem()
+ if shared:GetAttribute("Phase")~="Playing" or not canPaddle() then return end
+ local boat=boats:FindFirstChild(player:GetAttribute("Boat") or "")
+ if boat and boat:GetAttribute("RaceStatus")=="Racing" and boat:GetAttribute("Item")
+  and workspace:GetServerTimeNow()>=(boat:GetAttribute("ItemReadyAt") or 0) then
+  action:FireServer("Item")
+ end
+end
 local paddleSides = {"Left","Right"}
 local pressed = {}
 local pointers = {}
@@ -111,7 +119,7 @@ input.InputBegan:Connect(function(event, processed)
  if side == "Left" or side == "Right" then
   startPaddle(side)
  else
-  action:FireServer(side)
+  useItem()
  end
 end)
 input.InputEnded:Connect(function(event)
@@ -169,7 +177,7 @@ end)
 local info=gui:WaitForChild("RoundInfo")
 lobby.Visible=false
 info.AFK.Activated:Connect(function() action:FireServer("AFK") end)
-gui.Item.Activated:Connect(function() action:FireServer("Item") end)
+gui.Item.Activated:Connect(useItem)
 
 local function followSubject(camera, subject)
  if not camera or not subject then return end
@@ -215,7 +223,7 @@ run:BindToRenderStep("PaddleCamera",Enum.RenderPriority.Camera.Value-1,function(
  info.Results.Text=result or ""
  info.Size=UDim2.new(.85,0,0,result and 150 or 40)
  info.Position=info:GetAttribute(gui.AbsoluteSize.Y>gui.AbsoluteSize.X and "PortraitPosition" or "LandscapePosition") or info.Position
- if phase=="Results" then hull=nil;seated=false end
+ if phase=="Results" or spectating then hull=nil;seated=false end
  hudView:update(model,hull,seated,phase,dt,{Left=isHeld("Left"),Right=isHeld("Right")})
  if spectating then
   info.Visible=false

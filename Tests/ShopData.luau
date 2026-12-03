@@ -15,7 +15,8 @@ return function()
  local p={UserId=9001,Parent=true,attributes={}}
  function p:SetAttribute(k,v) self.attributes[k]=v end
  function p:GetAttribute(k) return self.attributes[k] end
- local data=Data.new(store,cfg)
+ local rotation={canPurchase=function()return true end}
+ local data=Data.new(store,cfg,rotation)
  check("legacy coins migrate",data:load(p) and p:GetAttribute("Coins")==10000)
  check("defaults granted",data.profiles[p].data.Owned.kayak_classic and data.profiles[p].data.Equipped.Paddle=="paddle_default")
  check("invalid ID rejected",not data:shop(p,"Buy","fake",true))
@@ -31,7 +32,7 @@ return function()
  check("pending transaction blocks another purchase",not data:shop(p,"Buy","paddle_glow",true))
  check("retry persists debit and inventory together",data:flush(p) and store.values["9001"].Coins==9250 and store.values["9001"].Owned.paddle_wood)
  check("release succeeds",data:release(p))
- local rejoin=Data.new(store,cfg)
+ local rejoin=Data.new(store,cfg,rotation)
  check("rejoin restores purchases and loadout",rejoin:load(p) and rejoin.profiles[p].data.Equipped.Kayak=="kayak_racing" and rejoin.profiles[p].data.Equipped.Paddle=="paddle_wood" and rejoin.profiles[p].data.Purchases.paddle_wood.Price==250)
  rejoin.profiles[p].data.Coins=0
  check("insufficient funds rejected",not rejoin:shop(p,"Buy","kayak_pirate"))

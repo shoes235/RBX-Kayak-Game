@@ -3,11 +3,81 @@ View.__index=View
 local Input=game:GetService("UserInputService")
 local config=require(game.ReplicatedStorage.PaddlePanic.HUDConfig)
 local kayakConfig=require(game.ReplicatedStorage.PaddlePanic.KayakConfig)
-local names={}
-for _,item in require(game.ReplicatedStorage.PaddlePanic.ItemConfig).Items do names[item.Id]=item.Name end
+local shared=game.ReplicatedStorage.PaddlePanic
+local items=require(shared.ItemConfig)
+local colors=require(shared.UITheme).Colors
 
 function View.new(gui,race)
- return setmetatable({gui=gui,race=race,speed=0},View)
+ local image=Instance.new("ImageLabel")
+ image.Name="ItemArt";image.BackgroundTransparency=1
+ image.Position=UDim2.fromOffset(15,5);image.Size=UDim2.fromOffset(60,58)
+ image.ScaleType=Enum.ScaleType.Fit;image.Visible=false;image.Parent=gui.ItemSlot
+ local ink=Instance.new("ImageLabel")
+ ink.Name="OctopusInk";ink.BackgroundTransparency=1;ink.Active=false
+ ink.Image="rbxasset://textures/particles/smoke_main.dds";ink.ImageColor3=colors.Ink
+ ink.AnchorPoint=Vector2.new(.5,.5);ink.Position=UDim2.fromScale(.65,.42);ink.Size=UDim2.fromScale(.5,.48)
+ ink.ScaleType=Enum.ScaleType.Fit;ink.Rotation=-18;ink.Visible=false;ink.Parent=gui
+ return setmetatable({gui=gui,race=race,speed=0,art=image,ink=ink,icons=gui.ItemSlot.Icons:GetChildren()},View)
+end
+
+function View:updateItem(model,driving,now)
+ local gui=self.gui
+ local mode=shared:GetAttribute("GameMode")
+ local legacy=items.LegacyModes[mode]
+ if mode~=self.mode then
+  self.mode=mode;self.poolKey=nil;self.modeItems={}
+  for _,item in (legacy and items.Legacy.Items or items.Items) do
+   if legacy or item.AllowedModes[mode] then self.modeItems[item.Id]=item end
+  end
+ end
+ local enabled=self.modeItems and next(self.modeItems)~=nil
+ gui.ItemSlot.Visible=enabled==true;gui.Item.Visible=enabled==true
+ if not enabled then self.ink.Visible=false;return end
+ local poolKey=model:GetAttribute("ItemPool") or ""
+ if self.poolKey~=poolKey then
+  self.poolKey=poolKey;self.pool={}
+  for id in string.gmatch(poolKey,"[^,]+") do
+   if self.modeItems[id] then table.insert(self.pool,id) end
+  end
+ end
+ local id=model:GetAttribute("Item")
+ local readyAt=model:GetAttribute("ItemReadyAt") or 0
+ local rolling=id~=nil and now<readyAt
+ local effectLeft=(model:GetAttribute("ItemEffectUntil") or 0)-now
+ local displayId=id or (effectLeft>0 and model:GetAttribute("ItemEffectId")) or nil
+ if not displayId then
+  if (model:GetAttribute("ShieldCharges") or 0)>0 then displayId="WaterShield"
+  elseif (model:GetAttribute("TubeCharges") or 0)>0 then displayId="LifeRing" end
+ end
+ if rolling and #self.pool>0 then displayId=self.pool[1+math.floor(now/config.ItemRollStep)%#self.pool] end
+ local item=displayId and (self.modeItems[displayId] or items.ById[displayId])
+ if self.artItem~=item then
+  self.artItem=item
+  self.art.Visible=item~=nil and items.applyIcon(self.art,item)
+  for _,icon in self.icons do icon.Visible=not self.art.Visible and item~=nil and icon.Name==(item.Icon or item.Id) end
+ end
+ local label=gui.ItemSlot.NameLabel
+ local hit=model:GetAttribute("ItemHitAt") or 0
+ local blocked=math.max(model:GetAttribute("ShieldBlockedAt") or 0,model:GetAttribute("TubeBlockedAt") or 0)
+ if now-math.max(hit,blocked)<config.ItemFeedbackSeconds then
+  label.Text=blocked>=hit and "BLOCKED!" or "HIT!"
+  label.TextColor3=blocked>=hit and colors.Success or colors.Danger
+ else
+  label.TextColor3=colors.Cream
+  label.Text=item and (item.DisplayName or item.Name) or "EMPTY"
+ end
+ local usable=driving and id~=nil and not rolling
+ local gamepad=string.match(Input:GetLastInputType().Name,"^Gamepad")~=nil
+ local prompt=gamepad and "[Y] USE" or (Input.TouchEnabled and "USE" or "[F] USE")
+ local status=rolling and "ROLLING" or (usable and prompt or (id and "UNAVAILABLE" or "EMPTY"))
+ if not id and displayId then status="ACTIVE" end
+ if effectLeft>0 then status=status.." · "..math.ceil(effectLeft).."s" end
+ gui.Item.Text=status
+ gui.Item.Active=usable;gui.Item.AutoButtonColor=usable
+ gui.Item.BackgroundTransparency=usable and .12 or .55
+ local inkLeft=(model:GetAttribute("InkUntil") or 0)-now
+ self.ink.Visible=inkLeft>0
+ if self.ink.Visible then self.ink.ImageTransparency=1-.94*math.clamp(inkLeft,0,1) end
 end
 
 function View:update(model,hull,seated,phase,dt,held)
@@ -15,7 +85,6 @@ function View:update(model,hull,seated,phase,dt,held)
  local playing=phase=="Playing"
  local driving=playing and seated
  local visible=playing and hull~=nil
- gui.ItemSlot.Visible=visible;gui.Item.Visible=visible
  gui.Left.Visible=driving;gui.Right.Visible=driving;gui.Paddles.Visible=driving
  gui.Race.Visible=false;gui.Stats.Visible=visible and not seated
  race.Speed.Visible=driving
@@ -38,15 +107,12 @@ function View:update(model,hull,seated,phase,dt,held)
   gui.Right.ResponsiveScale.Scale=scale*config.MobilePaddleScale
  end
  if not self.touch then gui.Item.Position=UDim2.fromOffset(gui.ItemSlot.Position.X.Offset,gui.ItemSlot.Position.Y.Offset+gui.ItemSlot.Size.Y.Offset*scale+8) end
- if not visible then self.speed=0;gui.Warning.Visible=false;return end
+ if not visible then
+  self.speed=0;gui.Warning.Visible=false;self.ink.Visible=false
+  gui.ItemSlot.Visible=false;gui.Item.Visible=false;return
+ end
  local now=workspace:GetServerTimeNow()
- local id=model:GetAttribute("Item")
- for _,icon in gui.ItemSlot.Icons:GetChildren() do icon.Visible=icon.Name==id end
- gui.ItemSlot.NameLabel.Text=names[id] or "EMPTY"
- gui.Item.Text=id and (driving and (Input.TouchEnabled and "USE" or "USE [F]") or "UNAVAILABLE") or (Input.TouchEnabled and "NO ITEM" or "[F] EMPTY")
- gui.Item.Active=driving and id~=nil
- gui.Item.AutoButtonColor=gui.Item.Active
- gui.Item.BackgroundTransparency=gui.Item.Active and .12 or .55
+ self:updateItem(model,driving,now)
  for _,side in {"Left","Right"} do
   local button=gui[side]
   local active=driving and (held[side] or now-(model:GetAttribute(side.."StrokeAt") or 0)<config.FeedbackSeconds)

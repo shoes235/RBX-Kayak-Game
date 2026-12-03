@@ -138,6 +138,7 @@ local function remove(player)
    if occupant then occupant.Sit = false end
   end
  end
+ old.loadouts[player] = nil
  old.last[player] = nil
  old.balanceLast[player] = nil
  old.model:SetAttribute("ControlMode","Solo")
@@ -149,6 +150,7 @@ local function remove(player)
  if not next(old.members) then
   old.race.dnf=not old.race.finished
   old.model:SetAttribute("RaceStatus",old.race.finished and "Finished" or "DNF")
+  Gear.clear(old)
   physics:removeBoat(old)
   old.hull.Anchored=true
  end
@@ -166,6 +168,11 @@ local function launch(player, partner, startsAt, lane)
  physics:attachBoat(boat)
  boat.model:SetAttribute("StartsAt",boat.startsAt)
  boat.members = {player,partner}
+ boat.loadouts = {}
+ boat.nextItemSeat = 1
+ for _,member in boat.members do
+  boat.loadouts[member] = Data:getRaceLoadout(member)
+ end
  boat.roundId=roundId
  boat.mapId=shared:GetAttribute("MapId")
  boat.recordKey=table.concat({sessions.serverType,modes.mode,boat.mapId,modes.modifier or "None"},"/")
@@ -272,28 +279,45 @@ local function unbindBoxes()
  table.clear(boxThreads)
  table.clear(boxReady)
 end
-local function bindBoxes()
-for _,box in map.ItemBoxes:GetChildren() do
- table.insert(boxConnections,box.Touched:Connect(function(part)
-  if boxReady[box] and os.clock()<boxReady[box] then return end
-  if not part:IsA("BasePart") then return end
-  local now=workspace:GetServerTimeNow()
-  for boat in active do
-   if round.phase~="Playing" or boat.hull~=part or now<boat.startsAt or boat.race.finished or boat.model:GetAttribute("Item") then continue end
-   boxReady[box]=os.clock()+itemConfig.BoxRespawnTime
-   box.Transparency=1
-   boat.model:SetAttribute("Item",Gear.pick(boat.model:GetAttribute("Rank") or 1,boat.model:GetAttribute("FieldSize") or 1))
-   local expires=boxReady[box]
-   boxThreads[box]=task.delay(itemConfig.BoxRespawnTime,function()
-    boxThreads[box]=nil
-    if box.Parent and boxReady[box]==expires then box.Transparency=0 end
-   end)
-   return
-  end
- end))
-end
+local function collectBox(boat,box,now)
+ if boxReady[box] and now<boxReady[box] then return false end
+ if round.phase~="Playing" or now<boat.startsAt or boat.race.finished or boat.race.dnf or boat.model:GetAttribute("Item") then return false end
+ -- The hull touches the box for both seats. Alternate eligible riders without pooling their inventories.
+ for offset=0,1 do
+  local seat=(boat.nextItemSeat-1+offset)%2+1
+  local rider=boat.members[seat]
+  if not rider or rider:GetAttribute("Spectating") or not physics:canPaddle(rider,boat) then continue end
+  local pool=boat.loadouts[rider]
+  local id=Gear.pick(boat.model:GetAttribute("Rank") or 1,boat.model:GetAttribute("FieldSize") or 1,modes.mode,nil,pool)
+  if not id then continue end
+  boat.itemLoadout=pool
+  boat.nextItemSeat=seat%2+1
+  boat.model:SetAttribute("ItemPool",table.concat(pool,","))
+  boat.model:SetAttribute("ItemReadyAt",math.max(boat.model:GetAttribute("ItemReadyAt") or 0,now+itemConfig.RouletteDuration))
+  boat.model:SetAttribute("Item",id)
+  boxReady[box]=now+itemConfig.BoxRespawnTime
+  box.Transparency=1
+  boxThreads[box]=task.delay(itemConfig.BoxRespawnTime,function()
+   boxThreads[box]=nil
+   if box.Parent then box.Transparency=box:GetAttribute("RestingTransparency") end
+  end)
+  return true
+ end
+ return false
 end
 
+local function bindBoxes()
+ for _,box in map.ItemBoxes:GetChildren() do
+  if not box:IsA("BasePart") then continue end
+  if not Gear.enabled(modes.mode) then box:Destroy();continue end
+  box:SetAttribute("RestingTransparency",box.Transparency)
+  table.insert(boxConnections,box.Touched:Connect(function(part)
+   for boat in active do
+    if boat.hull==part then collectBox(boat,box,workspace:GetServerTimeNow());return end
+   end
+  end))
+ end
+end
 local function eligible(player)
  if not Data:ready(player) or player:GetAttribute("Transferring") or player:GetAttribute("PartyArriving") then return false end
  local char=player.Character
@@ -321,6 +345,7 @@ local function finishRound(now)
  for kayak in active do table.insert(boats,kayak) end
  Race.sort(boats)
  for rank,kayak in boats do
+  Gear.clear(kayak)
   if not kayak.race.finished then kayak.race.dnf=true end
   kayak.model:SetAttribute("RaceStatus",kayak.race.finished and "Finished" or "DNF")
   kayak.model:SetAttribute("Rank",kayak.race.finishRank or rank)
@@ -464,6 +489,7 @@ RunService.Heartbeat:Connect(function(dt)
  end
  Race.sort(finishedNow)
  for _,boat in finishedNow do
+  Gear.clear(boat)
   finishCount+=1
   boat.race.finishRank=finishCount
   boat.model:SetAttribute("Rank",finishCount)
@@ -490,6 +516,15 @@ RunService.Heartbeat:Connect(function(dt)
   if disasters then disasters:update(now,dt,active) end
   modes:update(now,dt,active)
   Gear.update(active,now,dt)
+  if rank then
+   for boat in active do
+    if now<(boat.magnetUntil or 0) and not boat.model:GetAttribute("Item") then
+     for _,box in map.ItemBoxes:GetChildren() do
+      if box:GetAttribute("RestingTransparency") and (boat.hull.Position-box.Position).Magnitude<=itemConfig.ById.Magnet.EffectParameters.Radius and collectBox(boat,box,now) then break end
+     end
+    end
+   end
+  end
  end
  if not rank then return end
  nextRank = now+raceConfig.RankInterval
