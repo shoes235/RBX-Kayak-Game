@@ -48,5 +48,13 @@ for order,row in rows do
 end
 -- Robux entries must supply real ProductId/PassId and a server receipt handler.
 -- Unknown payment types are deliberately rejected by the coin purchase path.
+local Victory=require(script.Parent.VictoryEmoteData)
+for _,v in Victory.Items do
+ local item={Id=v.Id,Name=v.DisplayName,Description=v.Description,Category="Victory",Rarity=v.Rarity,Price=v.Price,Currency=v.Currency,
+  Asset="",Thumbnail=v.IconId,Active=v.IsEnabled and v.AssetStatus=="Approved",SortOrder=100+v.SortOrder,Default=v.IsDefault,PaymentType="Coins",
+  VictoryId=v.Id,Mode=v.Mode,AssetStatus=v.AssetStatus}
+ assert(not Catalog.ById[item.Id],"Duplicate victory catalog ID")
+ Catalog.ById[item.Id]=item;table.insert(Catalog.Items,item)
+end
 return Catalog
 

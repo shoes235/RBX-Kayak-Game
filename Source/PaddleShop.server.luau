@@ -11,6 +11,9 @@ request.OnServerInvoke=function(player,action,id,equipAfter)
  if now-(last[player] or -math.huge)<Catalog.RequestInterval then return {Ok=false,Code="RateLimited"} end
  last[player]=now
  if player:GetAttribute("Transferring") then return {Ok=false,Code="NotReady"} end
+ if action=="Random" and id=="Victory" then
+  local ok,code=Data:shop(player,action,id,equipAfter);return {Ok=ok,Code=code}
+ end
  local item=Catalog.ById[id]
  if not item then return {Ok=false,Code="InvalidItem"} end
  if action~="Unequip" and item.Asset~="" and not item.Default then

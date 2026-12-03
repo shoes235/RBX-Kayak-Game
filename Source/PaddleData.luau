@@ -1,6 +1,7 @@
 local config=require(game.ReplicatedStorage.PaddlePanic.DataConfig)
 local HttpService=game:GetService("HttpService")
 local Catalog=require(game.ReplicatedStorage.PaddlePanic.ShopCatalog)
+local Victory=require(game.ReplicatedStorage.PaddlePanic.VictoryEmoteData)
 local Data={}
 Data.__index=Data
 
@@ -21,6 +22,7 @@ local function profile(value)
  local result=table.clone(value)
  result.BestTimes=table.clone(value.BestTimes)
  result.Version=2
+ result.VictoryRandom=value.VictoryRandom==true
  result.Owned=table.clone(value.Owned or {})
  result.Equipped=table.clone(value.Equipped or {})
  result.Purchases={}
@@ -48,7 +50,8 @@ end
 function Data:publish(player,p)
  for _,key in {"Coins","Participations","Finishes","Wins"} do player:SetAttribute(key,p[key]) end
  player:SetAttribute("BestTimes",HttpService:JSONEncode(p.BestTimes))
- player:SetAttribute("ShopInventory",HttpService:JSONEncode({Owned=p.Owned,Equipped=p.Equipped}))
+ player:SetAttribute("ShopInventory",HttpService:JSONEncode({Owned=p.Owned,Equipped=p.Equipped,VictoryRandom=p.VictoryRandom}))
+ player:SetAttribute("VictoryRandom",p.VictoryRandom)
  for _,category in Catalog.Categories do player:SetAttribute("Equipped"..category.Id,p.Equipped[category.Id]) end
 end
 
@@ -106,8 +109,18 @@ function Data:shop(player,action,id,equipAfter)
  if e.saving or e.shopPending then return false,"Busy" end
  if type(id)~="string" or #id>80 then return false,"InvalidItem" end
  local item=Catalog.ById[id]
- if not item then return false,"InvalidItem" end
  local p=e.data
+ if action=="Random" and id=="Victory" and type(equipAfter)=="boolean" then
+  p.VictoryRandom=equipAfter
+  e.shopPending=true;player:SetAttribute("ShopSavePending",true);self:publish(player,p)
+  local saved=self:flush(player)
+  return saved,saved and (self.store and "Saved" or "SessionOnly") or "SavePending"
+ end
+ if not item then return false,"InvalidItem" end
+ if item.VictoryId and action~="Unequip" then
+  local emote=Victory.ById[item.VictoryId]
+  if not emote or not emote.IsEnabled or emote.AssetStatus~="Approved" then return false,"AssetPending" end
+ end
  if action=="Buy" then
   if p.Owned[id] then return false,"Owned" end
   if not item.Active then return false,"Unavailable" end

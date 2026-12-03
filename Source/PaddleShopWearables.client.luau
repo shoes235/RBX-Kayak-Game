@@ -49,7 +49,7 @@ RunService.Heartbeat:Connect(function(dt)
   local root=character and character:FindFirstChild("HumanoidRootPart")
   local humanoid=character and character:FindFirstChildOfClass("Humanoid")
   local near=root and camera and (root.Position-camera.CFrame.Position).Magnitude<config.EffectDistance
-  update(r,"Aura",root,player:GetAttribute("EquippedAura"),root and root.CFrame or CFrame.identity,near and humanoid.Health>0 or false)
+  update(r,"Aura",root,player:GetAttribute("EquippedAura"),root and root.CFrame or CFrame.identity,near and humanoid and humanoid.Health>0 or false)
   local boat=boats:FindFirstChild(tostring(player.UserId))
   local hull=boat and boat:FindFirstChild("Hull")
   local moving=hull and near and phase=="Playing" and boat:GetAttribute("RaceStatus")=="Racing" and not boat:GetAttribute("Capsized") and hull.AssemblyLinearVelocity.Magnitude>config.WakeMinSpeed
