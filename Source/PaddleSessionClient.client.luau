@@ -68,14 +68,18 @@ local panelStyles={
 }
 local function applyPanelStyle(button,styleName,selected)
  local style=panelStyles[styleName] or panelStyles.River
- button.BackgroundColor3=selected and style.Accent or style.Background
- button.TextColor3=style.Text
+ button.BackgroundColor3=selected and Color3.fromRGB(255,212,71) or Color3.fromRGB(255,246,229)
+ button.TextColor3=Color3.fromRGB(36,48,71)
  local outline=button:FindFirstChild("Outline")
- if outline and outline:IsA("UIStroke") then outline.Color=style.Accent;outline.Transparency=selected and .05 or .25;outline.Thickness=selected and 3 or 2 end
+ if outline and outline:IsA("UIStroke") then outline.Color=Color3.new(1,1,1);outline.Transparency=0;outline.Thickness=selected and 4 or 3 end
  for _,name in {"Title","Description","Count"} do
   local label=button:FindFirstChild(name)
-  if label and label:IsA("TextLabel") then label.TextColor3=selected and style.Text or style.Accent end
+  if label and label:IsA("TextLabel") then label.TextColor3=Color3.fromRGB(36,48,71) end
  end
+ local check=button:FindFirstChild("Check")
+ if check and check:IsA("GuiObject") then check.Visible=selected end
+ local voteLabel=button:FindFirstChild("VoteLabel")
+ if voteLabel and voteLabel:IsA("TextLabel") then voteLabel.BackgroundColor3=selected and Color3.fromRGB(255,212,71) or Color3.fromRGB(67,198,232) end
 end
 for i=1,6 do
  local button=gui.Vote:WaitForChild("Option"..i,10)
@@ -99,6 +103,8 @@ local function votes()
    b.Count.Text=(selected and "SELECTED · " or "")..tostring(counts[option.Id] or 0).." votes"
    applyPanelStyle(b,option.Style,selected)
    b.Thumbnail.Image=option.Thumbnail or "";b.Thumbnail.Visible=b.Thumbnail.Image~=""
+   local voteLabel=b:FindFirstChild("VoteLabel")
+   if voteLabel then voteLabel.Text=selected and "SELECTED" or "VOTE" end
   end
  end
 end
@@ -122,7 +128,13 @@ game:GetService("RunService").Heartbeat:Connect(function()
  gui.Coins.Value.Text=tostring(player:GetAttribute("Coins") or "--")
  gui.Vote.Visible=voting
  local seconds=math.max(0,math.ceil((shared:GetAttribute("PhaseUntil") or 0)-workspace:GetServerTimeNow()))
- gui.Vote.Title.Text=(phase=="ModeVote" and "CHOOSE GAME MODE" or "CHOOSE MAP").." · "..seconds.."s"
+ gui.Vote.Title.Text=phase=="ModeVote" and "MODE VOTE" or "MAP VOTE"
+ local timerBadge=gui.Vote:FindFirstChild("TimerBadge")
+ if timerBadge then
+  timerBadge.Value.Text=tostring(seconds).."s"
+  timerBadge.Value.TextColor3=seconds<=5 and Color3.fromRGB(240,82,82) or Color3.fromRGB(255,212,71)
+  timerBadge.BackgroundColor3=seconds<=5 and Color3.fromRGB(36,48,71) or Color3.fromRGB(36,48,71)
+ end
  local serverType=shared:GetAttribute("ServerType") or "SOLO"
  server.Server.Text=serverType.." SERVER"
  party.Party.Text=player:GetAttribute("PartyMembers") or "No party"
