@@ -44,7 +44,7 @@ label(vote,"Title","CHOOSE GAME MODE",12,8,596,32)
 for i=1,4 do
  local x=((i-1)%2)*300+12;local y=math.floor((i-1)/2)*116+48
  local b=button(vote,"Option"..i,"",x,y,296,108)
- make("ImageLabel",b,"Thumbnail",{Position=UDim2.fromOffset(8,8),Size=UDim2.fromOffset(64,64),BackgroundTransparency=1,Image="",Visible=false})
+ make("ImageLabel",b,"Thumbnail",{Position=UDim2.fromOffset(8,8),Size=UDim2.fromOffset(84,84),BackgroundTransparency=1,Image="",Visible=false,ScaleType=Enum.ScaleType.Crop})
  local name=label(b,"Title","",8,8,280,24);name.TextColor3=navy
  local description=label(b,"Description","",8,34,280,42);description.TextColor3=navy;description.TextSize=12
  local count=label(b,"Count","0 votes",8,80,280,20);count.TextColor3=navy

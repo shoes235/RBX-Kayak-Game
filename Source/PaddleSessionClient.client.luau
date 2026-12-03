@@ -77,7 +77,7 @@ local function applyPanelStyle(button,styleName,selected)
   if label and label:IsA("TextLabel") then label.TextColor3=selected and style.Text or style.Accent end
  end
 end
-for i=1,math.max(modeConfig.MaxModeCandidates,modeConfig.MaxMapCandidates) do
+for i=1,6 do
  local button=gui.Vote:WaitForChild("Option"..i,10)
  assert(button,"Missing authored vote button Option"..i)
  voteButtons[i]=button
@@ -147,7 +147,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
  if item and workspace:GetServerTimeNow()-item<1.5 then gui.Status.Team.Text="USED: "..(boat:GetAttribute("ItemUsed") or "") end
  local size=gui.AbsoluteSize
  local layout=size.X<600 and size.Y>size.X and "Compact" or "Wide"
- if phase=="ModeVote" then layout="Mode"..layout end
+ if phase=="ModeVote" then layout="Mode"..layout else layout="Map"..layout end
  gui.Vote.Size=gui.Vote:GetAttribute(layout.."Size")
  for _,b in voteButtons do b.Size=b:GetAttribute(layout.."Size");b.Position=b:GetAttribute(layout.."Position") end
  gui.Vote.ResponsiveScale.Scale=math.min(gui.Vote:GetAttribute("PreferredScale"),(size.X-24)/gui.Vote.Size.X.Offset,(size.Y-90)/gui.Vote.Size.Y.Offset)

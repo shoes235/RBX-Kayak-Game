@@ -12,6 +12,8 @@ vote:SetAttribute("WideSize",UDim2.fromOffset(924,288))
 vote:SetAttribute("CompactSize",UDim2.fromOffset(360,744))
 vote:SetAttribute("ModeWideSize",UDim2.fromOffset(620,172))
 vote:SetAttribute("ModeCompactSize",UDim2.fromOffset(360,288))
+vote:SetAttribute("MapWideSize",UDim2.fromOffset(924,172))
+vote:SetAttribute("MapCompactSize",UDim2.fromOffset(360,402))
 vote:SetAttribute("PreferredScale",.85)
 vote.ResponsiveScale.Scale=.85
 local status=game.StarterGui.SessionHUD.Status
@@ -31,6 +33,10 @@ for i=1,6 do
  button:SetAttribute("ModeWideSize",button:GetAttribute("WideSize"))
  button:SetAttribute("ModeCompactPosition",button:GetAttribute("CompactPosition"))
  button:SetAttribute("ModeCompactSize",button:GetAttribute("CompactSize"))
+ button:SetAttribute("MapWidePosition",UDim2.fromOffset(12+(i-1)*300,48))
+ button:SetAttribute("MapWideSize",UDim2.fromOffset(296,108))
+ button:SetAttribute("MapCompactPosition",UDim2.fromOffset(12,48+(i-1)*114))
+ button:SetAttribute("MapCompactSize",UDim2.fromOffset(336,108))
  button.Position=widePosition;button.Size=button:GetAttribute("WideSize")
  button.Visible=true
  if definitions[i] then

@@ -11,10 +11,16 @@ function Voting:maps(mode)
   PirateBay="Pirate",StormySea="Storm",VolcanicIsland="Volcano",WildRiver="River",
   Sewer="Sewer",HauntedMansion="Haunted",EgyptianOasis="Oasis",LostOcean="Ocean",
  }
+ local mapThumbnails={
+  TropicalIsland="rbxassetid://113986542753920",RapidCanyon="rbxassetid://90460894612949",FrozenOcean="rbxassetid://114742200787444",
+  FloodedCity="rbxassetid://118952557611113",PirateBay="rbxassetid://95106131297958",StormySea="rbxassetid://79074250134510",
+  VolcanicIsland="rbxassetid://96468975066520",WildRiver="rbxassetid://125617407278494",Sewer="rbxassetid://122639988715167",
+  HauntedMansion="rbxassetid://139535818135640",EgyptianOasis="rbxassetid://118572284954013",LostOcean="rbxassetid://84024645215228",
+ }
  for _,map in self.storage:GetChildren() do
   local supports=","..(map:GetAttribute("SupportedModes") or "Classic,Chaos,NaturalDisaster,Escape")..","
   if map:IsA("Model") and map:GetAttribute("Enabled")~=false and string.find(supports,","..mode..",",1,true) then
-   table.insert(choices,{Id=map.Name,Name=map:GetAttribute("DisplayName") or map.Name,Description=mode.." race",Thumbnail=map:GetAttribute("Thumbnail") or "",Style=map:GetAttribute("VoteStyle") or mapStyles[map.Name] or "River"})
+   table.insert(choices,{Id=map.Name,Name=map:GetAttribute("DisplayName") or map.Name,Description=mode.." race",Thumbnail=map:GetAttribute("Thumbnail") or mapThumbnails[map.Name] or "",Style=map:GetAttribute("VoteStyle") or mapStyles[map.Name] or "River"})
   end
  end
  return choices
