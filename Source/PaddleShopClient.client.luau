@@ -453,6 +453,16 @@ local function setTab(value)
  tab=value;showOwned=value=="Inventory";closeDetails()
  shop.Products.CanvasPosition=Vector2.zero;render()
 end
+local openRaceInventory=drawPanel:FindFirstChild("OpenRaceInventory") or Instance.new("BindableEvent")
+openRaceInventory.Name="OpenRaceInventory"
+openRaceInventory.Event:Connect(function()
+ -- A reward link should always show the race inventory even after a different search/filter.
+ filterIndex=#inventoryCategories
+ inventoryTools.Filter.Text="필터: "..inventoryCategories[filterIndex].Name
+ inventoryTools.Search.Text=""
+ setTab("Inventory")
+end)
+openRaceInventory.Parent=drawPanel
 shop.Categories.Daily.Activated:Connect(function() setTab("Daily") end)
 drawTab.Activated:Connect(function() setTab("Draw") end)
 shop.Categories.Cash.Activated:Connect(function() setTab("Cash") end)
