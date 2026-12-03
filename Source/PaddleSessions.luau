@@ -85,6 +85,8 @@ function Sessions:invite(player,id)
  if not self:available(player) then return end
  party=self.parties[player]
  if party and (party.leader~=player or #party.members>=2) then return end
+ local key="InvitePending_"..id
+ if (player:GetAttribute(key) or 0)>os.time() then return notice(player,"Invitation already pending.") end
  local data={sender=player.UserId,target=id,name=player.DisplayName,token=Http:GenerateGUID(false),job=game.JobId,place=game.PlaceId,expires=os.time()+self.config.InviteSeconds}
  if game.PrivateServerId~="" then
   if game.PrivateServerOwnerId==0 then data.reserved=game.PrivateServerId else data.vip=game.PrivateServerId end
@@ -94,10 +96,15 @@ function Sessions:invite(player,id)
   self:create(player);self.invites[target]=data;self:showInvite(target,data)
  else
   if RunService:IsStudio() or not self.config.CrossServerInvites then return notice(player,"Cross-server invitations require a published server.") end
+  player:SetAttribute(key,data.expires)
   self:create(player);self.outgoing[data.token]=data
   local ok,err=pcall(function() Messaging:PublishAsync("PaddlePartyInvitesV1",data) end)
-  if not ok then self.outgoing[data.token]=nil;warn(err);return notice(player,"Invitation service unavailable.") end
+  if not ok then player:SetAttribute(key,nil);self.outgoing[data.token]=nil;warn(err);return notice(player,"Invitation service unavailable.") end
  end
+ player:SetAttribute(key,data.expires)
+ task.delay(self.config.InviteSeconds,function()
+  if player.Parent and player:GetAttribute(key)==data.expires then player:SetAttribute(key,nil) end
+ end)
  notice(player,"Invitation sent. Waiting for acceptance.")
 end
 function Sessions:join(player,data)
@@ -105,6 +112,7 @@ function Sessions:join(player,data)
  local party=leader and self.parties[leader]
  if data.target~=player.UserId or data.expires<os.time() or not party or #party.members~=1 or party.leader~=leader
   or not self:available(leader) or not self:available(player) or self.parties[player] then return notice(player,"Invitation expired or party unavailable.") end
+ leader:SetAttribute("InvitePending_"..player.UserId,nil)
  table.insert(party.members,player);self.parties[player]=party
  self:publish(party);notice(player,"Party joined.");notice(leader,"Party ready.")
 end
@@ -217,7 +225,11 @@ function Sessions:request(player,action,value)
  elseif action=="Create" then self:create(player)
  elseif action=="Invite" then self:invite(player,value)
  elseif action=="Accept" then self:accept(player)
- elseif action=="Decline" then self.invites[player]=nil;player:SetAttribute("InviteFrom",nil)
+ elseif action=="Decline" then
+  local invite=self.invites[player]
+  local sender=invite and Players:GetPlayerByUserId(invite.sender)
+  if sender then sender:SetAttribute("InvitePending_"..player.UserId,nil) end
+  self.invites[player]=nil;player:SetAttribute("InviteFrom",nil)
  elseif action=="Leave" then self:leave(player) end
  end)
  self.processing[player]=nil
