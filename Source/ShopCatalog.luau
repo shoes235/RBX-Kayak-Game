@@ -22,7 +22,7 @@ local rows={
  {"kayak_ghost","Ghost Ship","A mysterious vessel with a ghostly hull.","Kayak","Legendary",2500,"GhostKayak"},
  {"kayak_pirate","Pirate Ship","A small pirate ship with sails and decorations.","Kayak","Legendary",3000,"PirateKayak"},
  {"paddle_default","Default Paddle","A double-bladed paddle available from the start.","Paddle","Common",0,"DefaultPaddle"},
- {"paddle_wood","Wood Paddle","A wide wooden blade and sturdy handle.","Paddle","Uncommon",250,"WoodPaddle"},
+ {"paddle_wood","Wood Paddle","A wide wooden blade and sturdy handle.","Paddle","Uncommon",250,"WoodPaddle","rbxassetid://85610095618824"},
  {"paddle_glow","Glow Paddle","A glowing blade that leaves a bright trail on the water.","Paddle","Rare",700,"GlowPaddle"},
  {"paddle_gold","Gold Paddle","A ceremonial paddle finished with gold trim.","Paddle","Legendary",1500,"GoldPaddle"},
  {"paddle_banana","Banana Paddle","Paddle with a giant banana held in both hands.","Paddle","Epic",1000,"BananaPaddle"},
@@ -40,7 +40,7 @@ local rows={
 }
 for _,category in Catalog.Categories do Catalog.ByCategory[category.Id]=category end
 for order,row in rows do
- local item={Id=row[1],Name=row[2],Description=row[3],Category=row[4],Rarity=row[5],Price=row[6],Currency="Coins",Asset=row[7],Thumbnail="",Active=true,SortOrder=order,Default=row[6]==0,PaymentType="Coins"}
+ local item={Id=row[1],Name=row[2],Description=row[3],Category=row[4],Rarity=row[5],Price=row[6],Currency="Coins",Asset=row[7],Thumbnail=row[8] or "",Active=true,SortOrder=order,Default=row[6]==0,PaymentType="Coins"}
  if item.Id=="victory_confetti" or item.Id=="victory_trophy" then item.Active=false end
  assert(not Catalog.ById[item.Id],"Duplicate shop ID")
  Catalog.ById[item.Id]=item
