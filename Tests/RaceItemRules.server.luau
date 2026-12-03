@@ -27,10 +27,10 @@ for _,box in config.Draw.Boxes do
  assert(total==100 and box.Price==prices[box.BoxId])
 end
 
-assert(Gear.enabled("ItemRace") and not Gear.enabled("Unknown"))
+assert(not Gear.enabled("ItemRace") and not Gear.enabled("Unknown"))
 assert(Gear.pick(1,1,{})==nil and #Gear.pool("Classic",{})==0)
 local deck={"R01","ITEM_017","LifeRing","WaterGun","unknown"}
-for _,mode in {"Classic","ItemRace","Chaos","Escape"} do
+for _,mode in {"Classic","Chaos","Escape"} do
  local pool=Gear.pool(mode,deck)
  assert(#pool==3 and table.find(pool,"ITEM_017") and table.find(pool,"ITEM_015") and table.find(pool,"ITEM_038"))
  for _=1,30 do assert(table.find(pool,Gear.pick(1,2,pool))) end

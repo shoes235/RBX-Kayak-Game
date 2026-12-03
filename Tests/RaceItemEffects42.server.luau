@@ -28,7 +28,7 @@ local function run()
  local physics=Physics.new(fixture);physics:setMap(map)
  local function boat(name,pos)
   local model=child("Model",name,fixture)
-  model:SetAttribute("GameMode","ItemRace")
+  model:SetAttribute("GameMode","Classic")
   local hull=part("Hull",pos,Vector3.new(3,2,5),model);hull.Anchored=false
   model.PrimaryPart=hull
   return {model=model,hull=hull,physics=physics,members={},race={index=0,route={gate}},startsAt=0,roundId=3}

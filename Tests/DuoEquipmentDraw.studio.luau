@@ -2,7 +2,7 @@
 local cfg=require(game.ReplicatedStorage.PaddlePanic.ItemConfig)
 local gear=require(game.ServerScriptService.PaddleGear)
 local draws=0
-for _,mode in {"ItemRace","NaturalDisaster","Chaos","Escape","Classic"} do
+for _,mode in {"NaturalDisaster","Chaos","Escape","Classic"} do
  assert(#gear.pool(mode,{})==0)
  for _,item in cfg.Items do
   local one=gear.pool(mode,{item.Id,item.ItemId})

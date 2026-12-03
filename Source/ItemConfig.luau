@@ -12,8 +12,8 @@ local legacy = {
 }
 
 
-local race = {ItemRace=true,Classic=true,Chaos=true,Escape=true}
-local survival = {ItemRace=true,Classic=true,Chaos=true,Escape=true,NaturalDisaster=true}
+local race = {Classic=true,Chaos=true,Escape=true}
+local survival = {Classic=true,Chaos=true,Escape=true,NaturalDisaster=true}
 local config = {
  RaceIconAtlas={Image="rbxassetid://138145121143299",CellSize=Vector2.new(128,128),Columns=7},
  IconAtlas={Image="rbxassetid://118764682337013",CellSize=Vector2.new(256,256),Columns=4},

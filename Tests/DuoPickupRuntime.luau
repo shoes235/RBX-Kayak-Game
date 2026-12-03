@@ -28,7 +28,7 @@ return function(ctx,boat,check,waitFor)
    and model:GetAttribute("ItemReadyAt")>now)
  end
  local ok,err=xpcall(function()
-  ctx.modes.mode="ItemRace"
+  ctx.modes.mode="Classic"
   boat.loadouts[first]={"Rocket"}
   boat.loadouts[second]={"WaterShield"}
   boat.nextItemSeat=1
