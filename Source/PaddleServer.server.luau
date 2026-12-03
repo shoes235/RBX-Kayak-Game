@@ -21,6 +21,8 @@ local dataConfig = require(shared.DataConfig)
 local Victory=require(script.Parent.VictoryService).new(Data,shared)
 local roundId
 local timing = table.clone(require(shared.RoundConfig))
+for key,value in require(shared.LoadingConfig) do timing[key]=value end
+local loading=require(script.Parent.PaddleLoading).new(shared)
 local modeConfig=require(shared.ModeConfig)
 timing.VoteSeconds=modeConfig.VoteSeconds
 timing.MapVoteSeconds=modeConfig.MapVoteSeconds
@@ -349,8 +351,8 @@ end
 
 round=require(script.Parent.RoundManager).new(timing,{
  publish=function(phase,deadline)
-  shared:SetAttribute("Phase",phase)
   shared:SetAttribute("PhaseUntil",deadline)
+  shared:SetAttribute("Phase",phase)
  end,
  candidates=candidates,
  voteBegin=function(kind)
@@ -360,6 +362,16 @@ round=require(script.Parent.RoundManager).new(timing,{
  voteEnd=function()
   voting:finish()
   if voting.map and shared:GetAttribute("Phase")=="MapVote" then modes:choose(voting.mode) end
+ end,
+ reveal=function()
+  local selected=assert(game.ServerStorage.Maps:FindFirstChild(voting.map),"Selected map missing")
+  loading:begin(selected)
+ end,
+ ready=function() return loading:complete() end,
+ preview=function(expired) shared:SetAttribute("LoadingTimedOut",expired) end,
+ loadFailed=function(reason)
+  warn("Round preparation failed: "..reason)
+  shared:SetAttribute("LoadingError","맵을 준비하지 못했어요. 잠시 후 로비로 돌아갑니다.")
  end,
  prepare=function(roster,start)
   local players={}
@@ -389,6 +401,7 @@ round=require(script.Parent.RoundManager).new(timing,{
    physics:setMap(nil);maps:unload();map=nil
    return false
   end
+  loading:prepared(map,active)
   return true
  end,
  start=function(now)
@@ -409,6 +422,7 @@ round=require(script.Parent.RoundManager).new(timing,{
  end,
  results=finishRound,
  reset=function()
+  loading:clear()
   modes:finish()
   for _,p in Players:GetPlayers() do
    if kayaks[p] then
@@ -438,7 +452,7 @@ local nextRank = 0
 RunService.Heartbeat:Connect(function(dt)
  local now = workspace:GetServerTimeNow()
  round:update(now)
- if round.phase~="Starting" and round.phase~="Results" then physics:update(dt) end
+ if round.phase=="Playing" or round.phase=="WaitingForPlayers" or round.phase=="Intermission" or round.phase=="ModeVote" or round.phase=="MapVote" then physics:update(dt) end
  local rank = now >= nextRank
  local rankedFields = {{}}
  local finishedNow = {}
@@ -510,6 +524,3 @@ RunService.Heartbeat:Connect(function(dt)
  end
  spectators:refresh(active,round.phase,Players:GetPlayers())
 end)
-
-
-

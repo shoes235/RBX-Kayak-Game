@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-03",
+  "syntax": "8 initial scripts and subsequent changed scripts passed Studio loadstring compilation",
+  "stateMachine": {
+    "passed": true,
+    "checks": [
+      "minimum 3 seconds",
+      "readiness gate",
+      "2.7 second preview",
+      "3 second countdown",
+      "start exactly once",
+      "ready timeout",
+      "prepare exception",
+      "prepare timeout",
+      "reset"
+    ]
+  },
+  "solo": {
+    "passed": true,
+    "map": "EgyptianOasis",
+    "mode": "Chaos",
+    "loadingSeconds": 4.545153,
+    "previewSeconds": 2.716301,
+    "countdownSeconds": 3.001868,
+    "ready": 1,
+    "total": 1
+  },
+  "duo": {
+    "passed": true,
+    "clients": 2,
+    "secondClientStartupDelaySeconds": 8,
+    "loadingSeconds": 8.185173,
+    "ready": 2,
+    "total": 2,
+    "sharedKayak": true,
+    "anchoredBeforePlaying": true,
+    "camerasReturned": true,
+    "uiHidden": true,
+    "staleTokenIgnored": true
+  },
+  "timeout": {
+    "passed": true,
+    "clients": 2,
+    "secondClientStartupDelaySeconds": 120,
+    "testReadyTimeoutSeconds": 6,
+    "loadingSeconds": 6.000458,
+    "ready": 1,
+    "total": 2,
+    "startedByServerPolicy": true,
+    "camerasReturned": true,
+    "uiHidden": true
+  },
+  "trackPreview": {
+    "maps": 12,
+    "nonempty": true,
+    "observedPartRange": [
+      391,
+      649
+    ]
+  },
+  "visuals": {
+    "verified": [
+      "desktop",
+      "iPhone 17 Pro portrait",
+      "iPad Pro M5 landscape"
+    ],
+    "gameOrientation": "Sensor",
+    "deviceSimulationRestored": true
+  },
+  "knownIssues": [
+    "Existing sound asset IDs 203785492, 911863037, 9114057128 produced asset errors; degraded readiness proceeded.",
+    "Real physical-device performance and production network latency are not measured."
+  ],
+  "artwork": {
+    "generated": false,
+    "uploaded": false,
+    "choice": "User selected 3D track; thumbnail upload attempts failed and were discontinued."
+  }
+}
