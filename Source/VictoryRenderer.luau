@@ -63,8 +63,30 @@ function Renderer:ragdoll(actor)
  for _,p in actor.model:GetDescendants() do if p:IsA("BasePart") then p.Anchored=false;p.CanCollide=p.Parent==actor.model and p~=actor.root;p.Massless=p.Parent~=actor.model end end
  for _,p in body do p.AssemblyLinearVelocity=self.origin:VectorToWorldSpace(Config.LaunchVelocity);p.AssemblyAngularVelocity=self.origin:VectorToWorldSpace(Config.LaunchSpin) end
 end
+function Renderer.newAnimation(parent,templates,animation,origin)
+ assert(animation and animation:IsA("Animation") and animation:GetAttribute("Approved")==true,"Approved victory animation required")
+ local self=setmetatable({actors={},tracks={},animated=true,destroyed=false},Renderer)
+ self.folder=Instance.new("Folder");self.folder.Name="VictoryPresentation";self.folder.Parent=parent
+ for i,template in templates do
+  local model=template:Clone();clean(model);model.Parent=self.folder
+  local root=model.HumanoidRootPart
+  local h=model:FindFirstChildOfClass("Humanoid")
+  h.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None;h.AutoRotate=false
+  for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.Anchored=p==root end end
+  local offset=#templates==1 and 0 or (i==1 and -2 or 2)
+  model:PivotTo(origin*CFrame.new(offset,h.HipHeight+root.Size.Y/2,0))
+  local animator=h:FindFirstChildOfClass("Animator") or Instance.new("Animator",h)
+  local track=animator:LoadAnimation(animation);track.Priority=Enum.AnimationPriority.Action4;track.Looped=false;track:Play(0,1,0)
+  table.insert(self.tracks,track);table.insert(self.actors,{model=model,root=root})
+ end
+ return self
+end
 function Renderer:update(id,t)
  if self.destroyed then return end
+ if self.animated then
+  for _,track in self.tracks do if track.Length>0 then track.TimePosition=math.clamp(t,0,math.max(0,track.Length-.01)) end end
+  return
+ end
  if self.viewport and self.lastTime and t<self.lastTime then
   for _,actor in self.actors do actor.tumbleAt=nil;actor.burst=nil;if actor.burstModel then actor.burstModel:Destroy();actor.burstModel=nil end end
  end
@@ -114,6 +136,8 @@ function Renderer:update(id,t)
 end
 function Renderer:destroy()
  if self.destroyed then return end
- self.destroyed=true;self.folder:Destroy();table.clear(self.actors)
+ self.destroyed=true
+ for _,track in self.tracks or {} do track:Stop(0);track:Destroy() end
+ self.folder:Destroy();table.clear(self.actors)
 end
 return Renderer

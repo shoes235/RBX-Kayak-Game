@@ -6,21 +6,38 @@ local Config=require(Shared.VictoryConfig)
 local Service={}
 Service.__index=Service
 function Service.new(data,shared,settings,definitions)
- local self=setmetatable({data=data,shared=shared,config=settings or Config,emotes=definitions or Emotes,last={},connections={}},Service)
+ local self=setmetatable({data=data,shared=shared,config=settings or Config,emotes=definitions or Emotes,last={},connections={},offers={}},Service)
  table.insert(self.connections,shared.VictoryRequest.OnServerEvent:Connect(function(player,action,token) self:request(player,action,token) end))
  table.insert(self.connections,Players.PlayerRemoving:Connect(function(player)
   self.last[player]=nil
-  if self.offer and (self.offer.owner==player or self.offer.partner==player) then local offer=self.offer;self.offer=nil;self:startSolo(offer.owner==player and offer.partner or offer.owner,offer.roundId) end
-  if self.active then for _,id in self.active.UserIds do if id==player.UserId then self:stop();break end end end
+  for token,offer in self.offers do
+   if offer.owner==player or offer.partner==player then self.offers[token]=nil;offer.entry.Id=self:select(offer.owner==player and offer.partner or offer.owner,"Solo") end
+  end
+  if self.active then for _,entry in self.active.Entries do for _,id in entry.UserIds do if id==player.UserId then self:stop();return end end end end
  end))
  table.insert(self.connections,shared:GetAttributeChangedSignal("Phase"):Connect(function() if shared:GetAttribute("Phase")~="Results" then self:stop() end end))
  return self
+end
+-- Only server-finalized finish ranks are eligible. Missing ranks stay empty.
+function Service.standings(boats,maxRank)
+ local ranks={}
+ for _,boat in boats do
+  local race=boat.race
+  local rank=race and race.finishRank
+  if race and race.finished and type(rank)=="number" and rank%1==0 and rank>=1 and rank<=maxRank and not ranks[rank] then ranks[rank]=boat end
+ end
+ local result={}
+ for rank=1,maxRank do if ranks[rank] then table.insert(result,{Rank=rank,Boat=ranks[rank]}) end end
+ return result
+end
+function Service:definition(id)
+ return self.emotes.ById[id] or (id==self.config.FallbackEmote.Id and self.config.FallbackEmote)
 end
 function Service:select(player,mode)
  if not player or not self.data:ready(player) then return nil end
  local p=self.data.profiles[player].data
  local id=p.Equipped.Victory
- if not p.VictoryRandom and id and p.Owned[id] and not self.emotes.ById[id] then return nil end
+ if not p.VictoryRandom and id==self.config.FallbackEmote.Id and p.Owned[id] then return id end
  if p.VictoryRandom then
   local choices={}
   for owned in p.Owned do if self.emotes.isAvailable(owned,mode) then table.insert(choices,owned) end end
@@ -29,66 +46,86 @@ function Service:select(player,mode)
  end
  if id and p.Owned[id] and self.emotes.isAvailable(id,mode) then return id end
  local fallback=self.emotes.DefaultId
- return self.emotes.isAvailable(fallback,"Solo") and fallback or nil
+ return self.emotes.isAvailable(fallback,"Solo") and fallback or self.config.FallbackEmote.Id
 end
 function Service:stop()
- self.offer=nil;self.active=nil
+ self.pending=nil;table.clear(self.offers);self.active=nil
  self.shared:SetAttribute("VictoryPresentation",nil)
  self.shared.VictoryEvent:FireAllClients("Stop")
  if self.actorConnections then for _,c in self.actorConnections do c:Disconnect() end end
  self.actorConnections={}
 end
-function Service:start(id,members,roundId)
- if self.shared:GetAttribute("Phase")~="Results" or not id then return end
- local emote=self.emotes.ById[id];if not emote then return end
- local live={}
- for _,p in members do if p.Parent==Players and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then table.insert(live,p) end end
- if #live==0 then return end
- if emote.Mode=="Duo" and #live<2 then self:startSolo(live[1],roundId);return end
+function Service:startEntries(entries,roundId)
+ if self.shared:GetAttribute("Phase")~="Results" then return end
+ local packets,members={},{}
+ local duration=0
+ for _,entry in entries do
+  local live={}
+  for _,p in entry.Members do if p.Parent==Players and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then table.insert(live,p) end end
+  local id=entry.Id
+  local emote=id and self:definition(id)
+  if emote and emote.Mode=="Duo" and #live<2 then id=self:select(live[1],"Solo");emote=id and self:definition(id) end
+  if emote and #live>0 then
+   local ids={};for _,p in live do table.insert(ids,p.UserId);members[p]=true end
+   local length=math.min(emote.Duration,self.config.MaxDuration)
+   table.insert(packets,{Rank=entry.Rank,Id=id,UserIds=ids,Duration=length});duration=math.max(duration,length)
+  end
+ end
  self:stop()
- local ids={};for _,p in live do table.insert(ids,p.UserId) end
- local packet={Token=Http:GenerateGUID(false),RoundId=roundId,Id=id,UserIds=ids,StartAt=workspace:GetServerTimeNow()+self.config.StartDelay,Duration=math.min(emote.Duration,self.config.MaxDuration)}
+ if #packets==0 then return end
+ local packet={Token=Http:GenerateGUID(false),RoundId=roundId,Entries=packets,StartAt=workspace:GetServerTimeNow()+self.config.StartDelay,Duration=duration}
  self.active=packet
- for _,p in live do table.insert(self.actorConnections,p.CharacterRemoving:Connect(function() if self.active==packet then self:stop() end end)) end
+ for p in members do table.insert(self.actorConnections,p.CharacterRemoving:Connect(function() if self.active==packet then self:stop() end end)) end
  self.shared:SetAttribute("VictoryPresentation",Http:JSONEncode(packet))
  self.shared.VictoryEvent:FireAllClients("Start",packet)
- task.delay(packet.Duration+self.config.StartDelay,function() if self.active==packet then self:stop() end end)
+ task.delay(duration+self.config.StartDelay,function() if self.active==packet then self:stop() end end)
+end
+function Service:start(id,members,roundId)
+ self:startEntries({{Rank=1,Id=id,Members=members}},roundId)
 end
 function Service:startSolo(player,roundId)
  if player and player.Parent==Players then self:start(self:select(player,"Solo"),{player},roundId) end
 end
-function Service:finish(winner,roundId)
+function Service:finish(boats,roundId)
  if roundId and self.lastRoundId==roundId then return end
- self.lastRoundId=roundId
- self:stop()
- if not self.config.Enabled or not winner or not winner.race.finished or winner.race.finishRank~=1 then return end
- local members={};for _,p in winner.members do if p.Parent==Players then table.insert(members,p) end end
- local owner=members[1];if not owner then return end
- local mode=#members>=2 and "Duo" or "Solo"
- local id=self:select(owner,mode)
- -- A partner who owns a duo can offer it when the leader did not select a duo.
- if mode=="Duo" and (not id or self.emotes.ById[id].Mode~="Duo") then
-  local partnerId=self:select(members[2],mode)
-  if partnerId and self.emotes.ById[partnerId].Mode=="Duo" then owner=members[2];members={owner,members[1]};id=partnerId end
+ self.lastRoundId=roundId;self:stop()
+ if not self.config.Enabled or not boats then return end
+ if boats.race then boats={boats} end
+ local entries={}
+ for _,standing in Service.standings(boats,self.config.MaxRank) do
+  local members={}
+  for _,p in standing.Boat.members do if p.Parent==Players then table.insert(members,p) end end
+  local owner=members[1]
+  if not owner then continue end
+  local mode=#members>=2 and "Duo" or "Solo"
+  local id=self:select(owner,mode)
+  if mode=="Duo" and (not id or self:definition(id).Mode~="Duo") then
+   local other=self:select(members[2],mode)
+   if other and self:definition(other).Mode=="Duo" then owner=members[2];members={owner,members[1]};id=other end
+  end
+  local entry={Rank=standing.Rank,Members=members,Id=id};table.insert(entries,entry)
+  if id and self:definition(id).Mode=="Duo" then
+   local token=Http:GenerateGUID(false)
+   self.offers[token]={owner=owner,partner=members[2],id=id,entry=entry,expires=workspace:GetServerTimeNow()+self.config.InviteSeconds}
+   entry.Id=self:select(owner,"Solo")
+   self.shared.VictoryEvent:FireClient(members[2],"Invite",{Token=token,Id=id,Owner=owner.DisplayName,Expires=self.offers[token].expires})
+  end
  end
- if id and self.emotes.ById[id].Mode=="Duo" then
-  local offer={owner=owner,partner=members[2],id=id,roundId=roundId,token=Http:GenerateGUID(false),expires=workspace:GetServerTimeNow()+self.config.InviteSeconds}
-  self.offer=offer
-  self.shared.VictoryEvent:FireClient(offer.partner,"Invite",{Token=offer.token,Id=id,Owner=owner.DisplayName,Expires=offer.expires})
-  task.delay(self.config.InviteSeconds,function() if self.offer==offer then self.offer=nil;self:startSolo(owner,roundId) end end)
- else self:start(id,members,roundId) end
+ if next(self.offers) then
+  self.pending=entries
+  task.delay(self.config.InviteSeconds,function() if self.pending==entries then self:startEntries(entries,roundId) end end)
+ else self:startEntries(entries,roundId) end
 end
 function Service:request(player,action,token)
  if type(action)~="string" or type(token)~="string" or #token>80 then return end
  local now=workspace:GetServerTimeNow()
  if now-(self.last[player] or -math.huge)<self.config.RequestInterval then return end
  self.last[player]=now
- local offer=self.offer
- if (action=="Accept" or action=="Decline") and offer and offer.partner==player and offer.token==token and now<=offer.expires then
-  self.offer=nil
-  if action=="Accept" then self:start(offer.id,{offer.owner,player},offer.roundId) else self:startSolo(offer.owner,offer.roundId) end
+ local offer=self.offers[token]
+ if (action=="Accept" or action=="Decline") and offer and offer.partner==player and now<=offer.expires then
+  self.offers[token]=nil
+  if action=="Accept" then offer.entry.Id=offer.id end
  end
- -- Skip is intentionally local: a spectator cannot cancel everybody else's presentation.
 end
 function Service:destroy() self:stop();for _,c in self.connections do c:Disconnect() end end
 return Service
