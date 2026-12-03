@@ -17,7 +17,8 @@ return function()
  local player={UserId=42,Parent=true,attributes={}}
  function player:SetAttribute(key,value) self.attributes[key]=value end
  function player:GetAttribute(key) return self.attributes[key] end
- local data=Data.new(store,settings)
+ local rotation={canPurchase=function(_,id)return id=="kayak_racing","NotInDailyShop" end}
+ local data=Data.new(store,settings,rotation)
  check("legacy session loads",data:load(player))
  local initial=data:raceDrawOdds(player)
  check("legacy cash excluded and four starters granted",initial.Ok and initial.Balance==0 and initial.Odds.remaining==12 and #data:getRaceLoadout(player)==4)
@@ -26,6 +27,9 @@ return function()
  local single={Count=1,Revision=initial.Revision}
  local firstId=http:GenerateGUID(false)
  check("unknown-source money cannot pay",data:raceDraw(player,firstId,single).Code=="InsufficientPlayCoins")
+ local paid={PlayerId=player.UserId,ProductId=1,PurchaseId="test-coin-pack"}
+ check("premium receipt credits normal wallet only",data:receipt(player,paid,500) and store.saved.Coins==12500 and data:raceDrawOdds(player).Balance==0)
+ check("receipt replay cannot fund draws",data:receipt(player,paid,500) and data:raceDraw(player,firstId,single).Code=="InsufficientPlayCoins" and store.saved.Coins==12500)
  check("negative and unsupported batch sizes rejected",data:raceDraw(player,firstId,{Count=-1,Revision=0}).Code=="InvalidDraw" and data:raceDraw(player,firstId,{Count=2,Revision=0}).Code=="InvalidDraw")
  check("invalid request identity rejected",data:raceDraw(player,"",single).Code=="InvalidDraw")
  local singlePrice,tenPrice=items.Draw.Prices[1],items.Draw.Prices[10]
@@ -62,10 +66,10 @@ return function()
  check("full collection has empty odds",last.Ok and last.Odds.remaining==0 and next(last.Odds.items)==nil and last.Balance==0)
  for _,id in data:getRaceLoadout(player) do assert(data:shop(player,"UnequipRaceItem",id)) end
  check("session releases",data:release(player))
- data=Data.new(store,settings)
+ data=Data.new(store,settings,rotation)
  check("empty equipment and full collection persist",data:load(player) and #data:getRaceLoadout(player)==0 and data:raceDrawOdds(player).Odds.remaining==0)
  local replay=data:raceDraw(player,tenId,ten)
- check("rejoin replay has no charge",replay.Ok and table.concat(replay.Items,",")==table.concat(pack.Items,",") and store.saved.Coins==12000)
+ check("rejoin replay has no charge",replay.Ok and table.concat(replay.Items,",")==table.concat(pack.Items,",") and store.saved.Coins==12500)
  assert(data:release(player))
  store.saved=1
  assert(data:load(player))

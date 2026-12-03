@@ -1,6 +1,8 @@
 local config=require(game.ReplicatedStorage.PaddlePanic.DataConfig)
 local HttpService=game:GetService("HttpService")
 local Catalog=require(game.ReplicatedStorage.PaddlePanic.ShopCatalog)
+local Victory=require(game.ReplicatedStorage.PaddlePanic.VictoryEmoteData)
+local PaddleAnimations=require(game.ReplicatedStorage.PaddlePanic.PaddleAnimationData)
 local RaceItems=require(game.ReplicatedStorage.PaddlePanic.ItemConfig)
 local RaceDraw=require(script.Parent.RaceItemDraw)
 local Data={}
@@ -23,9 +25,15 @@ local function profile(value)
  local result=table.clone(value)
  result.BestTimes=table.clone(value.BestTimes)
  result.Version=2
+ result.VictoryRandom=value.VictoryRandom==true
  result.Owned=table.clone(value.Owned or {})
  result.Equipped=table.clone(value.Equipped or {})
  result.Purchases={}
+ result.RobuxReceipts={}
+ for id,receipt in value.RobuxReceipts or {} do
+  assert(type(id)=="string" and type(receipt)=="table" and natural(receipt.ProductId) and natural(receipt.Coins) and natural(receipt.At),"Invalid Robux receipt")
+  result.RobuxReceipts[id]=table.clone(receipt)
+ end
  for id,receipt in value.Purchases or {} do
   assert(type(id)=="string" and type(receipt)=="table" and natural(receipt.Price) and natural(receipt.At),"Invalid purchase")
   result.Purchases[id]=table.clone(receipt)
@@ -67,14 +75,16 @@ local function profile(value)
   end
  end
  for _,item in Catalog.Items do if item.Default then result.Owned[item.Id]=true end end
+ -- Existing version-2 profiles predate this category. Preserve every other selection.
+ result.Equipped.PaddleAnimation=result.Equipped.PaddleAnimation or PaddleAnimations.DefaultId
  if value.Version==1 then
   for _,category in Catalog.Categories do result.Equipped[category.Id]=category.Default end
  end
  return result
 end
 
-function Data.new(store,settings)
- return setmetatable({store=store,config=settings or config,profiles={},closing=false},Data)
+function Data.new(store,settings,dailyShop)
+ return setmetatable({store=store,config=settings or config,profiles={},closing=false,dailyShop=dailyShop},Data)
 end
 
 function Data:publish(player,p)
@@ -84,8 +94,9 @@ function Data:publish(player,p)
  player:SetAttribute("BestTimes",HttpService:JSONEncode(p.BestTimes))
  player:SetAttribute("RaceEarnedCoins",p.RaceEarnedCoins)
  player:SetAttribute("ShopInventory",HttpService:JSONEncode({
-  Owned=p.Owned,Equipped=p.Equipped,RaceOwned=p.RaceOwned,RaceLoadout=p.RaceLoadout,RaceDrawRevision=p.RaceDrawRevision,
+  Owned=p.Owned,Equipped=p.Equipped,VictoryRandom=p.VictoryRandom,RaceOwned=p.RaceOwned,RaceLoadout=p.RaceLoadout,RaceDrawRevision=p.RaceDrawRevision,
  }))
+ player:SetAttribute("VictoryRandom",p.VictoryRandom)
  for _,category in Catalog.Categories do player:SetAttribute("Equipped"..category.Id,p.Equipped[category.Id]) end
 end
 
@@ -193,6 +204,12 @@ function Data:shop(player,action,id,equipAfter)
  if type(id)~="string" or #id>80 then return false,"InvalidItem" end
  local item=Catalog.ById[id]
  local p=e.data
+ if action=="Random" and id=="Victory" and type(equipAfter)=="boolean" then
+  p.VictoryRandom=equipAfter
+  e.shopPending=true;player:SetAttribute("ShopSavePending",true);self:publish(player,p)
+  local saved=self:flush(player)
+  return saved,saved and (self.store and "Saved" or "SessionOnly") or "SavePending"
+ end
  if action=="EquipRaceItem" or action=="UnequipRaceItem" then
   local gear=RaceItems.ById[id]
   if not gear then return false,"InvalidItem" end
@@ -207,7 +224,13 @@ function Data:shop(player,action,id,equipAfter)
    table.remove(p.RaceLoadout,slot)
   end
  elseif not item then return false,"InvalidItem"
+ elseif item.PaddleAnimationId and not item.Default and action~="Unequip"
+  and not PaddleAnimations.isReady(PaddleAnimations.ById[id]) then return false,"AssetPending"
+ elseif item.VictoryId and action~="Unequip" and (not Victory.ById[item.VictoryId] or not Victory.ById[item.VictoryId].IsEnabled or Victory.ById[item.VictoryId].AssetStatus~="Approved") then return false,"AssetPending"
  elseif action=="Buy" then
+  if not self.dailyShop then return false,"ShopUnavailable" end
+  local allowed,reason=self.dailyShop:canPurchase(id)
+  if not allowed then return false,reason end
   if p.Owned[id] then return false,"Owned" end
   if not item.Active then return false,"Unavailable" end
   if item.Currency~="Coins" or item.PaymentType~="Coins" then return false,"PaymentUnavailable" end
@@ -221,7 +244,8 @@ function Data:shop(player,action,id,equipAfter)
  elseif action=="Equip" or action=="Unequip" then
   if not p.Owned[id] then return false,"NotOwned" end
   if action=="Equip" then p.Equipped[item.Category]=id
-  elseif p.Equipped[item.Category]==id then p.Equipped[item.Category]=nil
+  elseif p.Equipped[item.Category]==id then
+   p.Equipped[item.Category]=item.Category=="PaddleAnimation" and PaddleAnimations.DefaultId or nil
   else return false,"NotEquipped" end
  else return false,"InvalidAction" end
  -- No yield between validation and mutation. Save coin debit and ownership together.
@@ -231,6 +255,32 @@ function Data:shop(player,action,id,equipAfter)
  self:publish(player,p)
  local saved=self:flush(player)
  return saved,saved and (self.store and "Saved" or "SessionOnly") or "SavePending"
+end
+
+-- Called only by the server's MarketplaceService.ProcessReceipt handler.
+function Data:receipt(player,receipt,coins)
+ if not self.store then return false,"SessionOnly" end
+ if type(receipt)~="table" or receipt.PlayerId~=player.UserId or not natural(receipt.ProductId)
+  or type(receipt.PurchaseId)~="string" or #receipt.PurchaseId==0 or #receipt.PurchaseId>128
+  or not natural(coins) or coins==0 then return false,"InvalidReceipt" end
+ if not self:ready(player) then return false,"NotReady" end
+ local e=self.profiles[player]
+ if e.saving then return false,"Busy" end
+ local p=e.data
+ local previous=p.RobuxReceipts[receipt.PurchaseId]
+ if previous then
+  if previous.ProductId~=receipt.ProductId then return false,"ReceiptConflict" end
+  if not e.shopPending then return true,"AlreadyGranted" end
+  return self:flush(player),"SavePending"
+ end
+ if e.shopPending then return false,"Busy" end
+ -- Receipt ID and coins share one profile write under the existing session lock.
+ p.Coins+=coins
+ p.RobuxReceipts[receipt.PurchaseId]={ProductId=receipt.ProductId,Coins=coins,At=os.time()}
+ e.shopPending=true;player:SetAttribute("ShopSavePending",true)
+ self:publish(player,p)
+ local saved=self:flush(player)
+ return saved,saved and "Saved" or "SavePending"
 end
 
 function Data:participate(player,id)

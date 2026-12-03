@@ -15,11 +15,11 @@ local legacy = {
 local race = {ItemRace=true}
 local survival = {ItemRace=true,NaturalDisaster=true}
 local config = {
- IconAtlas={Image="rbxgameasset://Images/ItemIcons",CellSize=Vector2.new(256,256),Columns=4},
+ IconAtlas={Image="rbxassetid://118764682337013",CellSize=Vector2.new(256,256),Columns=4},
  BoxRespawnTime=legacy.BoxRespawnTime, RouletteDuration=.65, HitProtection=1.35,
  MaxAddedSpeed=58, MaxUpSpeed=30, MaxSpin=3.5,
  LoadoutLimit=4, DefaultLoadout={"Rocket","WaterShield","WaterBomb","Banana"},
- Draw={ChestImage="rbxgameasset://Images/RaceChestClosed",OpenChestImage="rbxgameasset://Images/RaceChestOpen",Prices={[1]=500,[10]=4500},RarityWeights={Common=45,Uncommon=30,Rare=15,Epic=8,Legendary=2}},
+ Draw={ChestImage="rbxassetid://85200496079507",OpenChestImage="rbxassetid://105692312913575",Prices={[1]=500,[10]=4500},RarityWeights={Common=45,Uncommon=30,Rare=15,Epic=8,Legendary=2}},
  Legacy=legacy, Items={}, ById={}, LegacyModes={Chaos=true,Escape=true},
 }
 
