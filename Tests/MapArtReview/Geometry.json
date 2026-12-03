@@ -1,0 +1,126 @@
+{
+  "before": {
+    "VolcanicIsland": {
+      "hash": "82969d76",
+      "protected": 674,
+      "parts": 1462
+    },
+    "StormySea": {
+      "hash": "166f27bc",
+      "protected": 644,
+      "parts": 1443
+    },
+    "FloodedCity": {
+      "hash": "cae2e70f",
+      "protected": 665,
+      "parts": 1471
+    },
+    "Sewer": {
+      "hash": "96440b10",
+      "protected": 666,
+      "parts": 2046
+    },
+    "TropicalIsland": {
+      "hash": "1fde94a0",
+      "protected": 645,
+      "parts": 1661
+    },
+    "WildRiver": {
+      "hash": "bf6f5120",
+      "protected": 664,
+      "parts": 1962
+    },
+    "LostOcean": {
+      "hash": "b6f5f898",
+      "protected": 535,
+      "parts": 1285
+    },
+    "EgyptianOasis": {
+      "hash": "6d82e584",
+      "protected": 753,
+      "parts": 1969
+    },
+    "PirateBay": {
+      "hash": "5eef63a9",
+      "protected": 708,
+      "parts": 1735
+    },
+    "HauntedMansion": {
+      "hash": "c38c931d",
+      "protected": 697,
+      "parts": 2262
+    },
+    "FrozenOcean": {
+      "hash": "b795eb53",
+      "protected": 667,
+      "parts": 1410
+    },
+    "RapidCanyon": {
+      "hash": "d6d5dcfb",
+      "protected": 664,
+      "parts": 1636
+    }
+  },
+  "after": {
+    "VolcanicIsland": {
+      "hash": "82969d76",
+      "protected": 674,
+      "parts": 1787
+    },
+    "StormySea": {
+      "hash": "166f27bc",
+      "protected": 644,
+      "parts": 1783
+    },
+    "FloodedCity": {
+      "hash": "cae2e70f",
+      "protected": 665,
+      "parts": 1790
+    },
+    "Sewer": {
+      "hash": "96440b10",
+      "protected": 666,
+      "parts": 2401
+    },
+    "TropicalIsland": {
+      "hash": "1fde94a0",
+      "protected": 645,
+      "parts": 1963
+    },
+    "WildRiver": {
+      "hash": "bf6f5120",
+      "protected": 664,
+      "parts": 2347
+    },
+    "LostOcean": {
+      "hash": "b6f5f898",
+      "protected": 535,
+      "parts": 1672
+    },
+    "EgyptianOasis": {
+      "hash": "6d82e584",
+      "protected": 753,
+      "parts": 2273
+    },
+    "PirateBay": {
+      "hash": "5eef63a9",
+      "protected": 708,
+      "parts": 2036
+    },
+    "HauntedMansion": {
+      "hash": "c38c931d",
+      "protected": 697,
+      "parts": 2550
+    },
+    "FrozenOcean": {
+      "hash": "b795eb53",
+      "protected": 667,
+      "parts": 1740
+    },
+    "RapidCanyon": {
+      "hash": "d6d5dcfb",
+      "protected": 664,
+      "parts": 2022
+    }
+  }
+}
