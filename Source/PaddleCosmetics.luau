@@ -1,6 +1,7 @@
 local shared=game.ReplicatedStorage.PaddlePanic
 local Catalog=require(shared.ShopCatalog)
 local assets=shared.ShopAssets
+local Skins=require(shared.MemeKayakCatalog)
 local Cosmetics={}
 
 function Cosmetics.asset(id)
@@ -30,11 +31,20 @@ function Cosmetics.boat(boat)
  end
  if custom then
   local visual=asset:Clone();visual.Name="ShopVisual"
-  visual:PivotTo(boat.Hull.CFrame*(asset:GetAttribute("HullOffset") or CFrame.identity))
+  local skin=Skins.ById[id]
+  local offset=skin and Skins.modelOffset(boat,skin) or asset:GetAttribute("HullOffset") or CFrame.identity
+  visual:PivotTo(boat.Hull.CFrame*offset)
   for _,part in visual:GetDescendants() do
    if part:IsA("BasePart") then
     part.Anchored=false;part.Massless=true;part.CanCollide=false;part.CanTouch=false;part.CanQuery=false;part.RootPriority=-127
-    local weld=Instance.new("WeldConstraint");weld.Part0=boat.Hull;weld.Part1=part;weld.Parent=part
+    if skin then part.EnableFluidForces=false end
+    local motion=part:GetAttribute("CosmeticMotion")
+    if motion and motion~="Flex" then
+     local joint=Instance.new("Motor6D");joint.Name="CosmeticJoint"
+     joint.Part0=boat.Hull;joint.Part1=part;joint.C0=boat.Hull.CFrame:ToObjectSpace(part.CFrame);joint.Parent=part
+    else
+     local weld=Instance.new("WeldConstraint");weld.Part0=boat.Hull;weld.Part1=part;weld.Parent=part
+    end
     local mode=part:GetAttribute("SeatMode")
     if mode then part.Transparency=(mode=="Solo")== (boat:GetAttribute("Mode")=="Solo") and 0 or 1 end
    end
@@ -42,6 +52,14 @@ function Cosmetics.boat(boat)
   visual.Parent=boat
  end
  boat:SetAttribute("CosmeticKayak",custom and id or "kayak_classic")
+ local impact=boat.Hull:FindFirstChild("CosmeticImpactSound")
+ if impact then impact:Destroy() end
+ local skin=custom and Skins.ById[id]
+ if skin and skin.CosmeticEffect=="ToiletPlop" then
+  impact=Instance.new("Sound");impact.Name="CosmeticImpactSound"
+  for key,value in Skins.ImpactSound do impact[key]=value end
+  impact.Parent=boat.Hull
+ end
  local wake=boat.Hull:FindFirstChild("ShopWake")
  if wake then wake:Destroy() end
  local effect=Cosmetics.asset(owner:GetAttribute("EquippedEffect"))

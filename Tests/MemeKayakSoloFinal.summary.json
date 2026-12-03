@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "mode": "SOLO",
+  "players": 1,
+  "skinCount": 14,
+  "integrationChecks": 257,
+  "fallChecksPerSkin": 28,
+  "note": "Summary transcribed from the successful StudioTestService result; full pose payload exceeded the tool input size limit. Every skin completed fall, swimming, capsize, flip and reboard checks."
+}

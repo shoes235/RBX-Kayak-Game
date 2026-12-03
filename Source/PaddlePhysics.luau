@@ -340,6 +340,7 @@ function Physics:collision(boat,other)
  if strength<config.WeakImpact then return end
  boat.collisionUntil=now()+config.CollisionCooldown
  boat.model:SetAttribute("LastImpact",strength)
+ boat.model:SetAttribute("LastImpactAt",now())
  boat.hull.AssemblyLinearVelocity*=config.WeakSlowdown
  local spin=Vector3.new(normal.Z,normal.X,-normal.X)*config.ImpactSpin
  if strength<config.MediumImpact then

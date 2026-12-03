@@ -1,0 +1,1612 @@
+[
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "BananaFlex",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_BANANA",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "d6565535-04bf-4525-b686-61956efd0456",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "BananaKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          1,
+          0.9215686321258545,
+          0.3921568691730499
+        ],
+        "CFrame": [
+          0.0126953125,
+          -0.008972168900072575,
+          0.0322265625,
+          0.9999999403953552,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0.9999999403953552
+        ],
+        "TextureID": "rbxassetid://71787075520370",
+        "MeshId": "rbxassetid://110948159184889",
+        "Transparency": 0,
+        "Name": "hull_geom",
+        "ClassName": "MeshPart",
+        "Attributes": {
+          "CosmeticMotion": "Flex"
+        },
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          2.8003990650177,
+          5.5,
+          12.985404014587402
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          1,
+          0.9215686321258545,
+          0.3921568691730499
+        ],
+        "CFrame": [
+          0.014648438431322575,
+          -0.52545166015625,
+          -6.306641101837158,
+          0.9999999403953552,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0.9999999403953552
+        ],
+        "TextureID": "rbxassetid://130972693280565",
+        "MeshId": "rbxassetid://87203501769097",
+        "Transparency": 0,
+        "Name": "seat_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          0.7584918737411499,
+          0.6723358035087585,
+          0.3353550136089325
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "96547320262351"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "BathBubbles",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_BATHTUB",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "231b102a-9384-450c-866c-9087c2f2992c",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "BathtubKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.015625,
+          -0.66326904296875,
+          0.013671875,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://126298816565297",
+        "MeshId": "rbxassetid://70579469123938",
+        "Transparency": 0,
+        "Name": "bathtub body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.400528430938721,
+          2.465559959411621,
+          12
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0078125,
+          1.4407958984375,
+          4.068359375,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://78154038599277",
+        "MeshId": "rbxassetid://101082927529676",
+        "Transparency": 0,
+        "Name": "faucet_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          1.810031533241272,
+          1.8954353332519531,
+          3.1026926040649414
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.015625,
+          -1.895461916923523,
+          0.013671875,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://112417194298335",
+        "MeshId": "rbxassetid://135932771299058",
+        "Transparency": 0,
+        "Name": "claw feet_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          3.733553409576416,
+          1.032092809677124,
+          7.952639102935791
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.7647058963775635,
+          0.9372549057006836,
+          1
+        ],
+        "CFrame": [
+          -0.5,
+          0.10000000149011612,
+          2.799999952316284,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Shape": "Ball",
+        "Transparency": 0.6499999761581421,
+        "Name": "SoapBubble1",
+        "ClassName": "Part",
+        "Attributes": {
+          "MotionPhase": 0.3333333333333333,
+          "CosmeticMotion": "Bubble"
+        },
+        "Material": "Glass",
+        "CastShadow": false,
+        "Size": [
+          0.19499999284744263,
+          0.19499999284744263,
+          0.19499999284744263
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.7647058963775635,
+          0.9372549057006836,
+          1
+        ],
+        "CFrame": [
+          0,
+          0.10000000149011612,
+          2.799999952316284,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Shape": "Ball",
+        "Transparency": 0.6499999761581421,
+        "Name": "SoapBubble2",
+        "ClassName": "Part",
+        "Attributes": {
+          "MotionPhase": 0.6666666666666666,
+          "CosmeticMotion": "Bubble"
+        },
+        "Material": "Glass",
+        "CastShadow": false,
+        "Size": [
+          0.23000000417232513,
+          0.23000000417232513,
+          0.23000000417232513
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.7647058963775635,
+          0.9372549057006836,
+          1
+        ],
+        "CFrame": [
+          0.5,
+          0.10000000149011612,
+          2.799999952316284,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Shape": "Ball",
+        "Transparency": 0.6499999761581421,
+        "Name": "SoapBubble3",
+        "ClassName": "Part",
+        "Attributes": {
+          "MotionPhase": 1,
+          "CosmeticMotion": "Bubble"
+        },
+        "Material": "Glass",
+        "CastShadow": false,
+        "Size": [
+          0.26499998569488525,
+          0.26499998569488525,
+          0.26499998569488525
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "128438479264517"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_HOTDOG",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "610c648b-7fc0-4851-a1ab-6cec092ee9de",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "HotdogKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.011718750931322575,
+          -0.012939453125,
+          0.015625,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://115109797188395",
+        "MeshId": "rbxassetid://91471018422326",
+        "Transparency": 0,
+        "Name": "body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.400000095367432,
+          3,
+          12.00014591217041
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.011718750931322575,
+          0.261993408203125,
+          0.014648436568677425,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://91255809711317",
+        "MeshId": "rbxassetid://79272472444948",
+        "Transparency": 0,
+        "Name": "motor_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          1.9670381546020508,
+          2.256690263748169,
+          11.157430648803711
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "111762885989776"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "ToiletPlop",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_TOILET",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "88e32087-ea1c-4ba5-935d-db3234184298",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "ToiletKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0185546875,
+          -1.6053619384765625,
+          -0.0732421875,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://103767557281646",
+        "MeshId": "rbxassetid://113374447828615",
+        "Transparency": 0,
+        "Name": "bowl_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.400132656097412,
+          2.504067897796631,
+          11.325153350830078
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0224609375,
+          -0.276092529296875,
+          -1.6220703125,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://112812276971574",
+        "MeshId": "rbxassetid://130521828145056",
+        "Transparency": 0,
+        "Name": "seat ring_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.285428047180176,
+          0.28278976678848267,
+          8.118425369262695
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0126953125,
+          0.9357300400733948,
+          4.150390625,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://135096445911012",
+        "MeshId": "rbxassetid://96411870210399",
+        "Transparency": 0,
+        "Name": "cistern_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.27866792678833,
+          2.794497489929199,
+          3.2280726432800293
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0166015625,
+          2.61065673828125,
+          4.373046875,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://74078770228647",
+        "MeshId": "rbxassetid://117635705963049",
+        "Transparency": 0,
+        "Name": "flush lever_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          0.9387937784194946,
+          0.4638789892196655,
+          1.108771562576294
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0185546875,
+          2.3740997314453125,
+          4.380859375,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://118580073132162",
+        "MeshId": "rbxassetid://134811769705095",
+        "Transparency": 0,
+        "Name": "plinth_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          1.008332371711731,
+          0.1817517727613449,
+          1.1707539558410645
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "120644167366423"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "CardboardFlaps",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_CARDBOARD",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "dd9a1224-a377-46ae-94c6-9b9834f359c1",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "CardboardKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.009765625,
+          -0.0052032470703125,
+          0.0234375,
+          -2.9802322387695312e-8,
+          0,
+          0.9999998807907104,
+          0,
+          1,
+          0,
+          -1.000000238418579,
+          0,
+          -2.9802322387695312e-8
+        ],
+        "TextureID": "rbxassetid://74770945884418",
+        "MeshId": "rbxassetid://81957848941123",
+        "Transparency": 0,
+        "Name": "box body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          8.000940322875977,
+          3.2001564502716064,
+          3.9075064659118652
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0068359375,
+          1.15838623046875,
+          -0.015625,
+          -2.9802322387695312e-8,
+          0,
+          0.9999998807907104,
+          0,
+          1,
+          0,
+          -1.000000238418579,
+          0,
+          -2.9802322387695312e-8
+        ],
+        "TextureID": "rbxassetid://128462912394635",
+        "MeshId": "rbxassetid://106319361772817",
+        "Transparency": 0,
+        "Name": "packing tape_geom",
+        "ClassName": "MeshPart",
+        "Attributes": {
+          "CosmeticMotion": "Flap"
+        },
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          11.000076293945312,
+          0.8678126335144043,
+          3.7069778442382812
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0087890625,
+          1.1283111572265625,
+          -0.0146484375,
+          -2.9802322387695312e-8,
+          0,
+          0.9999998807907104,
+          0,
+          1,
+          0,
+          -1.000000238418579,
+          0,
+          -2.9802322387695312e-8
+        ],
+        "TextureID": "rbxassetid://139755960825582",
+        "MeshId": "rbxassetid://135333824414649",
+        "Transparency": 0,
+        "Name": "open flaps_geom",
+        "ClassName": "MeshPart",
+        "Attributes": {
+          "CosmeticMotion": "Flap"
+        },
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          10.997464179992676,
+          0.9281176328659058,
+          5.400082588195801
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "76498472760623"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "CrocodileTail",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_CROCODILE",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "ef0dce90-7744-4a73-be41-c01098db3dec",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "CrocodileKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.014648438431322575,
+          -0.451080322265625,
+          0.7138671875,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://124682187153115",
+        "MeshId": "rbxassetid://108047549486624",
+        "Transparency": 0,
+        "Name": "body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          6.199999809265137,
+          2.1120457649230957,
+          11.574957847595215
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.010742188431322575,
+          0.02420044131577015,
+          -4.646484375,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://133354972417566",
+        "MeshId": "rbxassetid://96276018481656",
+        "Transparency": 0,
+        "Name": "head_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          2.0995655059814453,
+          1.903365969657898,
+          4.644407272338867
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0029296875,
+          0.5317535400390625,
+          6.1416015625,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "TextureID": "rbxassetid://114437622441355",
+        "MeshId": "rbxassetid://122855565711332",
+        "Transparency": 0,
+        "Name": "tail_geom",
+        "ClassName": "MeshPart",
+        "Attributes": {
+          "CosmeticMotion": "Tail"
+        },
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          0.577551543712616,
+          1.9222770929336548,
+          1.7815334796905518
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "110675481834432"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_WATERMELON",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "6e8cfeaa-4694-41d2-8c89-e63d68e55fdf",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "WatermelonKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.017578125,
+          -0.010284423828125,
+          0.0166015625,
+          1.0000001192092896,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2.9802322387695312e-8,
+          0,
+          0.9999999403953552
+        ],
+        "TextureID": "rbxassetid://123443104850480",
+        "MeshId": "rbxassetid://101355948086481",
+        "Transparency": 0,
+        "Name": "body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          6.283718109130859,
+          4.210620880126953,
+          12.000147819519043
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.015625,
+          1.6701658964157104,
+          4.921875,
+          1.0000001192092896,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2.9802322387695312e-8,
+          0,
+          0.9999999403953552
+        ],
+        "TextureID": "rbxassetid://112341696290573",
+        "MeshId": "rbxassetid://128662233822804",
+        "Transparency": 0,
+        "Name": "motor_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          0.8521971106529236,
+          0.3232477903366089,
+          0.5798850655555725
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "129018022501493"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_COFFIN",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "c69232a9-d9de-4e8a-afaa-7731b08cbe1d",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "CoffinKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          -0.328125,
+          -0.8894500732421875,
+          -0.013671875,
+          2.9802322387695312e-8,
+          0,
+          0.9999998807907104,
+          0,
+          1,
+          0,
+          -1.0000001192092896,
+          0,
+          -8.940696716308594e-8
+        ],
+        "TextureID": "rbxassetid://133562480882114",
+        "MeshId": "rbxassetid://76222715470663",
+        "Transparency": 0,
+        "Name": "body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          11.391053199768066,
+          1.2320892810821533,
+          5.399748802185059
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          1.455078125,
+          0.5633087158203125,
+          -0.0224609375,
+          2.9802322387695312e-8,
+          0,
+          0.9999998807907104,
+          0,
+          1,
+          0,
+          -1.0000001192092896,
+          0,
+          -8.940696716308594e-8
+        ],
+        "TextureID": "rbxassetid://105999645206899",
+        "MeshId": "rbxassetid://116258908775437",
+        "Transparency": 0,
+        "Name": "lid_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          10.071732521057129,
+          1.8624569177627563,
+          3.6200029850006104
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          -1.4091796875,
+          -0.836944580078125,
+          -0.0234375,
+          2.9802322387695312e-8,
+          0,
+          0.9999998807907104,
+          0,
+          1,
+          0,
+          -1.0000001192092896,
+          0,
+          -8.940696716308594e-8
+        ],
+        "TextureID": "rbxassetid://87517336715090",
+        "MeshId": "rbxassetid://125058378207178",
+        "Transparency": 0,
+        "Name": "handles_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          12.000000953674316,
+          0.5045949220657349,
+          3.6515963077545166
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "98834679781285"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_SUSHI",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "971cc482-6c82-482a-adee-673216ff4508",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "SushiKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0146484375,
+          -0.5091400146484375,
+          -0.1015625,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          1.000000238418579,
+          0,
+          -1.000000238418579,
+          0,
+          -2.9802322387695312e-8
+        ],
+        "TextureID": "rbxassetid://77207021741200",
+        "MeshId": "rbxassetid://115073909317738",
+        "Transparency": 0,
+        "Name": "rice_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          9.429354667663574,
+          1.8032790422439575,
+          5.199999809265137
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0244140625,
+          0.496002197265625,
+          -0.0087890625,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          1.000000238418579,
+          0,
+          -1.000000238418579,
+          0,
+          -2.9802322387695312e-8
+        ],
+        "TextureID": "rbxassetid://132977522205320",
+        "MeshId": "rbxassetid://94045849686151",
+        "Transparency": 0,
+        "Name": "salmon_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          11.000134468078613,
+          1.786476969718933,
+          4.571584701538086
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "81666754018260"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_SLIPPER",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "9dd1c012-d6bb-46f8-86a3-3a1d852a0f3e",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "SlipperKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.01171875,
+          -0.008178710006177425,
+          0.01953125,
+          1.0000001192092896,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2.9802322387695312e-8,
+          0,
+          0.9999999403953552
+        ],
+        "TextureID": "rbxassetid://138198114582503",
+        "MeshId": "rbxassetid://78691804049210",
+        "Transparency": 0,
+        "Name": "body_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.3994550704956055,
+          3.198651075363159,
+          12.000000953674316
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.013671875,
+          -1.327301025390625,
+          0.064453125,
+          1.0000001192092896,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2.9802322387695312e-8,
+          0,
+          0.9999999403953552
+        ],
+        "TextureID": "rbxassetid://135953736288947",
+        "MeshId": "rbxassetid://129349072583758",
+        "Transparency": 0,
+        "Name": "motor_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.395174980163574,
+          0.5630631446838379,
+          7.653217792510986
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "116839107072867"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_SHOPPING_CART",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "aefb8f55-6eef-4601-a7b6-786a8d39d148",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "ShoppingCartKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0,
+          0.1319580078125,
+          -0.6357421875,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "rbxassetid://102145700437661",
+        "MeshId": "rbxassetid://105697291833661",
+        "Transparency": 0,
+        "Name": "basket_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          4.876513957977295,
+          3.759942054748535,
+          9.676458358764648
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.017578125,
+          2.064910888671875,
+          4.6376953125,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "rbxassetid://76375694160268",
+        "MeshId": "rbxassetid://119921134707756",
+        "Transparency": 0,
+        "Name": "handle_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.190724849700928,
+          0.5490935444831848,
+          1.7758722305297852
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.009765625,
+          -2.0608978271484375,
+          -0.86328125,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "rbxassetid://96401255036334",
+        "MeshId": "rbxassetid://123673940509521",
+        "Transparency": 0,
+        "Name": "wheels_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.193649768829346,
+          0.5993852615356445,
+          6.46649694442749
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "96345839159970"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "None",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_BREAD",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "a611f6a2-ccae-4b51-a6a5-f5fe94bfca62",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "BreadKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.005859375,
+          -0.002685546875,
+          -0.0126953125,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          1.000000238418579,
+          0,
+          -1.000000238418579,
+          0,
+          -2.9802322387695312e-8
+        ],
+        "TextureID": "rbxassetid://121464745141845",
+        "MeshId": "rbxassetid://140447702420828",
+        "Transparency": 0,
+        "Name": "bread loaf_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          11.000956535339355,
+          3,
+          5.200253963470459
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "116547587995775"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "BananaFlex",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_BANANA_GOLD",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "b3e809dd-da9d-47ba-873b-1c810f22c898",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "GoldBananaKayak",
+    "Parts": [
+      {
+        "Reflectance": 0.15000000596046448,
+        "Color": [
+          1,
+          0.7450980544090271,
+          0.13725490868091583
+        ],
+        "CFrame": [
+          0.009765625,
+          -0.016998291015625,
+          0.0146484375,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "",
+        "MeshId": "rbxassetid://111909429592561",
+        "Transparency": 0,
+        "Name": "banana sculpture_geom",
+        "ClassName": "MeshPart",
+        "Attributes": {
+          "CosmeticMotion": "Flex"
+        },
+        "Material": "Metal",
+        "CastShadow": true,
+        "Size": [
+          2.799999952316284,
+          5.5,
+          13
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "94439306514482"
+  },
+  {
+    "Attributes": {
+      "RBX_AI_GENERATION_TYPE": "GenerateMesh",
+      "CosmeticEffect": "UfoLights",
+      "ApprovalDate": "2026-12-03",
+      "CosmeticId": "KAYAK_UFO",
+      "RBX_AI_GENERATED": true,
+      "Approved": true,
+      "RBX_AI_GENERATION_ID": "06f3d2fe-654a-467e-a873-ca501b69f868",
+      "RBX_AI_MODEL_FLOW": "mesh"
+    },
+    "Name": "UFOKayak",
+    "Parts": [
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.0107421875,
+          -0.394561767578125,
+          0.0126953125,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "rbxassetid://87964333274606",
+        "MeshId": "rbxassetid://112037793968080",
+        "Transparency": 0,
+        "Name": "main disc_geom",
+        "ClassName": "MeshPart",
+        "Attributes": {
+          "CosmeticMotion": "Spin"
+        },
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          9.00044059753418,
+          1.721622109413147,
+          9.000000953674316
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          0.01953125,
+          0.9583740234375,
+          0.015625,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "rbxassetid://100605706082887",
+        "MeshId": "rbxassetid://88399668757478",
+        "Transparency": 0,
+        "Name": "cockpit dome_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          5.206458568572998,
+          1.1726311445236206,
+          5.25236177444458
+        ],
+        "EnableFluidForces": false
+      },
+      {
+        "Reflectance": 0,
+        "Color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "CFrame": [
+          2.650390625,
+          0.2630462646484375,
+          2.6357421875,
+          1.0000001192092896,
+          0,
+          -2.9802322387695312e-8,
+          0,
+          1.000000238418579,
+          0,
+          2.9802322387695312e-8,
+          0,
+          1.0000001192092896
+        ],
+        "TextureID": "rbxassetid://117295549780431",
+        "MeshId": "rbxassetid://116933586105112",
+        "Transparency": 0,
+        "Name": "landing nubs_geom",
+        "ClassName": "MeshPart",
+        "Attributes": [],
+        "Material": "Plastic",
+        "CastShadow": true,
+        "Size": [
+          0.8510252237319946,
+          0.3862694203853607,
+          0.8382384777069092
+        ],
+        "EnableFluidForces": false
+      }
+    ],
+    "PublishedModelAssetId": "129477994310372"
+  }
+]

@@ -48,4 +48,5 @@ for order,row in rows do
 end
 -- Robux entries must supply real ProductId/PassId and a server receipt handler.
 -- Unknown payment types are deliberately rejected by the coin purchase path.
+require(script.Parent.MemeKayakCatalog).register(Catalog,script.Parent:FindFirstChild("ShopAssets"))
 return Catalog
