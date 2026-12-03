@@ -8,11 +8,75 @@ local input = game:GetService("UserInputService")
 local run = game:GetService("RunService")
 local shared = game.ReplicatedStorage:WaitForChild("PaddlePanic")
 local action = shared:WaitForChild("Action")
+local lighting = game:GetService("Lighting")
 local gui = player.PlayerGui:WaitForChild("PaddleHUD")
 local lobby = gui:WaitForChild("Lobby")
 local boats = workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
 local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.F]="Item"}
 local config = require(shared:WaitForChild("KayakConfig"))
+local environmentConfig = require(shared:WaitForChild("EnvironmentConfig"))
+local raceOcclusion = {active=false, fogStart=nil, fogEnd=nil, lobbyState={}}
+
+local function setRaceOcclusion(active)
+ if raceOcclusion.active==active then return end
+ raceOcclusion.active=active
+ if active then
+  raceOcclusion.fogStart=lighting.FogStart
+  raceOcclusion.fogEnd=lighting.FogEnd
+  lighting.FogStart=environmentConfig.RaceFogStart
+  lighting.FogEnd=environmentConfig.RaceFogEnd
+  local worldLobby=workspace:FindFirstChild("PaddleLobby")
+  if worldLobby then
+   for _,object in worldLobby:GetDescendants() do
+    if object:IsA("BasePart") then
+     raceOcclusion.lobbyState[object]={kind="part",value=object.LocalTransparencyModifier}
+     object.LocalTransparencyModifier=1
+    elseif object:IsA("ParticleEmitter") or object:IsA("Beam") or object:IsA("Trail") then
+     raceOcclusion.lobbyState[object]={kind="effect",value=object.Enabled}
+     object.Enabled=false
+    end
+   end
+  end
+ else
+  lighting.FogStart=raceOcclusion.fogStart
+  lighting.FogEnd=raceOcclusion.fogEnd
+  for object,state in raceOcclusion.lobbyState do
+   if object.Parent then
+    if state.kind=="part" then object.LocalTransparencyModifier=state.value else object.Enabled=state.value end
+   end
+  end
+  table.clear(raceOcclusion.lobbyState)
+  raceOcclusion.fogStart=nil
+  raceOcclusion.fogEnd=nil
+ end
+end
+
+local visualMask={map=nil,hidden={},nextUpdate=0}
+local function restoreVisualMask()
+ for object,value in visualMask.hidden do if object.Parent then object.LocalTransparencyModifier=value end end
+ table.clear(visualMask.hidden)
+end
+local function setRaceVisualMask(active)
+ if not active then visualMask.map=nil;restoreVisualMask();return end
+ if os.clock()<visualMask.nextUpdate then return end
+ visualMask.nextUpdate=os.clock()+.5
+ local course=workspace:FindFirstChild("PaddlePanic")
+ local map=course and course:FindFirstChild("ActiveMap")
+ if map~=visualMask.map then restoreVisualMask();visualMask.map=map end
+ local nodes=map and map:FindFirstChild("RouteNodes")
+ if not nodes then return end
+ local points={};for _,node in nodes:GetChildren() do if node:IsA("BasePart") then table.insert(points,node.Position) end end
+ local limit=(map:GetAttribute("ChannelWidth") or 252)/2+35
+ for _,object in map:GetDescendants() do
+  if object:IsA("BasePart") and object.Name~="River" and object.Name~="WaterSegment" then
+   local nearest=math.huge
+   for _,point in points do nearest=math.min(nearest,((object.Position-point)*Vector3.new(1,0,1)).Magnitude) end
+   local scenicBanks=map:FindFirstChild("ScenicBanks")
+   local outside=object.Name=="OuterShoal" or (scenicBanks and object:IsDescendantOf(scenicBanks))
+   if (outside or nearest>limit) and visualMask.hidden[object]==nil then visualMask.hidden[object]=object.LocalTransparencyModifier;object.LocalTransparencyModifier=1 end
+  end
+ end
+end
 local function canPaddle()
  if player:GetAttribute("Spectating") then return false end
  local state=player:GetAttribute("PaddleState")
@@ -128,6 +192,8 @@ run:BindToRenderStep("PaddleCamera",Enum.RenderPriority.Camera.Value-1,function(
   guiService.TouchControlsEnabled=defaultTouch and not driving
  end
  local phase=shared:GetAttribute("Phase") or "Lobby"
+ setRaceOcclusion(phase=="Starting" or phase=="Playing")
+ setRaceVisualMask(phase=="Starting" or phase=="Playing")
  local countdown=math.max(0,math.ceil((shared:GetAttribute("PhaseUntil") or 0)-workspace:GetServerTimeNow()))
  local result=player:GetAttribute("Result")
  info.Visible=not hull or phase=="Results"

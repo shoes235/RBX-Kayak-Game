@@ -1,6 +1,7 @@
 -- Run in Edit mode. Reuses the authored UI and never changes layout or event connections.
 local theme=require(game.ReplicatedStorage.PaddlePanic.UITheme)
 local c=theme.Colors
+local borderColor=Color3.new(1,1,1)
 local root=game.StarterGui
 local function component(o,class,name)
  local child=o:FindFirstChildOfClass(class)
@@ -9,7 +10,7 @@ local function component(o,class,name)
 end
 local function outline(o,thickness)
  local s=component(o,"UIStroke","Outline")
- s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Color=c.Ink;s.Thickness=thickness or theme.Stroke;s.Transparency=0
+ s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Color=borderColor;s.Thickness=thickness or theme.Stroke;s.Transparency=0
  s.LineJoinMode=Enum.LineJoinMode.Round
  if o:FindFirstAncestorWhichIsA("ScrollingFrame") then s.BorderStrokePosition=Enum.BorderStrokePosition.Inner end
 end
@@ -90,6 +91,9 @@ templates.RouteSegment.BackgroundColor3=c.Main
 root.SessionHUD.Coins.Value.TextColor3=c.Accent
 -- Transparent grouping containers must remain transparent and undecorated.
 for _,o in {root.SessionHUD.Lobby,root.RaceHUD.Panel} do
- local s=o:FindFirstChildOfClass("UIStroke");if s then s.Transparency=1 end
+ local s=o:FindFirstChildOfClass("UIStroke");if s then s.Color=borderColor;s.Transparency=0 end
+end
+for _,o in root:GetDescendants() do
+ if o:IsA("UIStroke") then o.Color=borderColor;o.Transparency=0 end
 end
 return {styled=total}

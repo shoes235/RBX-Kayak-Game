@@ -59,7 +59,7 @@ function RoundManager:update(now)
    if not timedOut and self.prepareOK and self.prepared then
     self:set("Loading",now+c.ReadyTimeout)
    else
-    if e.loadFailed then e.loadFailed(timedOut and "맵 준비 제한시간 초과" or tostring(self.prepared)) end
+    if e.loadFailed then e.loadFailed(timedOut and "Map preparation timed out" or tostring(self.prepared)) end
     self:set("LoadFailed",now+c.FailureSeconds)
    end
   end

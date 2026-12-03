@@ -71,11 +71,11 @@ local function title(button,base,dots,icon,en,ko)
  label(button,"LobbyCaption",en,45,1)
  translations[en] = ko
 end
-title(session.Lobby.ShopButton,"FFD447","E8AF25",0,"Shop","상점")
-title(session.Lobby.ServerButton,"43C6E8","198FBF",1,"Servers","서버")
-title(session.Lobby.PartyButton,"FF8243","D95D29",2,"Party","파티")
+title(session.Lobby.ShopButton,"FFD447","E8AF25",0,"Shop","Shop")
+title(session.Lobby.ServerButton,"43C6E8","198FBF",1,"Servers","Servers")
+title(session.Lobby.PartyButton,"FF8243","D95D29",2,"Party","Party")
 local settings=session.Lobby:FindFirstChild("SettingsButton")
-if settings then title(settings,"A6B1C3","758399",3,"Settings","설정") end
+if settings then title(settings,"A6B1C3","758399",3,"Settings","Settings") end
 local spectate=info:FindFirstChild("Spectate") or hud.Spectate
 spectate.Parent=info
 spectate.AnchorPoint=Vector2.new(1,0)
@@ -83,7 +83,7 @@ local afk=info.AFK
 spectate.Position=UDim2.new(afk.Position.X.Scale+afk.Size.X.Scale,afk.Position.X.Offset+afk.Size.X.Offset,afk.Position.Y.Scale+afk.Size.Y.Scale,afk.Position.Y.Offset+afk.Size.Y.Offset+10)
 spectate.Size=UDim2.new(afk.Size.X.Scale,afk.Size.X.Offset,0,36)
 info.ClipsDescendants=false
-title(spectate,"FFD447","E8AF25",4,"Spectate","관전하기")
+title(spectate,"FFD447","E8AF25",4,"Spectate","Spectate")
 surface(info,"198FBF","2DAFD6",.65)
 info.Status.ZIndex=info.ZIndex+2
 info.Status.TextColor3=white
@@ -113,9 +113,9 @@ session.Coins.Value.Font=Enum.Font.GothamBlack
 local loc=game:GetService("LocalizationService")
 local strings=child(loc,"LocalizationTable","LobbyArcadeStrings")
 strings.SourceLocaleId="en"
-translations["Away · On"]="자리 비움 · 켜짐"
-translations["Away · Off"]="자리 비움 · 꺼짐"
-translations["Next race"]="다음 레이스"
+translations["Away · On"]="Away · On"
+translations["Away · Off"]="Away · Off"
+translations["Next race"]="Next race"
 for source,korean in translations do
  strings:SetEntryValue("",source,"","ko",korean)
 end

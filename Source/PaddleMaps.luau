@@ -9,6 +9,38 @@ function Maps.new(container, storage, shared)
  return setmetatable({container=container,storage=storage,shared=shared,random=Random.new()},Maps)
 end
 
+function Maps:createRaceBounds(map)
+ local finish=map:FindFirstChild("FinishLine")
+ local start=map:FindFirstChild("Start")
+ local finishGate=finish and finish.Value
+ if not start or not finishGate then return end
+ local bounds=Instance.new("Folder")
+ bounds.Name="RaceBounds"
+ bounds.Parent=map
+ local width=(map:GetAttribute("ChannelWidth") or map:GetAttribute("BoundsX") or 252)+40
+ local function wall(name,cf)
+  local part=Instance.new("Part")
+  part.Name=name
+  part.Size=Vector3.new(width,32,8)
+  part.CFrame=cf*CFrame.new(0,16,0)
+  part.Transparency=1
+  part.Anchored=true
+  part.CanCollide=true
+  part.CanTouch=false
+  part.CanQuery=false
+  part.Parent=bounds
+ end
+ wall("StartBoundary",start.CFrame*CFrame.new(0,0,8))
+ wall("FinishBoundary",finishGate.CFrame*CFrame.new(0,0,-8))
+ for _,surface in map:GetChildren() do
+  if surface:IsA("BasePart") and (surface.Name=="River" or surface.Name=="WaterSegment") then
+   local half=surface.Size.X/2+5
+   wall("LeftBoundary",surface.CFrame*CFrame.new(-half,16,0))
+   wall("RightBoundary",surface.CFrame*CFrame.new(half,16,0))
+  end
+ end
+end
+
 function Maps:load(selected)
  self:unload()
  local choices={}
@@ -23,6 +55,7 @@ function Maps:load(selected)
  map.Name="ActiveMap"
  self.active=map
  self:createWater(map)
+ self:createRaceBounds(map)
  map.Parent=self.container
  self.active=map
  self:applyEnvironment(map)

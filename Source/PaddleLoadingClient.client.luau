@@ -10,7 +10,7 @@ local gui=player.PlayerGui:WaitForChild("MapIntroHUD")
 local card=gui.Backdrop.Card
 local token,generation,working=nil,0,false
 local completed,total,failed=0,0,0
-local status="맵을 준비하고 있어요"
+local status="Preparing the map"
 local points={}
 local previewToken
 local shownAt=0
@@ -52,7 +52,7 @@ local function renderIntroduction()
  card.Mode.Text=serverType.." · "..string.upper(shared:GetAttribute("GameMode") or "Classic")
  card.BackgroundColor3=data.ThemeColor and Color3.new(table.unpack(data.ThemeColor)) or card.BackgroundColor3
  card.Tip.Text="TIP · "..((data.GameplayTips or {})[Random.new():NextInteger(1,math.max(1,#(data.GameplayTips or {})))] or "")
- if serverType=="SOLO" and string.find(card.Tip.Text,"듀오") then card.Tip.Text="TIP · 양쪽 패들을 함께 누르면 균형을 회복해요." end
+ if serverType=="SOLO" and string.find(card.Tip.Text,"DUO") then card.Tip.Text="TIP · Hold both paddles to recover your balance." end
  for _,v in card.Hazards:GetChildren() do if v:GetAttribute("IntroRow") then v:Destroy() end end
  for i,hazard in data.Hazards or {} do
   local row=card.Hazards.HazardTemplate:Clone()
@@ -63,7 +63,7 @@ local function renderIntroduction()
  card.Hero.Thumbnail.Image=data.ThumbnailImageId or ""
  card.Hero.Thumbnail.Visible=false
  card.Hero.MapView.Visible=not card.Hero.Thumbnail.Visible
- card.Hero.Caption.Text=card.Hero.Thumbnail.Visible and "COURSE PREVIEW" or "실제 코스 전경을 준비하고 있어요"
+ card.Hero.Caption.Text=card.Hero.Thumbnail.Visible and "COURSE PREVIEW" or "Preparing the course preview"
  if previewWorld then previewWorld:Destroy();previewWorld=nil end
  resize()
 end
@@ -83,7 +83,7 @@ local function mapPreview()
  previewSize=size
  camera.FieldOfView=config.PreviewFieldOfView;camera.Parent=viewport;viewport.CurrentCamera=camera
  previewCamera=camera;previewWorld=world;world.Parent=viewport
- card.Hero.Caption.Text="3D TRACK · 실제 전체 코스"
+ card.Hero.Caption.Text="3D TRACK · FULL COURSE"
 end
 local function beginLoad()
  if working or not token or not shared:GetAttribute("LoadingMapReady") then return end
@@ -94,7 +94,7 @@ local function beginLoad()
   local origin=shared:GetAttribute("LoadingStart")
   points={}
   for _,components in decode(shared:GetAttribute("LoadingCameraPoints"),{}) do table.insert(points,CFrame.new(table.unpack(components))) end
-  status="출발 구간을 불러오고 있어요"
+  status="Loading the starting section"
   if workspace.StreamingEnabled and origin then
    local ok,err=pcall(function() player:RequestStreamAroundAsync(origin,config.StreamTimeout) end)
    if not ok then failed+=1;warn("Map start streaming: "..tostring(err)) end
@@ -108,13 +108,13 @@ local function beginLoad()
   end
   if not current() then return end
   if not map or map:GetAttribute("LoadingToken")~=token then
-   failed+=1;status="맵 수신 지연 · 서버 대기 정책을 적용합니다"
+  failed+=1;status="Map delayed · waiting for the server"
   elseif origin then
    mapPreview()
   end
   local assets=decode(shared:GetAttribute("LoadingManifest"),{})
   total=#assets
-  status="필수 리소스를 불러오고 있어요"
+  status="Loading required resources"
   local loadDone=false
   local loader=task.spawn(function()
    -- A fixed manifest is the denominator; never use RequestQueueSize.
@@ -140,7 +140,7 @@ local function beginLoad()
   -- The server also enforces the minimum; this covers late UI initialization.
   while current() and os.clock()-shownAt<config.MinimumSeconds do task.wait(.05) end
   if not current() then return end
-  status=failed>0 and "일부 리소스 지연 · 참가자 준비 대기" or "준비 완료 · 다른 참가자를 기다리고 있어요"
+  status=failed>0 and "Some resources are delayed · waiting for players" or "Ready · waiting for other players"
   shared.LoadingReady:FireServer(token,failed>0 and "Degraded" or "Ready")
  end)
 end
@@ -151,7 +151,7 @@ local function phaseChanged()
   token=newToken;generation+=1;working=false;completed=0;total=0;failed=0;points={}
   renderIntroduction()
   shownAt=os.clock()
-  status="맵을 준비하고 있어요"
+  status="Preparing the map"
  end
  if activePhases[phase] then
   if not gui.Enabled then
@@ -159,8 +159,8 @@ local function phaseChanged()
    Tween:Create(card,TweenInfo.new(.3,Enum.EasingStyle.Quad),{GroupTransparency=0,Position=UDim2.fromScale(.5,.5)}):Play()
   end
   card.Badge.Text=phase=="Revealing" and "MAP SELECTED!" or "NEXT COURSE"
-  if phase=="Preparing" then status="서버에서 맵과 카약을 준비하고 있어요" end
-  if phase=="LoadFailed" then status=shared:GetAttribute("LoadingError") or "준비 실패 · 로비로 돌아갑니다" end
+  if phase=="Preparing" then status="Preparing the map and kayaks on the server" end
+  if phase=="LoadFailed" then status=shared:GetAttribute("LoadingError") or "Preparation failed · returning to lobby" end
   beginLoad()
  else
   gui.Enabled=false
@@ -186,10 +186,10 @@ Run.RenderStepped:Connect(function()
    previewCamera.CFrame=CFrame.lookAt(previewCenter+direction*distance*config.PreviewPadding,previewCenter)
   end
   card.Status.Text=status
-  card.Progress.Text=total>0 and string.format("%d / %d",completed,total) or (working and "확인 중" or "대기 중")
+  card.Progress.Text=total>0 and string.format("%d / %d",completed,total) or (working and "CHECKING" or "WAITING")
   card.Track.Fill.Size=UDim2.fromScale(total>0 and completed/total or 0,1)
-  card.Ready.Text=string.format("참가자 준비 %d / %d%s",shared:GetAttribute("LoadingReadyPlayers") or 0,
-   shared:GetAttribute("LoadingPlayers") or 0,failed>0 and " · 일부 리소스 로딩 실패/지연" or "")
+  card.Ready.Text=string.format("Players ready %d / %d%s",shared:GetAttribute("LoadingReadyPlayers") or 0,
+   shared:GetAttribute("LoadingPlayers") or 0,failed>0 and " · some resources delayed" or "")
  end
 end)
 Run:BindToRenderStep("PaddleIntroCamera",Enum.RenderPriority.Camera.Value+1,function()

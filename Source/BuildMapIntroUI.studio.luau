@@ -28,16 +28,16 @@ local badge=text("Badge",card,UDim2.fromOffset(30,18),UDim2.fromOffset(180,28),"
 badge.TextColor3=colors.Accent
 local mode=text("Mode",card,UDim2.fromOffset(610,18),UDim2.fromOffset(460,28),"SOLO · CLASSIC",18);mode.TextXAlignment=Enum.TextXAlignment.Right
 text("MapName",card,UDim2.fromOffset(30,52),UDim2.fromOffset(1040,50),"WILD RIVER",34).Font=theme.Fonts.Title
-text("Description",card,UDim2.fromOffset(30,108),UDim2.fromOffset(1040,38),"맵 소개",21)
+text("Description",card,UDim2.fromOffset(30,108),UDim2.fromOffset(1040,38),"COURSE DESCRIPTION",21)
 local hero=make("Frame","Hero",card,{Position=UDim2.fromOffset(30,160),Size=UDim2.fromOffset(610,350),BackgroundColor3=colors.Ink,BorderSizePixel=0,ClipsDescendants=true})
 round(hero,18)
 make("ImageLabel","Thumbnail",hero,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Crop,Image="",Visible=false})
 make("ViewportFrame","MapView",hero,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Ambient=Color3.fromRGB(190,190,190),
  LightColor=Color3.new(1,1,1),LightDirection=Vector3.new(-1,-1,-1)})
-local hint=text("Caption",hero,UDim2.new(0,16,1,-46),UDim2.new(1,-32,0,36),"실제 코스 전경을 준비하고 있어요",15)
+local hint=text("Caption",hero,UDim2.new(0,16,1,-46),UDim2.new(1,-32,0,36),"Preparing the course preview",15)
 hint.TextStrokeTransparency=.3
 local how=text("HowTo",card,UDim2.fromOffset(670,163),UDim2.fromOffset(400,30),"HOW TO PLAY",18);how.TextColor3=colors.Accent
-text("Objective",card,UDim2.fromOffset(670,203),UDim2.fromOffset(400,100),"체크포인트를 통과하고 결승선에 도착하세요!",24)
+text("Objective",card,UDim2.fromOffset(670,203),UDim2.fromOffset(400,100),"Pass the checkpoints and reach the finish line!",24)
 local hazards=make("ScrollingFrame","Hazards",card,{Position=UDim2.fromOffset(670,325),Size=UDim2.fromOffset(400,185),
  BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new(),
  ScrollingDirection=Enum.ScrollingDirection.Y})
@@ -45,15 +45,15 @@ make("UIListLayout","Layout",hazards,{Padding=UDim.new(0,8),SortOrder=Enum.SortO
 local row=make("Frame","HazardTemplate",hazards,{Size=UDim2.new(1,-8,0,70),BackgroundColor3=colors.Cream,BackgroundTransparency=.86,BorderSizePixel=0,Visible=false})
 round(row,12)
 local icon=text("Icon",row,UDim2.fromOffset(8,6),UDim2.fromOffset(48,54),"≈",28);icon.TextXAlignment=Enum.TextXAlignment.Center
-text("Title",row,UDim2.fromOffset(64,5),UDim2.new(1,-74,0,25),"장애물",18)
-text("Detail",row,UDim2.fromOffset(64,30),UDim2.new(1,-74,0,35),"경고를 확인하세요.",14)
-text("Tip",card,UDim2.fromOffset(30,530),UDim2.fromOffset(1040,54),"TIP · 좌우 패들을 번갈아 저어 보세요.",19)
-text("Status",card,UDim2.fromOffset(30,602),UDim2.fromOffset(870,28),"맵을 준비하고 있어요",18)
-local progress=text("Progress",card,UDim2.fromOffset(920,602),UDim2.fromOffset(150,28),"대기 중",18);progress.TextXAlignment=Enum.TextXAlignment.Right
+text("Title",row,UDim2.fromOffset(64,5),UDim2.new(1,-74,0,25),"HAZARD",18)
+text("Detail",row,UDim2.fromOffset(64,30),UDim2.new(1,-74,0,35),"Watch for this hazard.",14)
+text("Tip",card,UDim2.fromOffset(30,530),UDim2.fromOffset(1040,54),"TIP · Alternate your paddles to move forward.",19)
+text("Status",card,UDim2.fromOffset(30,602),UDim2.fromOffset(870,28),"Preparing the map",18)
+local progress=text("Progress",card,UDim2.fromOffset(920,602),UDim2.fromOffset(150,28),"WAITING",18);progress.TextXAlignment=Enum.TextXAlignment.Right
 local track=make("Frame","Track",card,{Position=UDim2.fromOffset(30,646),Size=UDim2.fromOffset(1040,12),BackgroundColor3=colors.Ink,BorderSizePixel=0})
 round(track,6)
 local fill=make("Frame","Fill",track,{Size=UDim2.fromScale(0,1),BackgroundColor3=colors.Accent,BorderSizePixel=0});round(fill,6)
-text("Ready",card,UDim2.fromOffset(30,666),UDim2.fromOffset(1040,22),"참가자 준비 대기",14)
+text("Ready",card,UDim2.fromOffset(30,666),UDim2.fromOffset(1040,22),"Waiting for players to be ready",14)
 local portrait={Mode={330,18,320,28},MapName={30,55,620,50},Description={30,110,620,65},
  Hero={30,190,620,300},HowTo={30,510,620,30},Objective={30,548,620,70},
  Hazards={30,636,620,195},Tip={30,845,620,80},Status={30,940,475,70},

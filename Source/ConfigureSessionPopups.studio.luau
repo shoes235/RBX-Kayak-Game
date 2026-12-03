@@ -38,8 +38,8 @@ local notice=server.Notice:Clone();notice.Position=UDim2.fromOffset(16,248);noti
 button(party,"Close","×",350,12,36,36)
 lobby.Size=UDim2.fromOffset(122,106);lobby.Position=UDim2.new(0,14,.5,0);lobby.AnchorPoint=Vector2.new(0,.5)
 lobby.BackgroundTransparency=1;lobby.Outline.Enabled=false
-button(lobby,"ServerButton","서버",0,0,122,48)
-button(lobby,"PartyButton","파티",0,58,122,48)
+button(lobby,"ServerButton","SERVERS",0,0,122,48)
+button(lobby,"PartyButton","PARTY",0,58,122,48)
 local dim=Instance.new("TextButton");dim.Name="Dim";dim.Text="";dim.AutoButtonColor=false
 dim.Size=UDim2.fromScale(1,1);dim.BackgroundColor3=Color3.new();dim.BackgroundTransparency=.4
 dim.BorderSizePixel=0;dim.ZIndex=3;dim.Visible=false;dim.Parent=gui
@@ -59,10 +59,10 @@ gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 lobby.Size=UDim2.fromOffset(122,164)
 lobby.ServerButton.Position=UDim2.fromOffset(0,58)
 lobby.PartyButton.Position=UDim2.fromOffset(0,116)
-button(lobby,"ShopButton","상점",0,0,122,48)
+button(lobby,"ShopButton","SHOP",0,0,122,48)
 local shop=panel("ShopPopup",400,230)
-local heading=server.Server:Clone();heading.Name="Title";heading.Text="상점";heading.Parent=shop
-local empty=server.Matching:Clone();empty.Name="Empty";empty.Text="아직 등록된 상품이 없습니다.";empty.Position=UDim2.fromOffset(16,76);empty.Size=UDim2.fromOffset(368,92);empty.Parent=shop
+local heading=server.Server:Clone();heading.Name="Title";heading.Text="SHOP";heading.Parent=shop
+local empty=server.Matching:Clone();empty.Name="Empty";empty.Text="No items are available.";empty.Position=UDim2.fromOffset(16,76);empty.Size=UDim2.fromOffset(368,92);empty.Parent=shop
 button(shop,"Close","×",350,12,36,36)
 local coins=panel("Coins",170,44);coins.Visible=true;coins.ZIndex=2;coins.AnchorPoint=Vector2.zero;coins.Position=UDim2.fromOffset(14,14)
 local value=server.Server:Clone();value.Name="Value";value.Text="COINS  0";value.Position=UDim2.fromOffset(10,6);value.Size=UDim2.fromOffset(150,32);value.TextColor3=Color3.fromRGB(255,219,70);value.TextXAlignment=Enum.TextXAlignment.Left;value.Parent=coins

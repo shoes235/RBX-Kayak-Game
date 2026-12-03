@@ -6,7 +6,7 @@ local definitions = {
   effect=function(delta,t)
    return -delta.Unit*48 + Vector3.yAxis*(delta.Magnitude<20 and 116 or 16), Vector3.new(1,5,2)
   end},
- {name="TSUNAMI",weight=3,duration=8,radius=54,intensity=84,color=Color3.fromRGB(40,153,255),
+ {name="TSUNAMI",weight=3,duration=8,radius=54,intensity=84,color=Color3.fromRGB(40,153,255),waveCount=3,waveSpacing=26,
   effect=function(delta,t)
    return Vector3.new(0,51,-118), Vector3.new(2,0,0)
   end},
@@ -90,9 +90,10 @@ function Disaster:warn(boat,now)
  marker.CFrame=CFrame.new(center)*CFrame.Angles(0,0,math.pi/2)
  marker.Transparency=.63
  marker.Parent=self.parent
- local visual
+ local visuals={}
  if event.burst or event.name=="TSUNAMI" or event.name=="TORNADO" then
-  visual=Instance.new("Part")
+  for index=1,(event.waveCount or 1) do
+  local visual=Instance.new("Part")
   visual.Name=event.name.."Visual";visual.Anchored=true;visual.CanCollide=false;visual.CanTouch=false;visual.CanQuery=false
   visual.Shape=Enum.PartType.Ball;visual.Size=Vector3.one*8;visual.Color=event.color
   if event.name=="BARREL" then
@@ -103,9 +104,10 @@ function Disaster:warn(boat,now)
    visual.Shape=Enum.PartType.Cylinder;visual.Size=Vector3.new(32,12,12);visual.Transparency=.4
    visual.Orientation=Vector3.new(0,0,90)
   end
-  visual.Position=center+Vector3.yAxis*48;visual.Parent=self.parent
+  visual.Position=center+Vector3.yAxis*48;visual.Parent=self.parent;table.insert(visuals,visual)
+  end
  end
- self.current={frame=site and site.CFrame.Rotation or CFrame.identity,definition=event,marker=marker,visual=visual,center=center,radius=radius,warning=warning,startsAt=now+warning,hit={},blocked={}}
+ self.current={frame=site and site.CFrame.Rotation or CFrame.identity,definition=event,marker=marker,visuals=visuals,center=center,radius=radius,warning=warning,startsAt=now+warning,hit={},blocked={}}
  self.previous=event
  self.shared:SetAttribute("Disaster",event.name)
  self.shared:SetAttribute("DisasterAt",now+warning)
@@ -122,38 +124,48 @@ function Disaster:update(now,dt,boats)
  end
  local event=state.definition
  local age=now-state.startsAt
- if state.visual and event.burst then
+ if #state.visuals>0 and event.burst then
+  for _,visual in state.visuals do
   if age<0 then
-   state.visual.Position=state.center+Vector3.yAxis*(-age/state.warning*48+2)
+   visual.Position=state.center+Vector3.yAxis*(-age/state.warning*48+2)
   else
-   state.visual.Position=state.center
-   state.visual.Size=Vector3.one*(8+math.min(age,1)*state.radius)
-   state.visual.Transparency=math.clamp(age/event.duration,.1,1)
+   visual.Position=state.center
+   visual.Size=Vector3.one*(8+math.min(age,1)*state.radius)
+   visual.Transparency=math.clamp(age/event.duration,.1,1)
+  end
   end
  end
  if age<0 then return end
  if age>=event.duration then
   state.marker:Destroy()
-  if state.visual then state.visual:Destroy() end
+  for _,visual in state.visuals do visual:Destroy() end
   self.current=nil
   self.nextAt=now+(self.map and random:NextNumber(self.map:GetAttribute("DisasterMinInterval"),self.map:GetAttribute("DisasterMaxInterval")) or rules.interval)
   self.shared:SetAttribute("Disaster",nil)
   self.shared:SetAttribute("DisasterAt",nil)
   return
  end
- local center=state.center
- if event.name=="TORNADO" then center += state.frame.RightVector*math.sin(age)*17 end
- if event.name=="TSUNAMI" then center -= state.frame.LookVector*(70-age*17) end
- if state.visual and not event.burst then
-  state.visual.CFrame=CFrame.new(center+Vector3.yAxis*9)*state.frame*(event.name=="TORNADO" and CFrame.Angles(0,0,math.pi/2) or CFrame.identity)
+ local centers={}
+ for index=1,(event.waveCount or 1) do
+  local center=state.center
+  if event.name=="TORNADO" then center += state.frame.RightVector*math.sin(age)*17 end
+  if event.name=="TSUNAMI" then center -= state.frame.LookVector*(70+(index-1)*event.waveSpacing-age*17) end
+  centers[index]=center
+  local visual=state.visuals[index]
+  if visual and not event.burst then visual.CFrame=CFrame.new(center+Vector3.yAxis*9)*state.frame*(event.name=="TORNADO" and CFrame.Angles(0,0,math.pi/2) or CFrame.identity) end
  end
+ local center=centers[1]
  state.marker.CFrame=CFrame.new(center+Vector3.yAxis*(event.name=="TSUNAMI" and 5 or 0))*CFrame.Angles(0,0,math.pi/2)
  state.marker.Transparency=.36
  for boat in boats do
   if now<boat.startsAt or boat.race.finished or boat.race.dnf or state.blocked[boat] then continue end
   local hull=boat.hull
-  local delta=(hull.Position-center)*Vector3.new(1,0,1)
-  if delta.Magnitude>state.radius or (not self.map and math.abs(hull.Position.Z)>1100) or (not self.map and hull.Position.Z>-30) then continue end
+  local delta
+  for _,waveCenter in centers do
+   local candidate=(hull.Position-waveCenter)*Vector3.new(1,0,1)
+   if candidate.Magnitude<=state.radius then delta=candidate;break end
+  end
+  if not delta or (not self.map and math.abs(hull.Position.Z)>1100) or (not self.map and hull.Position.Z>-30) then continue end
   local closeToGate=false
   for _,gate in self.gates:GetChildren() do
    if ((hull.Position-gate.Position)*Vector3.new(1,0,1)).Magnitude<20 then closeToGate=true break end

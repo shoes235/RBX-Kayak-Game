@@ -14,4 +14,6 @@ return table.freeze({
  ShakeDuration=.22,
  AccelerationThreshold=18,
  NoticeSeconds=2,
+	RaceFogStart=50,
+	RaceFogEnd=220,
 })

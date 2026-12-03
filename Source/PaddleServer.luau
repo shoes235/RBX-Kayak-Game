@@ -365,7 +365,7 @@ round=require(script.Parent.RoundManager).new(timing,{
  preview=function(expired) shared:SetAttribute("LoadingTimedOut",expired) end,
  loadFailed=function(reason)
   warn("Round preparation failed: "..reason)
-  shared:SetAttribute("LoadingError","맵을 준비하지 못했어요. 잠시 후 로비로 돌아갑니다.")
+  shared:SetAttribute("LoadingError","Map preparation failed. Returning to the lobby shortly.")
  end,
  prepare=function(roster,start)
   local players={}
