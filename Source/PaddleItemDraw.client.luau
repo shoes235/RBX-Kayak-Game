@@ -1,4 +1,4 @@
--- The draw overlay is independent of the daily store, cash store and equipment views.
+-- The store owns tab navigation. This controller owns quotes, confirmation and receipts.
 local Players=game:GetService("Players")
 local Http=game:GetService("HttpService")
 local Tween=game:GetService("TweenService")
@@ -11,7 +11,7 @@ local player=Players.LocalPlayer
 local gui=player.PlayerGui:WaitForChild("SessionHUD")
 local shop=gui:WaitForChild("ShopPopup")
 local c=theme.Colors
-local rarities={"Common","Uncommon","Rare","Epic","Legendary"}
+local rarities=items.Draw.Rarities
 local rarityNames={Common="일반",Uncommon="고급",Rare="희귀",Epic="에픽",Legendary="전설"}
 local function create(class,parent,name,props)
  local o=Instance.new(class);o.Name=name
@@ -32,224 +32,264 @@ end
 local function button(parent,name,text,pos,size,tint)
  local o=create("TextButton",parent,name,{Text=text,Position=pos,Size=size,BackgroundColor3=tint or c.Accent,
   TextColor3=c.Ink,Font=theme.Fonts.Title,TextScaled=true,TextWrapped=true,BorderSizePixel=0})
- create("UITextSizeConstraint",o,"FontLimit",{MinTextSize=8,MaxTextSize=18});round(o)
+ create("UITextSizeConstraint",o,"FontLimit",{MinTextSize=8,MaxTextSize=18});round(o,Color3.new(1,1,1))
  return o
 end
 local function picture(parent,name,pos,size)
  return create("ImageLabel",parent,name,{BackgroundTransparency=1,Position=pos,Size=size,ScaleType=Enum.ScaleType.Fit})
 end
-local entry=button(shop,"RaceItemDrawButton","아이템 뽑기",UDim2.new(1,-178,0,10),UDim2.fromOffset(118,35),c.Accent)
-local panel=create("Frame",gui,"RaceItemDraw",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),
- Size=UDim2.fromOffset(760,500),BackgroundColor3=c.Cream,ZIndex=15,Active=true,Visible=false})
-round(panel)
-local title=label(panel,"Title","레이스 보물상자",UDim2.fromScale(.03,.025),UDim2.fromScale(.36,.09))
-title.Font=theme.Fonts.Title;title.TextXAlignment=Enum.TextXAlignment.Left
-local purse=label(panel,"Balance","",UDim2.fromScale(.42,.025),UDim2.fromScale(.41,.09))
-local close=button(panel,"Close","×",UDim2.fromScale(.87,.025),UDim2.fromScale(.095,.09),c.Secondary)
-local home=create("Frame",panel,"Home",{Position=UDim2.fromScale(.025,.135),Size=UDim2.fromScale(.95,.84),BackgroundTransparency=1})
-local hero=create("Frame",home,"Water",{Position=UDim2.fromScale(0,0),Size=UDim2.fromScale(1,.7),BackgroundColor3=c.Main,ClipsDescendants=true})
-round(hero)
-create("UIGradient",hero,"WaterShade",{Color=ColorSequence.new(c.Cream,c.Main),Rotation=85})
-local chest=picture(hero,"Chest",UDim2.fromScale(.25,.04),UDim2.fromScale(.5,.82))
-local function chestArt(opened)
- local art=(opened and items.Draw.OpenChestImage) or items.Draw.ChestImage
- if art and art~="" then
-  chest.ImageRectOffset=Vector2.zero;chest.ImageRectSize=Vector2.zero;chest.Image=art
- else
-  items.applyIcon(chest,"ITEM_016")
+local panel=shop:WaitForChild("DrawPanel")
+local models=shared:WaitForChild("DrawBoxModels")
+local white=Color3.new(1,1,1)
+local s=UDim2.fromScale
+local function frame(parent,name,pos,size)
+ return create("Frame",parent,name,{Position=pos,Size=size,BackgroundTransparency=1})
+end
+local header=label(panel,"Title","ITEM DRAW",s(.02,0),s(.34,.12),white)
+header.Font=theme.Fonts.Title;header.TextXAlignment=Enum.TextXAlignment.Left
+local purse=label(panel,"Balance","",s(.50,0),s(.48,.12),c.Accent)
+purse.TextXAlignment=Enum.TextXAlignment.Right
+local home=create("ScrollingFrame",panel,"Boxes",{Position=s(.01,.13),Size=s(.98,.76),BackgroundTransparency=1,
+ BorderSizePixel=0,CanvasSize=UDim2.new(),ScrollBarThickness=4})
+local notice=label(panel,"Notice","",s(.02,.90),s(.96,.09),white)
+local detail=frame(panel,"Details",s(.015,.14),s(.97,.75))
+local paper=c.Cream:Lerp(white,.45)
+detail.BackgroundTransparency=0;detail.BackgroundColor3=paper;round(detail,white)
+local detailTitle=label(detail,"Heading","",s(.02,.015),s(.60,.12))
+detailTitle.Font=theme.Fonts.Title;detailTitle.TextXAlignment=Enum.TextXAlignment.Left
+local back=button(detail,"Back","돌아가기",s(.75,.025),s(.23,.12),paper)
+local summary=label(detail,"Summary","",s(.025,.15),s(.95,.20))
+summary.TextXAlignment=Enum.TextXAlignment.Left
+local results=create("ScrollingFrame",detail,"Items",{Position=s(.025,.37),Size=s(.95,.42),
+ BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=5,AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new()})
+create("UIListLayout",results,"Layout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
+local quantity=button(detail,"Quantity","",s(.02,.82),s(.22,.16),paper)
+local accept=button(detail,"ConfirmPurchase","",s(.26,.82),s(.72,.16),c.Accent)
+local award=frame(panel,"Result",s(.02,.14),s(.96,.84))
+award.BackgroundColor3=paper;award.BackgroundTransparency=0;round(award,white)
+local art=picture(award,"Art",s(.04,.07),s(.40,.68))
+local badge=label(award,"New","NEW",s(.48,.09),s(.18,.12),c.Ink)
+badge.BackgroundTransparency=0;badge.BackgroundColor3=c.Accent;badge.Font=theme.Fonts.Title;round(badge,white)
+local awardName=label(award,"Name","",s(.47,.27),s(.50,.18))
+awardName.Font=theme.Fonts.Title
+local awardRarity=label(award,"Rarity","",s(.47,.455),s(.50,.10))
+local effect=label(award,"Effect","",s(.45,.575),s(.52,.19))
+local finish=button(award,"Done","확인",s(.24,.80),s(.52,.16),c.Main)
+local splash=create("Sound",award,"ChestSplash",{SoundId=require(shared.CoopConfig).SyncSound,Volume=.25})
+local cards={}
+local data,selected,pending,receipt={},nil,nil,nil
+local state,busy="Home",false
+local count,resultIndex=1,1
+local function visible()
+ return gui.Enabled and shop.Visible and panel.Visible
+end
+local function balance()
+ return data.Balance or player:GetAttribute("RaceEarnedCoins") or 0
+end
+local function number(n)
+ local result=tostring(n)
+ repeat
+  local changed;result,changed=result:gsub("^(%d+)(%d%d%d)","%1,%2")
+ until changed==0
+ return result
+end
+local function percent(value)
+ return (string.format("%.2f",100*value):gsub("0+$",""):gsub("%.$","")).."%"
+end
+local function rates(odds,separator)
+ local entries={}
+ for _,rarity in rarities do
+  table.insert(entries,rarityNames[rarity].." "..percent(odds.rarities[rarity] or 0))
  end
+ return table.concat(entries,separator)
 end
-chestArt(false)
-local splash=create("Sound",panel,"ChestSplash",{SoundId=require(shared.CoopConfig).SyncSound,Volume=.25})
-local progress=label(hero,"Collection","",UDim2.fromScale(.12,.84),UDim2.fromScale(.76,.15))
-local notice=label(home,"Notice","",UDim2.fromScale(.02,.7),UDim2.fromScale(.96,.12))
-local one=button(home,"DrawOne","",UDim2.fromScale(0,.835),UDim2.fromScale(.315,.15))
-local ten=button(home,"DrawTen","",UDim2.fromScale(.335,.835),UDim2.fromScale(.345,.15))
-local oddsButton=button(home,"Odds","확률 · 수집",UDim2.fromScale(.7,.835),UDim2.fromScale(.3,.15),c.Main)
-local skip=button(hero,"Skip","건너뛰기",UDim2.fromScale(.71,.72),UDim2.fromScale(.26,.15),c.Cream)
-skip.Visible=false
-local secondary=create("Frame",panel,"Details",{Position=home.Position,Size=home.Size,BackgroundTransparency=1,Visible=false})
-local heading=label(secondary,"Heading","",UDim2.fromScale(0,0),UDim2.fromScale(.7,.1))
-heading.TextXAlignment=Enum.TextXAlignment.Left
-local back=button(secondary,"Back","돌아가기",UDim2.fromScale(.73,0),UDim2.fromScale(.27,.1),c.Main)
-local results=create("ScrollingFrame",secondary,"Items",{Position=UDim2.fromScale(0,.13),Size=UDim2.fromScale(1,.87),
- BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
-local grid=create("UIGridLayout",results,"Grid",{SortOrder=Enum.SortOrder.LayoutOrder,CellPadding=UDim2.fromOffset(5,5)})
-local previewSlots={}
-for i,point in {Vector2.new(.025,.22),Vector2.new(.09,.54),Vector2.new(.78,.19),Vector2.new(.84,.52)} do
- previewSlots[i]=picture(hero,"Preview"..i,UDim2.fromScale(point.X,point.Y),UDim2.fromScale(.13,.24))
+local function setPage(page)
+ state=page;home.Visible=page=="Home";detail.Visible=page=="Detail"
+ award.Visible=page=="Opening" or page=="Result"
+ notice.Visible=not award.Visible
 end
-
-local state,busy,request,prizes,page,animation="Closed",false,nil,nil,nil,0
-local unread=false
-local data,owned={},{}
-local bob
-local function stopMotion()
- if bob then bob:Cancel();bob=nil end
- chest.Rotation=0;chest.Position=UDim2.fromScale(.25,.04)
-end
-local function motion()
- stopMotion()
- if panel.Visible and home.Visible then
-  bob=Tween:Create(chest,TweenInfo.new(1.7,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),
-   {Position=UDim2.fromScale(.25,.075),Rotation=3})
-  bob:Play()
+local function addPreview(parent,box,pos,size)
+ local view=create("ViewportFrame",parent,"Model",{Position=pos or s(.02,.015),Size=size or s(.96,.32),
+  BackgroundTransparency=1,Ambient=Color3.fromRGB(205,215,225),LightColor=white,LightDirection=Vector3.new(-1,-2,1)})
+ local model=models:FindFirstChild(box.ModelName)
+ if not model then
+  warn("Missing draw box model",box.ModelName)
+  if box.Thumbnail~="" then
+   local thumbnail=picture(parent,"Thumbnail",view.Position,view.Size)
+   thumbnail.Image=box.Thumbnail;view:Destroy();return thumbnail
+  end
+  return view
  end
-end
-local function layout()
- local size=gui.AbsoluteSize
- panel.Size=UDim2.fromOffset(math.max(1,math.min(760,size.X-20)),math.max(1,math.min(520,size.Y-20)))
- local area=results.AbsoluteSize
- local cols=page=="Results" and (size.X>size.Y and 5 or 2) or (size.X>size.Y and 4 or 2)
- if page=="Results" and prizes and #prizes==1 then cols=1 end
- local rows=page=="Results" and prizes and math.ceil(#prizes/cols) or 3
- local height=math.floor((area.Y-5*(rows-1)-4)/rows)
- grid.CellSize=UDim2.fromOffset(math.max(1,math.floor((area.X-5*(cols-1)-6)/cols)),math.max(62,height))
-end
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-results:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-local function readOwned()
- local encoded=player:GetAttribute("ShopInventory")
- owned=encoded and Http:JSONDecode(encoded).RaceOwned or {}
+ local world=create("WorldModel",view,"World",{})
+ local copy=model:Clone();copy.Parent=world
+ local bounds,size=copy:GetBoundingBox()
+ local camera=create("Camera",view,"Camera",{FieldOfView=34})
+ local direction=Vector3.new(.8,.55,-1.3).Unit
+ local function fit()
+  local pixels=view.AbsoluteSize
+  if pixels.Y<=0 or pixels.X<=0 then return end
+  local radius=size.Magnitude*.45
+  local distance=radius/math.sin(math.rad(camera.FieldOfView/2))*math.max(1,pixels.Y/pixels.X)
+  camera.CFrame=CFrame.lookAt(bounds.Position+direction*distance,bounds.Position)
+ end
+ view.CurrentCamera=camera;view:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit);fit()
+ return view
 end
 local function refresh()
- purse.Text=string.format("플레이 코인  %d",data.Balance or player:GetAttribute("RaceEarnedCoins") or 0)
- local count=0
- for _,item in items.Items do if owned[item.Id] then count+=1 end end
- progress.Text=string.format("수집 %d / %d",count,#items.Items)
- local remaining=data.Odds and data.Odds.remaining or 0
- for _,pair in {{one,1},{ten,10}} do
-  local b,n=pair[1],pair[2]
-  local price=items.Draw.Prices[n]
-  local available=not busy and state~="Opening" and ((request and request.Count==n)
-   or (not request and data.Odds and remaining>=n and (data.Balance or 0)>=price))
-  b.Active=available==true;b.AutoButtonColor=b.Active
-  b.BackgroundColor3=b.Active and c.Accent or c.Cream
-  b.Text=request and request.Count==n and "직전 결과 확인" or string.format("%d회 · %d 코인",n,price)
- end
- local i=1
- for _,slot in previewSlots do slot.Visible=false end
- for _,item in items.Items do
-  if data.Odds and data.Odds.items[item.Id] and i<=#previewSlots then
-   local slot=previewSlots[i]
-   slot.Visible=items.applyIcon(slot,item)
-   i+=1
+ purse.Text="플레이 코인  "..number(balance())
+ for id,card in cards do
+  local odds=data.BoxOdds and data.BoxOdds[id]
+  for _,rarity in rarities do
+   card.Rates[rarity].Text=rarityNames[rarity].."  "..(odds and percent(odds.rarities[rarity] or 0) or "…")
   end
+  card.Buy.Text=pending and pending.BoxId==id and "직전 결과 확인" or number(card.Box.Price).." 코인"
+ end
+ if state=="Detail" and selected then
+  local odds=data.BoxOdds and data.BoxOdds[selected.BoxId]
+  local price=items.Draw.price(selected,count)
+  local eligible=odds and odds.remaining>=count and balance()>=price
+  quantity.Interactable=not busy and not pending and odds~=nil and (odds.remaining>=10 or count==10)
+  quantity.Text=count==1 and "1회 ⇄ 10회" or "10회 ⇄ 1회"
+  accept.Interactable=not busy and (pending~=nil or eligible==true)
+  accept.BackgroundColor3=accept.Interactable and c.Accent or paper
+  accept.Text=pending and "직전 결과 확인" or busy and "확인 중…" or not odds and "확률 확인 중"
+   or odds.remaining<count and "획득 가능 아이템 부족" or balance()<price and "플레이 코인 부족"
+   or number(price).." 코인으로 "..count.."회 구매 확인"
+  back.Interactable=not busy
  end
 end
-local function clearCards()
+local function clearRows()
  for _,child in results:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
  results.CanvasPosition=Vector2.zero
 end
-local function card(item,detail,order)
- local tint=rarityColors[item.Rarity] or c.Main
- local frame=create("Frame",results,item.Id,{BackgroundColor3=c.Cream,LayoutOrder=order,BorderSizePixel=0});round(frame,tint)
- local icon=picture(frame,"Art",UDim2.fromScale(.015,.07),UDim2.fromScale(.35,.78))
- items.applyIcon(icon,item)
- label(frame,"Name",item.DisplayName,UDim2.fromScale(.37,.035),UDim2.fromScale(.61,.24))
- label(frame,"Type",rarityNames[item.Rarity].." · "..detail,UDim2.fromScale(.37,.295),UDim2.fromScale(.61,.22))
- label(frame,"Effect",item.Description,UDim2.fromScale(.37,.525),UDim2.fromScale(.61,.45))
- return frame
-end
-local function showDetails(kind)
- page=kind;home.Visible=false;secondary.Visible=true;stopMotion();clearCards();layout()
- if kind=="Results" then
-  heading.Text=string.format("획득한 아이템 · %d개",#prizes)
-  for i,id in prizes do
-   local item=items.ById[id]
-   if item then card(item,"신규",i) end
-  end
- else
-  heading.Text="다음 1회 확률 · 보유 현황"
-  for i,rarity in rarities do
-   local row=create("Frame",results,rarity,{LayoutOrder=i,BackgroundColor3=rarityColors[rarity],BorderSizePixel=0});round(row)
-   label(row,"Chance",string.format("%s\n%.3f%%",rarityNames[rarity],100*(data.Odds.rarities[rarity] or 0)),UDim2.fromScale(.03,.1),UDim2.fromScale(.94,.8))
-  end
-  for i,item in items.Items do
-   local rate=100*(data.Odds.items[item.Id] or 0)
-   card(item,string.format("%s %.3f%%",owned[item.Id] and "보유" or "미보유",rate),#rarities+i)
+local function showDetail(box)
+ selected=box;setPage("Detail");clearRows()
+ local odds=data.BoxOdds and data.BoxOdds[box.BoxId]
+ detailTitle.Text=box.DisplayName.."  ·  "..number(box.Price).." 코인"
+ summary.Text=(count==10 and "10회 묶음 · 아래는 첫 회 확률입니다. 등급이 소진되면 남은 등급에 비례 배분합니다." or box.Description)..(odds and ("\n"..rates(odds,"   ")) or "")
+ for index,item in items.Items do
+  local rate=odds and odds.items[item.Id]
+  if rate and rate>0 then
+   local row=frame(results,item.Id,UDim2.new(),UDim2.new(1,-7,0,51))
+   row.LayoutOrder=index;row.BackgroundTransparency=0;row.BackgroundColor3=white
+   local icon=picture(row,"Art",s(.01,.04),s(.15,.92));items.applyIcon(icon,item)
+   local name=label(row,"Name",item.DisplayName.."  ·  "..rarityNames[item.Rarity].."  "..percent(rate),s(.17,.02),s(.81,.46))
+   local description=label(row,"Effect",item.Description,s(.17,.49),s(.81,.48))
+   name.TextXAlignment=Enum.TextXAlignment.Left;description.TextXAlignment=Enum.TextXAlignment.Left
   end
  end
+ refresh()
 end
-local function reveal()
- if state~="Opening" or not prizes then return end
- animation+=1;state="Revealed";skip.Visible=false;unread=false
- showDetails("Results")
-end
-skip.Activated:Connect(reveal)
-local function showHome()
- page=nil;secondary.Visible=false;home.Visible=true;chestArt(false);motion();refresh()
-end
-back.Activated:Connect(showHome)
-oddsButton.Activated:Connect(function() if not busy and state~="Opening" and data.Odds then showDetails("Odds") end end)
-local errors={InsufficientPlayCoins="플레이 코인이 부족합니다.",NotReady="데이터 준비 중입니다.",
- Busy="처리 중입니다. 같은 버튼으로 결과를 확인하세요.",RateLimited="잠시 후 다시 시도하세요.",
- StaleDraw="수집 현황이 변경되었습니다. 다시 열어 확률을 갱신하세요.",PoolTooSmall="남은 아이템이 부족합니다.",
- SavePending="저장 확인 중입니다. 같은 버튼으로 결과를 확인하세요.",InvalidDraw="유효하지 않은 뽑기 요청입니다."}
-local function adopt(result)
- if result.Odds then data.Odds=result.Odds end
- if result.Revision~=nil then data.Revision=result.Revision end
- if result.Balance~=nil then data.Balance=result.Balance end
- readOwned()
-end
-local function open()
- if busy then return end
- state="Home";panel.Visible=true;showHome();notice.Text="확률을 불러오는 중…"
- busy=true;data={};refresh()
+local errors={InsufficientPlayCoins="플레이 코인이 부족합니다.",NotReady="데이터 준비 중입니다.",Busy="처리 중입니다.",
+ RateLimited="잠시 후 다시 시도하세요.",StaleDraw="수집 현황이 변경됐습니다. 새 확률을 확인하세요.",
+ PoolTooSmall="획득 가능한 아이템이 없습니다.",SavePending="저장 확인 중입니다. 직전 결과를 다시 확인하세요.",
+ InvalidDraw="유효하지 않은 뽑기 요청입니다."}
+local function loadQuotes()
+ busy=true;notice.Text="등장 확률 확인 중…";refresh()
  local ok,result=pcall(remote.InvokeServer,remote,"RaceDrawOdds","")
  busy=false
  if ok and type(result)=="table" and result.Ok then
-  adopt(result);notice.Text=result.Odds.remaining==0 and "모든 뽑기 아이템을 수집했습니다." or ""
- else notice.Text="현재 확률을 확인할 수 없습니다. 상점을 다시 열어주세요." end
+  data=result;notice.Text="보유 아이템은 제외됩니다. 상자를 선택해 획득 목록을 확인하세요."
+ else
+  data={};notice.Text=(errors[ok and type(result)=="table" and result.Code] or "확률을 불러오지 못했습니다.").." 상자를 눌러 다시 확인하세요."
+ end
  refresh()
- if unread and panel.Visible then unread=false;showDetails("Results") end
+ return data.BoxOdds~=nil
 end
-local function draw(n)
- if busy or state=="Opening" or (not data.Odds and not request) then return end
- if request and request.Count~=n then notice.Text="직전 요청과 같은 횟수로 결과를 확인하세요.";return end
- if not request and (data.Odds.remaining<n or (data.Balance or 0)<items.Draw.Prices[n]) then return end
- request=request or {Id=Http:GenerateGUID(false),Count=n,Revision=data.Revision}
- busy=true;notice.Text="보물상자를 확인하는 중…";refresh()
- local ok,result=pcall(remote.InvokeServer,remote,"RaceDraw",request.Id,{Count=n,Revision=request.Revision})
+local function choose(box)
+ if busy then return end
+ if pending and pending.BoxId~=box.BoxId then notice.Text="직전 요청의 결과를 먼저 확인하세요.";return end
+ if not data.BoxOdds and not pending and not loadQuotes() then return end
+ count=pending and pending.Count or 1
+ if visible() then notice.Text="중복 없이 지급됩니다. 아래 버튼을 누르면 구매가 확정됩니다.";showDetail(box) end
+end
+for index,box in items.Draw.Boxes do
+ local row=math.floor((index-1)/3)
+ local col=(index-1)%3
+ local card=button(home,box.BoxId,"",UDim2.new(col/3,5,row,4),UDim2.new(1/3,-11,1,-10),white)
+ card.BackgroundColor3=box.ThemeColor:Lerp(white,.77)
+ card.Outline.Color=box.ThemeColor:Lerp(white,.5)
+ create("UIGradient",card,"Wash",{Color=ColorSequence.new(white,box.ThemeColor:Lerp(white,.60)),Rotation=90})
+ addPreview(card,box)
+ local name=label(card,"Name",box.DisplayName,s(.02,.325),s(.96,.12))
+ name.Font=theme.Fonts.Title
+ local entries={}
+ for i,rarity in rarities do
+  local rate=label(card,rarity,"",s(.08,.45+(i-1)*.067),s(.84,.067))
+  rate.TextXAlignment=Enum.TextXAlignment.Left
+  local dot=create("Frame",card,rarity.."Dot",{BackgroundColor3=rarityColors[rarity],BorderSizePixel=0,
+   Size=UDim2.fromOffset(4,4),Position=s(.035,.48+(i-1)*.067)})
+  create("UICorner",dot,"Round",{CornerRadius=UDim.new(1,0)})
+  entries[rarity]=rate
+ end
+ local buy=button(card,"Buy","",s(.04,.80),s(.92,.17),box.ThemeColor:Lerp(white,.15))
+ card.Activated:Connect(function() choose(box) end);buy.Activated:Connect(function() choose(box) end)
+ cards[box.BoxId]={Box=box,Rates=entries,Buy=buy}
+end
+-- ScrollingFrame scale coordinates use the full canvas. Each set of three occupies one visible page.
+local pages=math.max(1,math.ceil(#items.Draw.Boxes/3))
+home.CanvasSize=UDim2.fromScale(0,pages)
+for index,box in items.Draw.Boxes do
+ local card=home[box.BoxId]
+ card.Position=UDim2.new(((index-1)%3)/3,5,math.floor((index-1)/3)/pages,4)
+ card.Size=UDim2.new(1/3,-11,1/pages,-10)
+end
+back.Activated:Connect(function()
+ if not busy then setPage("Home");notice.Text="상자를 선택해 획득 목록을 확인하세요.";refresh() end
+end)
+quantity.Activated:Connect(function()
+ if busy or pending or state~="Detail" or not quantity.Interactable then return end
+ count=count==1 and 10 or 1
+ showDetail(selected)
+end)
+local openingModel
+local function reveal()
+ if not receipt then return end
+ local item=items.ById[receipt.Items[resultIndex]]
+ if not item then warn("Missing race reward",receipt.Items[resultIndex]);return end
+ if openingModel then openingModel:Destroy();openingModel=nil end
+ setPage("Result");art.Visible=true;items.applyIcon(art,item)
+ badge.Visible=true;awardName.Text=item.DisplayName;effect.Text=item.Description
+ awardRarity.Text=rarityNames[item.Rarity];award.Outline.Color=rarityColors[item.Rarity]
+ finish.Text=resultIndex<#receipt.Items and ("다음 아이템  ·  "..resultIndex.." / "..#receipt.Items) or "확인"
+end
+finish.Activated:Connect(function()
+ if state=="Opening" then reveal();return end
+ if receipt and resultIndex<#receipt.Items then resultIndex+=1;reveal();return end
+ receipt=nil;setPage("Home");notice.Text="인벤토리에서 레이스 아이템을 장착할 수 있습니다.";refresh()
+end)
+accept.Activated:Connect(function()
+ if busy or state~="Detail" or not selected or not accept.Interactable then return end
+ pending=pending or {Id=Http:GenerateGUID(false),BoxId=selected.BoxId,Count=count,Revision=data.Revision}
+ busy=true;notice.Text="구매를 확인하고 있습니다…";refresh()
+ local ok,result=pcall(remote.InvokeServer,remote,"RaceDraw",pending.Id,{BoxId=pending.BoxId,Count=pending.Count,Revision=pending.Revision})
  busy=false
- if not ok or type(result)~="table" then
-  notice.Text="응답이 지연되었습니다. 같은 버튼으로 결과를 다시 확인하세요.";refresh();return
- end
- adopt(result)
+ if not ok or type(result)~="table" then notice.Text="응답이 지연되었습니다. 직전 결과를 확인하세요.";refresh();return end
+ if result.BoxOdds then data=result end
  if not result.Ok then
-  if result.Code~="Busy" and result.Code~="NotReady" and result.Code~="RateLimited" and result.Code~="SavePending" then request=nil end
-  notice.Text=errors[result.Code] or "뽑기를 완료할 수 없습니다.";refresh();return
+  if not table.find({"Busy","NotReady","RateLimited","SavePending"},result.Code) then pending=nil end
+  if result.Code=="StaleDraw" and not result.BoxOdds then data={};loadQuotes() end
+  if state=="Detail" then showDetail(selected) end
+  notice.Text=errors[result.Code] or "구매를 완료하지 못했습니다.";refresh();return
  end
- request=nil
- prizes=result.Items
- unread=prizes~=nil and #prizes>0
- if not panel.Visible or not unread then refresh();return end
- state="Opening";animation+=1
- local current=animation
- refresh();skip.Visible=true;notice.Text="새 아이템을 획득했습니다!"
- stopMotion()
- splash:Play()
- chestArt(true)
- local shine=Tween:Create(chest,TweenInfo.new(.38,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Rotation=-8,Position=UDim2.fromScale(.25,.005)})
- shine:Play()
- local tint=rarityColors[items.ById[prizes[1]].Rarity]
- for i=1,8 do
-  local a=i*math.pi/4
-  local spark=picture(hero,"Spark",UDim2.fromScale(.5,.46),UDim2.fromOffset(26,26))
-  spark.Image="rbxasset://textures/particles/sparkles_main.dds";spark.ImageColor3=tint
-  local fly=Tween:Create(spark,TweenInfo.new(.65),{Position=UDim2.fromScale(.5+.33*math.cos(a),.46+.34*math.sin(a)),ImageTransparency=1})
-  fly:Play();game:GetService("Debris"):AddItem(spark,.7)
- end
- task.delay(.9,function() if animation==current then reveal() end end)
+ pending=nil;receipt=result;resultIndex=1;refresh()
+ if not visible() then return end
+ setPage("Opening");badge.Visible=false;award.Outline.Color=white
+ art.Visible=false
+ openingModel=addPreview(award,selected,art.Position,art.Size)
+ awardName.Text="상자를 열었습니다!";awardRarity.Text="";effect.Text="";finish.Text="건너뛰기";splash:Play()
+ openingModel.Rotation=-9
+ Tween:Create(openingModel,TweenInfo.new(.35,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Rotation=0}):Play()
+ task.delay(.65,function() if visible() and state=="Opening" and receipt==result then reveal() end end)
+end)
+local function navigation()
+ if not visible() then return end
+ if receipt then reveal()
+ elseif pending then count=pending.Count;showDetail(items.Draw.ById[pending.BoxId]);notice.Text="직전 요청의 결과를 확인하세요."
+ elseif not busy then setPage("Home");loadQuotes() end
 end
-one.Activated:Connect(function() draw(1) end)
-ten.Activated:Connect(function() draw(10) end)
-entry.Activated:Connect(open)
-local function hide()
- animation+=1;state="Closed";panel.Visible=false;skip.Visible=false;stopMotion()
-end
-close.Activated:Connect(hide)
-shop:GetPropertyChangedSignal("Visible"):Connect(function() if not shop.Visible then hide() end end)
-player:GetAttributeChangedSignal("ShopInventory"):Connect(function() readOwned();if panel.Visible then refresh() end end)
-player:GetAttributeChangedSignal("RaceEarnedCoins"):Connect(function() data.Balance=player:GetAttribute("RaceEarnedCoins");if panel.Visible then refresh() end end)
-layout()
+panel:GetPropertyChangedSignal("Visible"):Connect(navigation)
+shop:GetPropertyChangedSignal("Visible"):Connect(navigation)
+gui:GetPropertyChangedSignal("Enabled"):Connect(navigation)
+player:GetAttributeChangedSignal("RaceEarnedCoins"):Connect(function() data.Balance=player:GetAttribute("RaceEarnedCoins");refresh() end)
+setPage("Home");refresh();navigation()

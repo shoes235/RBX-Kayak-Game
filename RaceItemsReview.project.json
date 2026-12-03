@@ -7,6 +7,7 @@
       "PaddlePanic": {
         "$className": "Folder",
         "HUDConfig": {"$path": "Source/HUDConfig.luau"},
+        "DrawBoxModels": {"$path": "Assets/RaceItems/DrawBoxModels.rbxmx"},
         "ItemConfig": {"$path": "Source/ItemConfig.luau"},
         "ModeConfig": {"$path": "Source/ModeConfig.luau"}
       }

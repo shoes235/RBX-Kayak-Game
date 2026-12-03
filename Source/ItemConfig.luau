@@ -1,13 +1,13 @@
 local legacy = {
  BoxRespawnTime = 8,
  Items = {
-  {Id="Whirlpool",Name="Whirlpool",Weights={1,4,3},Radius=30,Duration=5,Strength=15},
-  {Id="SuperPaddle",Name="Super Paddle",Weights={2,3,4},Duration=4,ThrustMultiplier=1.5},
-  {Id="Rocket", Name="Boost", Weights={1,3,8}, Speed=23, Duration=3,SpeedMultiplier=1.2,ThrustMultiplier=1.25},
-  {Id="WaterShield", Name="Shield", Weights={7,3,2}, Duration=12},
-  {Id="WaterBomb", Name="Heavy Water", Weights={1,7,2}, Radius=40, SpeedMultiplier=.7, Lift=0, Duration=3},
-  {Id="Banana", Name="Banana", Weights={2,6,1}, DropDistance=9, Spin=7, Duration=14},
-  {Id="RepairKit", Name="Recovery Kit", Weights={6,2,2}, Duration=3},
+  {Id="Whirlpool",Name="Whirlpool",Weights={1,4,3},Radius=24,Duration=4,Strength=12},
+  {Id="SuperPaddle",Name="Super Paddle",Weights={2,3,5},Duration=4,ThrustMultiplier=1.4},
+  {Id="Rocket", Name="Boost", Weights={1,3,8}, Speed=18, Duration=3,SpeedMultiplier=1.2,ThrustMultiplier=1.25},
+  {Id="WaterShield", Name="Shield", Weights={6,3,2}, Duration=8},
+  {Id="WaterBomb", Name="Heavy Water", Weights={1,7,2}, Radius=32, SpeedMultiplier=.75, Lift=0, Duration=2.5},
+  {Id="Banana", Name="Banana", Weights={2,6,1}, DropDistance=9, Spin=3.5, Duration=10},
+  {Id="RepairKit", Name="Recovery Kit", Weights={2,3,4}, Duration=2.5},
  },
 }
 
@@ -18,13 +18,14 @@ local config = {
  IconAtlas={Image="rbxassetid://118764682337013",CellSize=Vector2.new(256,256),Columns=4},
  BoxRespawnTime=legacy.BoxRespawnTime, RouletteDuration=.65, HitProtection=1.35,
  MaxAddedSpeed=58, MaxUpSpeed=30, MaxSpin=3.5,
- LoadoutLimit=4, DefaultLoadout={"Rocket","WaterShield","WaterBomb","Banana"},
- Draw={ChestImage="rbxassetid://85200496079507",OpenChestImage="rbxassetid://105692312913575",Prices={[1]=500,[10]=4500},RarityWeights={Common=45,Uncommon=30,Rare=15,Epic=8,Legendary=2}},
+ LoadoutLimit=4, DefaultLoadout={},
+ Draw={Rarities={"Common","Uncommon","Rare","Epic","Legendary"},Boxes={},ById={},BatchDiscount=.1},
  Legacy=legacy, Items={}, ById={}, LegacyModes={Chaos=true,Escape=true},
 }
 
+local starterIds={Rocket=true,WaterShield=true,WaterBomb=true,Banana=true}
 local function add(itemId,id,name,description,category,rarity,duration,weights,parameters,modes)
- local starter=table.find(config.DefaultLoadout,id)~=nil
+ local starter=starterIds[id]==true
  local row = {
   ItemId=itemId, Id=id, Name=name, DisplayName=name, Description=description,
   Category=category, Rarity=rarity, Icon=id, Model=id, Duration=duration,
@@ -54,6 +55,54 @@ add("ITEM_013","Shockwave","충격파","주변 상대 카약들을 바깥으로 
 add("ITEM_014","AutoPaddle","자동 패들","3초 동안 탑승자의 패들이 자동으로 움직입니다.","추격","Rare",3,{1,3,7},{Interval=.24})
 add("ITEM_015","LifeRing","구명튜브","다음 추락을 한 번 막습니다.","방어","Uncommon",0,{4,3,3},{Charges=1},survival)
 add("ITEM_016","RandomBox","랜덤 박스","현재 순위에 맞는 다른 레이스 아이템을 받습니다.","수집","Legendary",0,{2,2,2},{})
+
+local racePool={"Anchor","Magnet","Whirlpool","Duck","SuperPaddle","Octopus","Ice","Spring","Shockwave","AutoPaddle","LifeRing","RandomBox"}
+local function registerBox(box)
+ local draw=config.Draw
+ assert(type(box.BoxId)=="string" and not draw.ById[box.BoxId],"Duplicate or invalid draw box ID")
+ assert(type(box.IsActive)=="boolean" and box.CurrencyType=="RaceEarnedCoins","Invalid draw currency or active flag")
+ assert(type(box.Price)=="number" and box.Price>0 and box.Price<math.huge and box.Price%1==0,"Invalid draw price")
+ local available,seen={},{}
+ for _,id in box.RewardPool do
+  local item=config.ById[id]
+  assert(item and item.Id==id and item.IsGachaAvailable and not item.IsStarterItem and item.GachaWeight>0 and not seen[id],"Invalid draw reward: "..tostring(id))
+  available[item.Rarity]=true
+  seen[id]=true
+ end
+ local total=0
+ for rarity in box.RarityWeights do assert(table.find(draw.Rarities,rarity),"Unknown draw rarity") end
+ for _,rarity in draw.Rarities do
+  local weight=box.RarityWeights[rarity]
+  assert(type(weight)=="number" and weight>=0 and (weight==0 or available[rarity]),"Invalid weight or empty pool: "..rarity)
+  total+=weight
+ end
+ assert(math.abs(total-100)<1e-6,"Draw weights must sum to 100")
+ draw.ById[box.BoxId]=box
+ if box.IsActive then table.insert(draw.Boxes,box) end
+end
+
+registerBox({
+ BoxId="BOX_NORMAL",DisplayName="일반 랜덤박스",Description="기본 레이스 아이템을 수집하세요.",
+ Price=250,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_NORMAL",ThemeColor=Color3.fromRGB(42,192,203),
+ RarityWeights={Common=55,Uncommon=30,Rare=12,Epic=2.5,Legendary=.5},RewardPool=racePool,SortOrder=1,IsActive=true,
+})
+registerBox({
+ BoxId="BOX_PREMIUM",DisplayName="고급 랜덤박스",Description="희귀 아이템을 더 높은 확률로 획득하세요.",
+ Price=750,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_PREMIUM",ThemeColor=Color3.fromRGB(155,100,225),
+ RarityWeights={Common=15,Uncommon=35,Rare=35,Epic=12,Legendary=3},RewardPool=racePool,SortOrder=2,IsActive=true,
+})
+registerBox({
+ BoxId="BOX_LEGENDARY",DisplayName="전설 랜덤박스",Description="레어 이상 레이스 아이템을 획득하세요.",
+ Price=2000,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_LEGENDARY",ThemeColor=Color3.fromRGB(249,185,43),
+ RarityWeights={Common=0,Uncommon=0,Rare=45,Epic=40,Legendary=15},RewardPool=racePool,SortOrder=3,IsActive=true,
+})
+table.sort(config.Draw.Boxes,function(a,b) return a.SortOrder<b.SortOrder end)
+function config.Draw.price(box,count)
+ if count==1 then return box.Price end
+ if count==10 then return math.floor(box.Price*10*(1-config.Draw.BatchDiscount)) end
+ return nil
+end
+
 function config.applyIcon(image,item)
  if type(item)=="string" then item=config.ById[item] end
  image.ImageRectOffset=Vector2.zero

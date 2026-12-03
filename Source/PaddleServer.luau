@@ -171,7 +171,7 @@ local function launch(player, partner, startsAt, lane)
  boat.loadouts = {}
  boat.nextItemSeat = 1
  for _,member in boat.members do
-  boat.loadouts[member] = Data:getRaceLoadout(member)
+  boat.loadouts[member] = Gear.pool(modes.mode,Data:getRaceLoadout(member))
  end
  boat.roundId=roundId
  boat.mapId=shared:GetAttribute("MapId")
@@ -287,14 +287,16 @@ local function collectBox(boat,box,now)
   local seat=(boat.nextItemSeat-1+offset)%2+1
   local rider=boat.members[seat]
   if not rider or rider:GetAttribute("Spectating") or not physics:canPaddle(rider,boat) then continue end
+  local occupant=boat.model["Seat"..seat].Occupant
+  if not occupant or occupant.Parent~=rider.Character or occupant.Health<=0 then continue end
   local pool=boat.loadouts[rider]
-  local id=Gear.pick(boat.model:GetAttribute("Rank") or 1,boat.model:GetAttribute("FieldSize") or 1,modes.mode,nil,pool)
+  local id=Gear.pick(boat.model:GetAttribute("Rank") or 1,boat.model:GetAttribute("FieldSize") or 1,pool)
   if not id then continue end
-  boat.itemLoadout=pool
+  boat.itemPool=pool
   boat.nextItemSeat=seat%2+1
   boat.model:SetAttribute("ItemPool",table.concat(pool,","))
   boat.model:SetAttribute("ItemReadyAt",math.max(boat.model:GetAttribute("ItemReadyAt") or 0,now+itemConfig.RouletteDuration))
-  boat.model:SetAttribute("Item",id)
+  Gear.hold(boat,id)
   boxReady[box]=now+itemConfig.BoxRespawnTime
   box.Transparency=1
   boxThreads[box]=task.delay(itemConfig.BoxRespawnTime,function()

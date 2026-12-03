@@ -55,12 +55,14 @@ local function profile(value)
  for requestId,receipt in value.RaceDrawReceipts or {} do
   assert(type(requestId)=="string" and type(receipt)=="table" and natural(receipt.Revision)
    and type(receipt.Items)=="table" and #receipt.Items==receipt.Count,"Invalid race draw receipt")
-  result.RaceDrawReceipts[requestId]={Revision=receipt.Revision,Count=receipt.Count,Items=table.clone(receipt.Items)}
+  result.RaceDrawReceipts[requestId]={Revision=receipt.Revision,Count=receipt.Count,BoxId=receipt.BoxId,Items=table.clone(receipt.Items)}
  end
  result.RaceOwned=table.clone(value.RaceOwned or {})
  for id,owned in pairs(result.RaceOwned) do assert(type(id)=="string" and owned==true,"Invalid race ownership") end
+ -- Former free starters are now always available through the built-in race pool.
+ -- Purchased expanded variants such as Whirlpool retain their original ownership IDs.
  for _,gear in RaceItems.Items do
-  if gear.IsStarterItem then result.RaceOwned[gear.Id]=true end
+  if gear.IsStarterItem then result.RaceOwned[gear.Id]=nil end
  end
  -- A missing field denotes a legacy profile. An empty array is an intentional loadout.
  result.RaceLoadout={}
@@ -69,7 +71,7 @@ local function profile(value)
  assert(type(source)=="table","Invalid race loadout")
  for _,id in ipairs(source) do
   local item=RaceItems.ById[id]
-  if item and result.RaceOwned[item.Id] and not table.find(result.RaceLoadout,item.Id) then
+  if item and item.IsGachaAvailable and result.RaceOwned[item.Id] and not table.find(result.RaceLoadout,item.Id) then
    table.insert(result.RaceLoadout,item.Id)
    if #result.RaceLoadout==RaceItems.LoadoutLimit then break end
   end
@@ -153,37 +155,42 @@ function Data:getRaceLoadout(player)
  return table.clone(self.profiles[player].data.RaceLoadout)
 end
 
+local function drawSnapshot(profile)
+ local all={}
+ for _,box in RaceItems.Draw.Boxes do all[box.BoxId]=RaceDraw.odds(profile.RaceOwned,box) end
+ return {Ok=true,Code="Ready",BoxOdds=all,Balance=profile.RaceEarnedCoins,Revision=profile.RaceDrawRevision}
+end
+
 function Data:raceDrawOdds(player)
  if not self:ready(player) then return {Ok=false,Code="NotReady"} end
  local e=self.profiles[player]
  if e.shopPending or e.saving then return {Ok=false,Code="Busy"} end
- local p=e.data
- return {Ok=true,Code="Ready",Odds=RaceDraw.odds(p.RaceOwned),Balance=p.RaceEarnedCoins,Revision=p.RaceDrawRevision}
+ return drawSnapshot(e.data)
 end
 
 function Data:raceDraw(player,requestId,request)
  if not self:ready(player) then return {Ok=false,Code="NotReady"} end
  if type(requestId)~="string" or #requestId~=36 or not requestId:match("^[%x%-]+$")
-  or type(request)~="table" or not natural(request.Revision)
-  or not natural(request.Count) then return {Ok=false,Code="InvalidDraw"} end
+  or type(request)~="table" or not natural(request.Revision) then return {Ok=false,Code="InvalidDraw"} end
  local e=self.profiles[player]
  if e.saving then return {Ok=false,Code="Busy"} end
  local p=e.data
+ local count=if request.Count==nil then 1 else request.Count
  local receipt=p.RaceDrawReceipts[requestId]
  if receipt then
-  if receipt.Revision~=request.Revision or receipt.Count~=request.Count then return {Ok=false,Code="InvalidDraw"} end
+  if receipt.Revision~=request.Revision or receipt.Count~=count or receipt.BoxId~=request.BoxId then return {Ok=false,Code="InvalidDraw"} end
  elseif e.shopPending then return {Ok=false,Code="SavePending"}
  elseif request.Revision~=p.RaceDrawRevision then return {Ok=false,Code="StaleDraw"}
  else
-  local price=RaceItems.Draw.Prices[request.Count]
-  if not natural(price) or price==0 then return {Ok=false,Code="InvalidDraw"} end
-  local odds=RaceDraw.odds(p.RaceOwned)
-  if odds.remaining<request.Count then return {Ok=false,Code="PoolTooSmall"} end
+  local box=RaceItems.Draw.ById[request.BoxId]
+  if not box or not box.IsActive then return {Ok=false,Code="InvalidDraw"} end
+  local price=RaceItems.Draw.price(box,count)
+  if not price then return {Ok=false,Code="InvalidDraw"} end
+  if RaceDraw.odds(p.RaceOwned,box).remaining<count then return {Ok=false,Code="PoolTooSmall"} end
   if p.RaceEarnedCoins<price or p.Coins<price then return {Ok=false,Code="InsufficientPlayCoins"} end
-  local items=RaceDraw.roll(p.RaceOwned,request.Count,Random.new())
-  if not items or #items~=request.Count then return {Ok=false,Code="PoolTooSmall"} end
-  -- All rewards are permanent and unique, which bounds the receipt ledger by catalog size.
-  receipt={Revision=request.Revision,Count=request.Count,Items=items}
+  local items=RaceDraw.roll(p.RaceOwned,box,count,Random.new())
+  if not items then return {Ok=false,Code="PoolTooSmall"} end
+  receipt={Revision=request.Revision,Count=count,BoxId=box.BoxId,Items=items}
   for _,id in items do p.RaceOwned[id]=true end
   p.RaceDrawReceipts[requestId]=receipt
   p.Coins-=price;p.RaceEarnedCoins-=price;p.RaceDrawRevision+=1
@@ -191,10 +198,12 @@ function Data:raceDraw(player,requestId,request)
   e.drawPending=true
   player:SetAttribute("ShopSavePending",true)
  end
- -- A retry of an ambiguous write always flushes the same grant and debit.
  if e.shopPending and not self:flush(player) then return {Ok=false,Code="SavePending"} end
- return {Ok=true,Code=self.store and "Saved" or "SessionOnly",Items=table.clone(receipt.Items),
-  Odds=RaceDraw.odds(p.RaceOwned),Balance=p.RaceEarnedCoins,Revision=p.RaceDrawRevision}
+ local result=drawSnapshot(p)
+ result.Code=self.store and "Saved" or "SessionOnly"
+ result.Items=table.clone(receipt.Items)
+ result.BoxId=receipt.BoxId
+ return result
 end
 
 function Data:shop(player,action,id,equipAfter)
@@ -211,8 +220,9 @@ function Data:shop(player,action,id,equipAfter)
   return saved,saved and (self.store and "Saved" or "SessionOnly") or "SavePending"
  end
  if action=="EquipRaceItem" or action=="UnequipRaceItem" then
+  if player:GetAttribute("Boat") then return false,"InRace" end
   local gear=RaceItems.ById[id]
-  if not gear then return false,"InvalidItem" end
+  if not gear or not gear.IsGachaAvailable then return false,"InvalidItem" end
   if not p.RaceOwned[gear.Id] then return false,"NotOwned" end
   local slot=table.find(p.RaceLoadout,gear.Id)
   if action=="EquipRaceItem" then

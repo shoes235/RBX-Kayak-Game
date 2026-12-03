@@ -25,9 +25,10 @@ local drawTab=categories.Daily:Clone()
 drawTab.Name="Draw"
 drawTab.Text="DRAW"
 local tabs={categories.Daily,drawTab,categories.Inventory,categories.Cash}
+local gap=categories.UIListLayout.Padding
 for index,button in tabs do
  button.LayoutOrder=index
- button.Size=UDim2.new(.25,-5,button.Size.Y.Scale,button.Size.Y.Offset)
+ button.Size=UDim2.new((1-3*gap.Scale)/4,-math.ceil(3*gap.Offset/4),button.Size.Y.Scale,button.Size.Y.Offset)
 end
 categories.Daily.Text="SHOP"
 drawTab.Parent=categories

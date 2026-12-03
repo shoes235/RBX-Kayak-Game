@@ -5,6 +5,8 @@ local config=require(game.ReplicatedStorage.PaddlePanic.HUDConfig)
 local kayakConfig=require(game.ReplicatedStorage.PaddlePanic.KayakConfig)
 local shared=game.ReplicatedStorage.PaddlePanic
 local items=require(shared.ItemConfig)
+local baseItems={}
+for _,item in items.Legacy.Items do baseItems[item.Id]=item end
 local colors=require(shared.UITheme).Colors
 
 function View.new(gui,race)
@@ -26,9 +28,14 @@ function View:updateItem(model,driving,now)
  local legacy=items.LegacyModes[mode]
  if mode~=self.mode then
   self.mode=mode;self.poolKey=nil;self.modeItems={}
-  for _,item in (legacy and items.Legacy.Items or items.Items) do
-   if legacy or item.AllowedModes[mode] then self.modeItems[item.Id]=item end
+  local enabled=legacy
+  for _,item in items.Items do
+   if item.AllowedModes[mode] or (legacy and baseItems[item.Id]) then
+    enabled=true
+    self.modeItems[item.ItemId]=item
+   end
   end
+  if enabled then for id,item in baseItems do self.modeItems[id]=item end end
  end
  local enabled=self.modeItems and next(self.modeItems)~=nil
  gui.ItemSlot.Visible=enabled==true;gui.Item.Visible=enabled==true
@@ -45,12 +52,12 @@ function View:updateItem(model,driving,now)
  local rolling=id~=nil and now<readyAt
  local effectLeft=(model:GetAttribute("ItemEffectUntil") or 0)-now
  local displayId=id or (effectLeft>0 and model:GetAttribute("ItemEffectId")) or nil
+ local item=displayId and ((id and model:GetAttribute("ItemIsBase") and baseItems[id]) or items.ById[displayId])
  if not displayId then
-  if (model:GetAttribute("ShieldCharges") or 0)>0 then displayId="WaterShield"
-  elseif (model:GetAttribute("TubeCharges") or 0)>0 then displayId="LifeRing" end
+  if (model:GetAttribute("ShieldCharges") or 0)>0 then item=items.ById.WaterShield
+  elseif (model:GetAttribute("TubeCharges") or 0)>0 then item=items.ById.LifeRing end
  end
- if rolling and #self.pool>0 then displayId=self.pool[1+math.floor(now/config.ItemRollStep)%#self.pool] end
- local item=displayId and (self.modeItems[displayId] or items.ById[displayId])
+ if rolling and #self.pool>0 then item=self.modeItems[self.pool[1+math.floor(now/config.ItemRollStep)%#self.pool]] end
  if self.artItem~=item then
   self.artItem=item
   self.art.Visible=item~=nil and items.applyIcon(self.art,item)
@@ -70,7 +77,7 @@ function View:updateItem(model,driving,now)
  local gamepad=string.match(Input:GetLastInputType().Name,"^Gamepad")~=nil
  local prompt=gamepad and "[Y] USE" or (Input.TouchEnabled and "USE" or "[F] USE")
  local status=rolling and "ROLLING" or (usable and prompt or (id and "UNAVAILABLE" or "EMPTY"))
- if not id and displayId then status="ACTIVE" end
+ if not id and item then status="ACTIVE" end
  if effectLeft>0 then status=status.." · "..math.ceil(effectLeft).."s" end
  gui.Item.Text=status
  gui.Item.Active=usable;gui.Item.AutoButtonColor=usable

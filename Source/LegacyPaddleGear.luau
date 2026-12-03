@@ -16,14 +16,14 @@ function Gear.item(boat,now,boats,folder)
  boat.model:SetAttribute("ItemsUsed",(boat.model:GetAttribute("ItemsUsed") or 0)+1)
  if item=="Rocket" then
   thrust(boat.hull,settings.Speed)
-  boat.boostUntil=now+settings.Duration
+  boat.baseBoostUntil=now+settings.Duration
  elseif item=="RepairKit" then
   boat.physics:right(boat)
   boat.shieldUntil=math.max(boat.shieldUntil or 0,now+settings.Duration)
  elseif item=="WaterShield" then
   boat.shieldCharges=1;boat.shieldExpires=now+settings.Duration
  elseif item=="SuperPaddle" then
-  boat.superUntil=now+settings.Duration
+  boat.baseSuperUntil=now+settings.Duration
  elseif item=="Whirlpool" then
   local zone=Instance.new("Part");zone.Name="ItemWhirlpool";zone.Shape=Enum.PartType.Cylinder
   zone.Size=Vector3.new(.3,settings.Radius*2,settings.Radius*2);zone.Anchored=true;zone.CanCollide=false;zone.CanTouch=false
@@ -35,7 +35,7 @@ function Gear.item(boat,now,boats,folder)
    if other==boat or other.race.finished or other.race.dnf then continue end
    if (other.hull.Position-boat.hull.Position).Magnitude<settings.Radius and now>=(other.shieldUntil or 0) then
     if other.physics:blockEffect(other,now) then continue end
-    other.slowUntil=now+settings.Duration
+    other.baseSlowUntil=now+settings.Duration
     other.hull.AssemblyLinearVelocity*=settings.SpeedMultiplier
    end
   end

@@ -38,17 +38,17 @@ function Modes:tuning(boat,now)
  local speed,thrust,water,angular=1,1,1,1
  if self.modifier=="Turbo" then speed=self.config.Turbo.Speed;thrust=self.config.Turbo.Thrust end
  if self.modifier=="Slippery" then water=self.config.Slippery.WaterDrag;angular=self.config.Slippery.AngularDrag end
- if itemConfig.LegacyModes[self.mode] then
-  if now<(boat.boostUntil or 0) then speed*=legacyItems.Rocket.SpeedMultiplier;thrust*=legacyItems.Rocket.ThrustMultiplier end
-  if now<(boat.superUntil or 0) then thrust*=legacyItems.SuperPaddle.ThrustMultiplier end
-  if now<(boat.slowUntil or 0) then speed*=legacyItems.WaterBomb.SpeedMultiplier;thrust*=legacyItems.WaterBomb.SpeedMultiplier end
- else
-  local items=itemConfig.ById
-  if now<(boat.boostUntil or 0) then thrust*=items.Rocket.EffectParameters.ThrustMultiplier end
-  if now<(boat.superUntil or 0) then thrust*=items.SuperPaddle.EffectParameters.ThrustMultiplier end
-  if now<(boat.slowUntil or 0) then speed*=items.Anchor.EffectParameters.SpeedMultiplier;thrust*=items.Anchor.EffectParameters.SpeedMultiplier end
-  if now<(boat.iceUntil or 0) then angular*=items.Ice.EffectParameters.AngularDrag end
- end
+ local items=itemConfig.ById
+ if now<(boat.baseBoostUntil or 0) then speed*=legacyItems.Rocket.SpeedMultiplier;thrust*=legacyItems.Rocket.ThrustMultiplier end
+ if now<(boat.boostUntil or 0) then thrust*=items.Rocket.EffectParameters.ThrustMultiplier end
+ local basePaddle=if now<(boat.baseSuperUntil or 0) then legacyItems.SuperPaddle.ThrustMultiplier else 1
+ local extraPaddle=if now<(boat.superUntil or 0) then items.SuperPaddle.EffectParameters.ThrustMultiplier else 1
+ thrust*=math.max(basePaddle,extraPaddle)
+ local baseSlow=if now<(boat.baseSlowUntil or 0) then legacyItems.WaterBomb.SpeedMultiplier else 1
+ local extraSlow=if now<(boat.slowUntil or 0) then items.Anchor.EffectParameters.SpeedMultiplier else 1
+ local slow=math.min(baseSlow,extraSlow)
+ speed*=slow;thrust*=slow
+ if now<(boat.iceUntil or 0) then angular*=items.Ice.EffectParameters.AngularDrag end
  if now<(boat.penaltyUntil or 0) then speed*=self.config.Escape.SpeedMultiplier;thrust=0 end
  return speed,thrust,water,angular
 end

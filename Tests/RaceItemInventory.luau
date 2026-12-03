@@ -21,18 +21,28 @@ return function()
  local data=Data.new(store,settings,rotation)
  check("legacy session loads",data:load(player))
  local initial=data:raceDrawOdds(player)
- check("legacy cash excluded and four starters granted",initial.Ok and initial.Balance==0 and initial.Odds.remaining==12 and #data:getRaceLoadout(player)==4)
- local unowned=next(initial.Odds.items)
+ check("legacy cash excluded and built-ins occupy no equipment slots",initial.Ok and initial.Balance==0 and initial.BoxOdds.BOX_NORMAL.remaining==12 and #data:getRaceLoadout(player)==0)
+ for _,box in items.Draw.Boxes do
+  local odds=initial.BoxOdds[box.BoxId]
+  local total=0
+  for _,rarity in items.Draw.Rarities do
+   assert(math.abs((odds.rarities[rarity] or 0)-box.RarityWeights[rarity]/100)<1e-9)
+  end
+  for id,prob in odds.items do assert(not items.ById[id].IsStarterItem);total+=prob end
+  check(box.BoxId.." actual probabilities",math.abs(total-1)<1e-9)
+ end
+ check("unknown box rejected",data:raceDraw(player,http:GenerateGUID(false),{BoxId="BOX_FAKE",Revision=0}).Code=="InvalidDraw")
+ local unowned=next(initial.BoxOdds.BOX_NORMAL.items)
  check("unowned equipment rejected",not data:shop(player,"EquipRaceItem",unowned))
- local single={Count=1,Revision=initial.Revision}
+ local single={BoxId="BOX_NORMAL",Count=1,Revision=initial.Revision}
  local firstId=http:GenerateGUID(false)
  check("unknown-source money cannot pay",data:raceDraw(player,firstId,single).Code=="InsufficientPlayCoins")
  local paid={PlayerId=player.UserId,ProductId=1,PurchaseId="test-coin-pack"}
  check("premium receipt credits normal wallet only",data:receipt(player,paid,500) and store.saved.Coins==12500 and data:raceDrawOdds(player).Balance==0)
  check("receipt replay cannot fund draws",data:receipt(player,paid,500) and data:raceDraw(player,firstId,single).Code=="InsufficientPlayCoins" and store.saved.Coins==12500)
- check("negative and unsupported batch sizes rejected",data:raceDraw(player,firstId,{Count=-1,Revision=0}).Code=="InvalidDraw" and data:raceDraw(player,firstId,{Count=2,Revision=0}).Code=="InvalidDraw")
+ check("negative and unsupported batch sizes rejected",data:raceDraw(player,firstId,{BoxId="BOX_NORMAL",Count=-1,Revision=0}).Code=="InvalidDraw" and data:raceDraw(player,firstId,{BoxId="BOX_NORMAL",Count=2,Revision=0}).Code=="InvalidDraw")
  check("invalid request identity rejected",data:raceDraw(player,"",single).Code=="InvalidDraw")
- local singlePrice,tenPrice=items.Draw.Prices[1],items.Draw.Prices[10]
+ local singlePrice,tenPrice=items.Draw.price(items.Draw.ById.BOX_NORMAL,1),items.Draw.price(items.Draw.ById.BOX_NORMAL,10)
  local earned=singlePrice*2+tenPrice
  check("play reward granted",data:participate(player,"r1") and data:complete(player,"r1",{total=earned},nil,nil,nil))
  check("round cannot yield twice",not data:complete(player,"r1",{total=earned},nil,nil,nil))
@@ -45,12 +55,11 @@ return function()
  local retry=data:raceDraw(player,firstId,single)
  check("same request returns original item",retry.Ok and retry.Items[1]==first.Items[1] and retry.Revision==first.Revision)
  check("stale revision cannot spend",data:raceDraw(player,http:GenerateGUID(false),single).Code=="StaleDraw")
- check("request ID cannot change count",data:raceDraw(player,firstId,{Count=10,Revision=0}).Code=="InvalidDraw")
- check("loadout limit enforced",not data:shop(player,"EquipRaceItem",first.Items[1]))
- local oldSlot=data:getRaceLoadout(player)[1]
- check("replace one slot",data:shop(player,"UnequipRaceItem",oldSlot) and data:shop(player,"EquipRaceItem",first.Items[1]))
+ check("request ID cannot change count",data:raceDraw(player,firstId,{BoxId="BOX_NORMAL",Count=10,Revision=0}).Code=="InvalidDraw")
+ check("request ID cannot change box",data:raceDraw(player,firstId,{BoxId="BOX_PREMIUM",Revision=0}).Code=="InvalidDraw")
+ check("equip a newly won item",data:shop(player,"EquipRaceItem",first.Items[1]))
  check("duplicate equipped rejected",not data:shop(player,"EquipRaceItem",first.Items[1]))
- local ten={Count=10,Revision=first.Revision}
+ local ten={BoxId="BOX_NORMAL",Count=10,Revision=first.Revision}
  local tenId=http:GenerateGUID(false)
  store.fail=settings.Attempts
  local snapshot=player:GetAttribute("ShopInventory")
@@ -58,19 +67,55 @@ return function()
  check("pending rewards withheld from inventory",player:GetAttribute("ShopInventory")==snapshot)
  check("second request blocked during outage",data:raceDraw(player,http:GenerateGUID(false),ten).Code=="SavePending")
  local pack=data:raceDraw(player,tenId,ten)
- check("retry commits exactly ten",pack.Ok and #pack.Items==10 and pack.Odds.remaining==1 and pack.Balance==singlePrice)
+ check("retry commits exactly ten",pack.Ok and #pack.Items==10 and pack.BoxOdds.BOX_NORMAL.remaining==1 and pack.Balance==singlePrice)
+ assert(data:shop(player,"EquipRaceItem",pack.Items[1]))
+ assert(data:shop(player,"EquipRaceItem",pack.Items[2]))
+ check("fourth slot available",data:shop(player,"EquipRaceItem",pack.Items[3]) and #data:getRaceLoadout(player)==4)
+ local ok,full=data:shop(player,"EquipRaceItem",pack.Items[4])
+ check("fifth slot refused",not ok and full=="LoadoutFull")
+ local oldSlot=data:getRaceLoadout(player)[1]
+ check("replace one slot",data:shop(player,"UnequipRaceItem",oldSlot) and data:shop(player,"EquipRaceItem",pack.Items[4]))
  local seen={[first.Items[1]]=true}
  for _,id in pack.Items do assert(not seen[id] and not items.ById[id].IsStarterItem);seen[id]=true end
- check("short pool rejects full pack without charging",data:raceDraw(player,http:GenerateGUID(false),{Count=10,Revision=pack.Revision}).Code=="PoolTooSmall" and store.saved.RaceEarnedCoins==singlePrice)
- local last=data:raceDraw(player,http:GenerateGUID(false),{Count=1,Revision=pack.Revision})
- check("full collection has empty odds",last.Ok and last.Odds.remaining==0 and next(last.Odds.items)==nil and last.Balance==0)
+ check("short pool rejects full pack without charging",data:raceDraw(player,http:GenerateGUID(false),{BoxId="BOX_NORMAL",Count=10,Revision=pack.Revision}).Code=="PoolTooSmall" and store.saved.RaceEarnedCoins==singlePrice)
+ local last=data:raceDraw(player,http:GenerateGUID(false),{BoxId="BOX_NORMAL",Count=1,Revision=pack.Revision})
+ check("full collection has empty odds",last.Ok and last.BoxOdds.BOX_NORMAL.remaining==0 and next(last.BoxOdds.BOX_NORMAL.items)==nil and last.Balance==0)
  for _,id in data:getRaceLoadout(player) do assert(data:shop(player,"UnequipRaceItem",id)) end
  check("session releases",data:release(player))
  data=Data.new(store,settings,rotation)
- check("empty equipment and full collection persist",data:load(player) and #data:getRaceLoadout(player)==0 and data:raceDrawOdds(player).Odds.remaining==0)
+ check("empty equipment and full collection persist",data:load(player) and #data:getRaceLoadout(player)==0 and data:raceDrawOdds(player).BoxOdds.BOX_NORMAL.remaining==0)
  local replay=data:raceDraw(player,tenId,ten)
  check("rejoin replay has no charge",replay.Ok and table.concat(replay.Items,",")==table.concat(pack.Items,",") and store.saved.Coins==12500)
  assert(data:release(player))
+ for _,box in items.Draw.Boxes do
+  store.saved=0
+  assert(data:load(player))
+  assert(data:participate(player,"box") and data:complete(player,"box",{total=box.Price},nil,nil,nil))
+  local req={BoxId=box.BoxId,Revision=0}
+  local guid=http:GenerateGUID(false)
+  store.fail=settings.Attempts
+  check(box.BoxId.." failure before disconnect",data:raceDraw(player,guid,req).Code=="SavePending")
+  assert(data:release(player))
+  data=Data.new(store,settings,rotation)
+  assert(data:load(player))
+  local recovered=data:raceDraw(player,guid,req)
+  local id=recovered.Items[1]
+  check(box.BoxId.." persisted grant after disconnect",recovered.Ok and recovered.Balance==0 and store.saved.Coins==0
+   and store.saved.RaceOwned[id] and box.RarityWeights[items.ById[id].Rarity]>0 and not recovered.BoxOdds[box.BoxId].items[id])
+  assert(data:release(player))
+ end
+ local function migrate(legacy,expanded,owned)
+  store.saved={Version=2,BestTimes={},Coins=0,Participations=0,Finishes=0,Wins=0,
+   LegacyRaceLoadout=legacy,RaceLoadout=expanded,RaceOwned=owned}
+  assert(data:load(player))
+  local deck=data:getRaceLoadout(player)
+  assert(data:release(player))
+  return table.concat(deck,",")
+ end
+ check("seven built-ins occupy no inventory slots",migrate({"RepairKit","Banana","Rocket","SuperPaddle","WaterBomb","WaterShield","Whirlpool"})=="" and next(store.saved.RaceOwned)==nil)
+ check("explicit empty expanded selection survives",migrate({"SuperPaddle"},{},{SuperPaddle=true})=="" and store.saved.RaceOwned.SuperPaddle)
+ check("paid variants preserved and free starters removed",migrate({},{"Banana","Unknown","SuperPaddle","Whirlpool","Whirlpool"},
+  {Banana=true,SuperPaddle=true,Whirlpool=true})=="SuperPaddle,Whirlpool" and not store.saved.RaceOwned.Banana)
  store.saved=1
  assert(data:load(player))
  local shop=require(shared.ShopCatalog)
