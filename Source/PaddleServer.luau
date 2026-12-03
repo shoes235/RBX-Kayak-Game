@@ -468,7 +468,52 @@ round=require(script.Parent.RoundManager).new(timing,{
   map=nil
  end,
 })
-local board=lobby.RoundBoard.Display.Status
+local boardDisplay=lobby.RoundBoard.Display
+local board=boardDisplay.Status
+local departureClock=boardDisplay:FindFirstChild("DepartureClock")
+local racerCount=boardDisplay:FindFirstChild("RacerCount")
+local departureTitle=boardDisplay:FindFirstChild("DepartureTitle")
+local phaseNames={
+ WaitingForPlayers="WAITING FOR RACERS",Intermission="BOARDING",ModeVote="MODE VOTE",MapVote="COURSE VOTE",
+ Revealing="COURSE REVEAL",Preparing="PREPARING COURSE",Loading="LOADING COURSE",Preview="COURSE PREVIEW",
+ Starting="STARTING",Playing="RACE IN PROGRESS",Results="RACE RESULTS",Resetting="RESETTING",LoadFailed="COURSE UNAVAILABLE",
+}
+
+local function updateMarinaBoard(now)
+ local phase=round.phase
+ local seconds=round.deadline and math.max(0,math.ceil(round.deadline-now))
+ if not departureClock or not racerCount or not departureTitle then
+  board.Text=string.format("%s\n%d players · %s%s",shared:GetAttribute("MapName") or "PADDLE PANIC!",#Players:GetPlayers(),phase,seconds and " · "..seconds.."s" or "")
+  return
+ end
+ -- Preparation and client loading can finish early or late. Only the preview and
+ -- start phases have a fixed departure time; mark earlier projections as estimates.
+ local c=round.config
+ local estimate=false
+ local startIn
+ local afterVotes=c.RevealSeconds+c.MinimumSeconds+c.PreviewSeconds+c.Countdown
+ if phase=="Intermission" then startIn=seconds+c.VoteSeconds+c.MapVoteSeconds+afterVotes;estimate=true
+ elseif phase=="ModeVote" then startIn=seconds+c.MapVoteSeconds+afterVotes;estimate=true
+ elseif phase=="MapVote" then startIn=seconds+afterVotes;estimate=true
+ elseif phase=="Revealing" then startIn=seconds+c.MinimumSeconds+c.PreviewSeconds+c.Countdown;estimate=true
+ elseif phase=="Preview" then startIn=seconds+c.Countdown
+ elseif phase=="Starting" then startIn=seconds end
+ local riders=0
+ if next(kayaks) then
+  for _ in kayaks do riders+=1 end
+ else
+  riders=#candidates()
+ end
+ board.Text=phaseNames[phase] or phase
+ departureTitle.Text=estimate and "EST. START" or "NEXT RACE"
+ if startIn then
+  startIn=math.ceil(startIn)
+  departureClock.Text=string.format("%02d:%02d",math.floor(startIn/60),startIn%60)
+ else
+  departureClock.Text=(phase=="Playing" or phase=="Results") and "NEXT ROUND" or "--:--"
+ end
+ racerCount.Text=tostring(riders)
+end
 local nextRank = 0
 RunService.Heartbeat:Connect(function(dt)
  local now = workspace:GetServerTimeNow()
@@ -541,8 +586,7 @@ RunService.Heartbeat:Connect(function(dt)
    end
   end
  end
- local seconds=round.deadline and math.max(0,math.ceil(round.deadline-now))
- board.Text=string.format("%s\n%d players · %s%s",shared:GetAttribute("MapName") or "PADDLE PANIC!",#Players:GetPlayers(),round.phase,seconds and " · "..seconds.."s" or "")
+ updateMarinaBoard(now)
  for _,boats in rankedFields do
   Race.sort(boats)
   for i,kayak in boats do

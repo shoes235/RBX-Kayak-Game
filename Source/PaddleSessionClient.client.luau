@@ -288,7 +288,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
  server.ResponsiveScale.Scale=math.min(1,(size.X-24)/server.Size.X.Offset,(size.Y-24)/server.Size.Y.Offset)*(server:FindFirstChild("EntryMotion") and server.EntryMotion.Value or 1)
  party.ResponsiveScale.Scale=math.min(1,(size.X-24)/party.Size.X.Offset,(size.Y-24)/party.Size.Y.Offset)*(party:FindFirstChild("EntryMotion") and party.EntryMotion.Value or 1)
  local lobbyScale=inputService.PreferredInput==Enum.PreferredInput.Touch and mobileLobbyScale or 1
- lobby.ResponsiveScale.Scale=math.min(lobbyScale,(size.Y-100)/164)
+ lobby.ResponsiveScale.Scale=math.min(lobbyScale,(size.Y-108)/lobby.Size.Y.Offset)
  gui.Invitation.ResponsiveScale.Scale=math.min(1,(size.X-24)/340)
  gui.Status.ResponsiveScale.Scale=math.min(gui.Status:GetAttribute("PreferredScale"),(size.X-24)/330)
 end)
