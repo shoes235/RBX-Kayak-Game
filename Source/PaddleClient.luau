@@ -15,6 +15,46 @@ local boats = workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
 local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.Q]="Left",[Enum.KeyCode.E]="Right",[Enum.KeyCode.F]="Item",[Enum.KeyCode.ButtonY]="Item"}
 local config = require(shared:WaitForChild("KayakConfig"))
 local raceOcclusion = {active=false, lobbyState={}}
+local lobbyViewPhases={Lobby=true,WaitingForPlayers=true,Intermission=true,ModeVote=true,MapVote=true,Revealing=true}
+local marinaCamera,marinaPreset
+local marinaEffects={}
+local function clearMarinaLook()
+ for _,effect in marinaEffects do effect:Destroy() end
+ table.clear(marinaEffects)
+end
+local function updateMarinaLook()
+ local camera=workspace.CurrentCamera
+ local preset
+ if camera and lobbyViewPhases[shared:GetAttribute("Phase") or "Lobby"] and not player:GetAttribute("Boat") and not player:GetAttribute("Spectating") then
+  local worldLobby=workspace:FindFirstChild("PaddleLobby")
+  local deck=worldLobby and worldLobby:FindFirstChild("Deck")
+  local festival=worldLobby and worldLobby:FindFirstChild("MarinaFestival")
+  if deck and festival then
+   local offset=deck.CFrame:PointToObjectSpace(camera.CFrame.Position)
+   -- Allow the normal third-person camera boom outside the deck and above a rider.
+   if math.abs(offset.X)<=deck.Size.X/2+32 and math.abs(offset.Z)<=deck.Size.Z/2+32 and offset.Y>=-5 and offset.Y<=80 then
+    preset=festival:FindFirstChild("CameraLook")
+   end
+  end
+ end
+ if marinaCamera==camera and marinaPreset==preset then return end
+ clearMarinaLook()
+ marinaCamera,marinaPreset=camera,preset
+ if preset then
+  for _,source in preset:GetChildren() do
+   if source:IsA("PostEffect") then
+    local effect=source:Clone();effect.Parent=camera;table.insert(marinaEffects,effect)
+   end
+  end
+ end
+end
+
+shared:GetAttributeChangedSignal("Phase"):Connect(updateMarinaLook)
+player:GetAttributeChangedSignal("Spectating"):Connect(updateMarinaLook)
+player:GetAttributeChangedSignal("Boat"):Connect(updateMarinaLook)
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateMarinaLook)
+script.Destroying:Connect(clearMarinaLook)
+
 local function setRaceOcclusion(active)
  if raceOcclusion.active==active then return end
  raceOcclusion.active=active
@@ -234,7 +274,7 @@ run:BindToRenderStep("PaddleCamera",Enum.RenderPriority.Camera.Value-1,function(
  info.Results.Visible=result~=nil
  info.Results.Text=result or ""
  info.Size=UDim2.new(.85,0,0,result and 150 or 40)
- info.Position=info:GetAttribute(gui.AbsoluteSize.Y>gui.AbsoluteSize.X and "PortraitPosition" or "LandscapePosition") or info.Position
+ info.Position=info:GetAttribute((gui.AbsoluteSize.Y>gui.AbsoluteSize.X or gui.AbsoluteSize.X<740) and "PortraitPosition" or "LandscapePosition") or info.Position
  if phase=="Results" or spectating then hull=nil;seated=false end
  hudView:update(model,hull,seated,phase,dt,{Left=isHeld("Left"),Right=isHeld("Right")})
  if spectating then
@@ -263,6 +303,7 @@ local nextPromptUpdate=0
 run.Heartbeat:Connect(function()
  if os.clock()<nextPromptUpdate then return end
  nextPromptUpdate=os.clock()+.1
+ updateMarinaLook()
  local state=player:GetAttribute("PaddleState")
  for _,boat in boats:GetChildren() do
   local allowed=shared:GetAttribute("Phase")=="Playing" and boat.Name==player:GetAttribute("Boat") and (state=="Swimming" or state=="OnLand")

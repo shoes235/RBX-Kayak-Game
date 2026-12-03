@@ -184,17 +184,17 @@ end
 
 registerBox({
  BoxId="BOX_NORMAL",DisplayName="일반 랜덤박스",Description="장착할 레이스 아이템을 수집하세요.",
- Price=250,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_NORMAL",ThemeColor=Color3.fromRGB(42,192,203),
+ Price=250,CurrencyType="RaceEarnedCoins",Thumbnail="rbxassetid://118827363665635",ModelName="BOX_NORMAL",ThemeColor=Color3.fromRGB(42,192,203),
  RarityWeights={Common=55,Uncommon=30,Rare=12,Epic=2.5,Legendary=.5},RewardPool=racePool,SortOrder=1,IsActive=true,
 })
 registerBox({
  BoxId="BOX_PREMIUM",DisplayName="고급 랜덤박스",Description="희귀 아이템을 더 높은 확률로 획득하세요.",
- Price=750,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_PREMIUM",ThemeColor=Color3.fromRGB(155,100,225),
+ Price=750,CurrencyType="RaceEarnedCoins",Thumbnail="rbxassetid://104947262412986",ModelName="BOX_PREMIUM",ThemeColor=Color3.fromRGB(155,100,225),
  RarityWeights={Common=15,Uncommon=35,Rare=35,Epic=12,Legendary=3},RewardPool=racePool,SortOrder=2,IsActive=true,
 })
 registerBox({
  BoxId="BOX_LEGENDARY",DisplayName="전설 랜덤박스",Description="레어 이상 레이스 아이템을 획득하세요.",
- Price=2000,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_LEGENDARY",ThemeColor=Color3.fromRGB(249,185,43),
+ Price=2000,CurrencyType="RaceEarnedCoins",Thumbnail="rbxassetid://71137787941197",ModelName="BOX_LEGENDARY",ThemeColor=Color3.fromRGB(249,185,43),
  RarityWeights={Common=0,Uncommon=0,Rare=45,Epic=40,Legendary=15},RewardPool=racePool,SortOrder=3,IsActive=true,
 })
 table.sort(config.Draw.Boxes,function(a,b) return a.SortOrder<b.SortOrder end)

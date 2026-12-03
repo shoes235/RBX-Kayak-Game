@@ -30,13 +30,13 @@ local function fontLimit(object,maximum)
 end
 local function label(parent,name,text,pos,size,ink)
  local o=create("TextLabel",parent,name,{Text=text,Position=pos,Size=size,BackgroundTransparency=1,
-  TextColor3=ink or c.Ink,TextScaled=true,TextWrapped=true,Font=theme.Fonts.Body})
+  TextColor3=ink or c.Ink,TextScaled=true,TextWrapped=true,Font=Enum.Font.GothamBold})
  fontLimit(o,20)
  return o
 end
 local function button(parent,name,text,pos,size,tint)
  local o=create("TextButton",parent,name,{Text=text,Position=pos,Size=size,BackgroundColor3=tint or c.Accent,
-  TextColor3=c.Ink,Font=theme.Fonts.Title,TextScaled=true,TextWrapped=true,BorderSizePixel=0})
+  TextColor3=c.Ink,Font=Enum.Font.GothamBlack,TextScaled=true,TextWrapped=true,BorderSizePixel=0})
  fontLimit(o,18);round(o,Color3.new(1,1,1))
  return o
 end
@@ -50,18 +50,30 @@ local s=UDim2.fromScale
 local function frame(parent,name,pos,size)
  return create("Frame",parent,name,{Position=pos,Size=size,BackgroundTransparency=1})
 end
-local header=label(panel,"Title","ITEM DRAW",s(.02,0),s(.34,.12),white)
-header.Font=theme.Fonts.Title;header.TextXAlignment=Enum.TextXAlignment.Left
-local purse=label(panel,"Balance","",s(.50,0),s(.48,.12),c.Accent)
-purse.TextXAlignment=Enum.TextXAlignment.Right
-local home=create("ScrollingFrame",panel,"Boxes",{Position=s(.01,.13),Size=s(.98,.76),BackgroundTransparency=1,
+local header=label(panel,"Title","아이템 뽑기",s(.018,.005),s(.39,.085),white)
+header.Font=Enum.Font.GothamBlack;header.TextXAlignment=Enum.TextXAlignment.Left
+local currency=label(panel,"Currency","플레이 코인",s(.43,.005),s(.28,.085),white)
+currency.TextXAlignment=Enum.TextXAlignment.Right
+local wallet=gui:WaitForChild("Coins")
+local purse=frame(panel,"Balance",s(.735,.004),s(.25,.088))
+purse.BackgroundTransparency=wallet.BackgroundTransparency;purse.BackgroundColor3=wallet.BackgroundColor3
+for _,decoration in wallet:GetChildren() do
+ if decoration:IsA("UICorner") or decoration:IsA("UIStroke") then decoration:Clone().Parent=purse end
+end
+local cardTemplate=panel:WaitForChild("DrawCardTemplate")
+local walletIcon=(wallet:FindFirstChild("CoinIcon") or cardTemplate.Buy.CoinIcon):Clone()
+walletIcon.AnchorPoint=Vector2.new(0,.5);walletIcon.Position=s(.045,.5);walletIcon.Size=s(.25,.85)
+walletIcon.ScaleType=Enum.ScaleType.Fit;walletIcon.ZIndex=purse.ZIndex+1;walletIcon.Parent=purse
+local amount=label(purse,"Value","",s(.30,.04),s(.64,.92),wallet.Value.TextColor3)
+amount.Font=wallet.Value.Font
+local home=create("ScrollingFrame",panel,"Boxes",{Position=s(.006,.105),Size=s(.988,.81),BackgroundTransparency=1,
  BorderSizePixel=0,CanvasSize=UDim2.new(),ScrollBarThickness=4})
-local notice=label(panel,"Notice","",s(.02,.90),s(.96,.09),white)
+local notice=label(panel,"Notice","",s(.018,.92),s(.965,.075),white)
 local detail=frame(panel,"Details",s(.015,.14),s(.97,.75))
 local paper=c.Cream:Lerp(white,.45)
 detail.BackgroundTransparency=0;detail.BackgroundColor3=paper;round(detail,white)
 local detailTitle=label(detail,"Heading","",s(.02,.015),s(.60,.12))
-detailTitle.Font=theme.Fonts.Title;detailTitle.TextXAlignment=Enum.TextXAlignment.Left
+detailTitle.Font=Enum.Font.GothamBlack;detailTitle.TextXAlignment=Enum.TextXAlignment.Left
 local back=button(detail,"Back","돌아가기",s(.75,.025),s(.23,.12),paper)
 local summary=label(detail,"Summary","",s(.025,.15),s(.95,.20))
 summary.TextXAlignment=Enum.TextXAlignment.Left
@@ -74,9 +86,9 @@ local award=frame(panel,"Result",s(.02,.14),s(.96,.84))
 award.BackgroundColor3=paper;award.BackgroundTransparency=0;round(award,white)
 local art=picture(award,"Art",s(.04,.07),s(.40,.68))
 local badge=label(award,"New","NEW",s(.48,.09),s(.18,.12),c.Ink)
-badge.BackgroundTransparency=0;badge.BackgroundColor3=c.Accent;badge.Font=theme.Fonts.Title;round(badge,white)
+badge.BackgroundTransparency=0;badge.BackgroundColor3=c.Accent;badge.Font=Enum.Font.GothamBlack;round(badge,white)
 local awardName=label(award,"Name","",s(.47,.27),s(.50,.18))
-awardName.Font=theme.Fonts.Title
+awardName.Font=Enum.Font.GothamBlack
 local awardRarity=label(award,"Rarity","",s(.47,.455),s(.50,.10))
 local effect=label(award,"Effect","",s(.45,.575),s(.52,.19))
 local finish=button(award,"Done","확인",s(.24,.80),s(.52,.16),c.Main)
@@ -104,7 +116,8 @@ end
 local function rates(odds,separator)
  local entries={}
  for _,rarity in rarities do
-  table.insert(entries,rarityNames[rarity].." "..percent(odds.rarities[rarity] or 0))
+  local rate=odds.rarities[rarity] or 0
+  if rate>0 then table.insert(entries,rarityNames[rarity].." "..percent(rate)) end
  end
  return table.concat(entries,separator)
 end
@@ -113,41 +126,54 @@ local function setPage(page)
  award.Visible=page=="Opening" or page=="Result"
  notice.Visible=not award.Visible
 end
-local function addPreview(parent,box,pos,size)
- local view=create("ViewportFrame",parent,"Model",{Position=pos or s(.02,.015),Size=size or s(.96,.32),
-  BackgroundTransparency=1,Ambient=Color3.fromRGB(205,215,225),LightColor=white,LightDirection=Vector3.new(-1,-2,1)})
+local function addPreview(parent,box,pos,size,existing)
+ local view=existing or create("ViewportFrame",parent,"Model",{Position=pos,Size=size,
+  BackgroundTransparency=1,Ambient=Color3.fromRGB(220,224,234),LightColor=white,LightDirection=Vector3.new(-1,-2,1)})
  local model=models:FindFirstChild(box.ModelName)
  if not model then
   warn("Missing draw box model",box.ModelName)
   if box.Thumbnail~="" then
    local thumbnail=picture(parent,"Thumbnail",view.Position,view.Size)
-   thumbnail.Image=box.Thumbnail;view:Destroy();return thumbnail
+   thumbnail.Image=box.Thumbnail;view.Visible=false;return thumbnail
   end
   return view
  end
  local world=create("WorldModel",view,"World",{})
  local copy=model:Clone();copy.Parent=world
- local bounds,size=copy:GetBoundingBox()
- local camera=create("Camera",view,"Camera",{FieldOfView=34})
+ local bounds,extent=copy:GetBoundingBox()
+ local camera=create("Camera",view,"Camera",{FieldOfView=32})
  local direction=Vector3.new(.8,.55,-1.3).Unit
+ local orientation=CFrame.lookAt(bounds.Position+direction,bounds.Position)
+ local half=extent*.5
  local function fit()
   local pixels=view.AbsoluteSize
-  if pixels.Y<=0 or pixels.X<=0 then return end
-  local radius=size.Magnitude*.45
-  local distance=radius/math.sin(math.rad(camera.FieldOfView/2))*math.max(1,pixels.Y/pixels.X)
-  camera.CFrame=CFrame.lookAt(bounds.Position+direction*distance,bounds.Position)
+  if pixels.X<=0 or pixels.Y<=0 then return end
+  local tanY=math.tan(math.rad(camera.FieldOfView/2))
+  local tanX=tanY*pixels.X/pixels.Y
+  local distance=0
+  for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do
+   local corner=bounds:VectorToWorldSpace(Vector3.new(x*half.X,y*half.Y,z*half.Z))
+   distance=math.max(distance,corner:Dot(direction)+1.06*math.max(
+    math.abs(corner:Dot(orientation.RightVector))/tanX,math.abs(corner:Dot(orientation.UpVector))/tanY))
+  end end end
+  camera.CFrame=CFrame.lookAt(bounds.Position+direction*math.max(distance,.1),bounds.Position)
  end
  view.CurrentCamera=camera;view:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit);fit()
  return view
 end
 local function refresh()
- purse.Text="플레이 코인  "..number(balance())
+ amount.Text=number(balance())
  for id,card in cards do
   local odds=data.BoxOdds and data.BoxOdds[id]
   for _,rarity in rarities do
-   card.Rates[rarity].Text=rarityNames[rarity].."  "..(odds and percent(odds.rarities[rarity] or 0) or "…")
+   local row=card.Rates[rarity]
+   local rate=odds and (odds.rarities[rarity] or 0)
+   row.Visible=if rate~=nil then rate>0 else (card.Box.RarityWeights[rarity] or 0)>0
+   row.Chance.Text=rate and percent(rate) or "…"
   end
-  card.Buy.Text=pending and pending.BoxId==id and "직전 결과 확인" or number(card.Box.Price).." 코인"
+  local retry=pending and pending.BoxId==id
+  card.Buy.Text=retry and "직전 결과 확인" or number(card.Box.Price).." 코인"
+  card.Buy.Amount.Text=retry and "결과 확인" or number(card.Box.Price)
  end
  if state=="Detail" and selected then
   local odds=data.BoxOdds and data.BoxOdds[selected.BoxId]
@@ -209,25 +235,42 @@ local function choose(box)
  if visible() then notice.Text="중복 없이 지급됩니다. 아래 버튼을 누르면 구매가 확정됩니다.";showDetail(box) end
 end
 for index,box in items.Draw.Boxes do
- local row=math.floor((index-1)/3)
- local col=(index-1)%3
- local card=button(home,box.BoxId,"",UDim2.new(col/3,5,row,4),UDim2.new(1/3,-11,1,-10),white)
- card.BackgroundColor3=box.ThemeColor:Lerp(white,.77)
- card.Outline.Color=box.ThemeColor:Lerp(white,.5)
- create("UIGradient",card,"Wash",{Color=ColorSequence.new(white,box.ThemeColor:Lerp(white,.60)),Rotation=90})
- addPreview(card,box)
- local name=label(card,"Name",box.DisplayName,s(.02,.325),s(.96,.12))
- name.Font=theme.Fonts.Title
+ local card=cardTemplate:Clone()
+ card.Name=box.BoxId;card.LayoutOrder=index;card.Visible=true
+ local tint=box.ThemeColor
+ card.Wash.Color=ColorSequence.new({
+  ColorSequenceKeypoint.new(0,tint:Lerp(white,.91)),
+  ColorSequenceKeypoint.new(.55,tint:Lerp(white,.67)),
+  ColorSequenceKeypoint.new(1,tint:Lerp(white,.42)),
+ })
+ card.Outline.Color=tint:Lerp(white,.66)
+ local title=card:FindFirstChild("Name")
+ title.Text=box.DisplayName
+ local field=card.PreviewField
+ field.Halftone.ImageColor3=tint:Lerp(c.Ink,.32)
+ card.Parent=home
+ addPreview(field,box,nil,nil,field.Model)
+ if box.Thumbnail~="" then
+  local art=picture(field,"BoxArt",field.Model.Position,field.Model.Size)
+  art.ZIndex=field.Model.ZIndex+1
+  art.ImageRectOffset=Vector2.new(32,130)
+  art.ImageRectSize=Vector2.new(960,764)
+  local function showLoadedArt()
+   field.Model.Visible=not art.IsLoaded
+  end
+  art:GetPropertyChangedSignal("IsLoaded"):Connect(showLoadedArt)
+  art.Image=box.Thumbnail
+  showLoadedArt()
+ end
  local entries={}
  for i,rarity in rarities do
-  local rate=label(card,rarity,"",s(.08,.45+(i-1)*.067),s(.84,.067))
-  rate.TextXAlignment=Enum.TextXAlignment.Left
-  local dot=create("Frame",card,rarity.."Dot",{BackgroundColor3=rarityColors[rarity],BorderSizePixel=0,
-   Size=UDim2.fromOffset(4,4),Position=s(.035,.48+(i-1)*.067)})
-  create("UICorner",dot,"Round",{CornerRadius=UDim.new(1,0)})
-  entries[rarity]=rate
+  local row=card.Rates.Template:Clone()
+  row.Name=rarity;row.LayoutOrder=i;row.Label.Text=rarityNames[rarity]
+  row.Dot.BackgroundColor3=rarityColors[rarity];row.Parent=card.Rates
+  entries[rarity]=row
  end
- local buy=button(card,"Buy","",s(.04,.80),s(.92,.17),box.ThemeColor:Lerp(white,.15))
+ local buy=card.Buy
+ buy.BackgroundColor3=tint:Lerp(white,.13)
  card.Activated:Connect(function() choose(box) end);buy.Activated:Connect(function() choose(box) end)
  cards[box.BoxId]={Box=box,Rates=entries,Buy=buy}
 end
