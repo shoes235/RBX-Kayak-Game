@@ -4,7 +4,7 @@ return table.freeze({
  RagdollDuration = 1.1, MaxRagdollDuration = 5, WaterRecoveryDelay = .65,
  Knockback = 22, LaunchUp = 25, Spin = 6, MediumEjectChance = .5,
  WeakSlowdown = .82, ImpactSpin = 2.5, CapsizeAngle = 85,
- SwimSpeed = 10, CurrentStrength = 1, CurrentAcceleration = 3,
+ SwimSpeed = 12, CurrentStrength = 1, CurrentAcceleration = 3,
  SwimHeight = .5, WaterDepth = 16,
  BoardingDistance = 10, BoardingTimeout = 3.5, BoardingRetryInterval = .2, FlipHoldDuration = .7,
  BoardingConfirmTime = .3,
