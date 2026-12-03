@@ -1,8 +1,6 @@
 local Lighting=game:GetService("Lighting")
 local Route=require(script.Parent.PaddleRoute)
 local itemConfig=require(game.ReplicatedStorage.PaddlePanic.ItemConfig)
-local legacyItems={}
-for _,item in itemConfig.Legacy.Items do legacyItems[item.Id]=item end
 local Modes={}
 Modes.__index=Modes
 function Modes.new(shared,config)
@@ -38,19 +36,27 @@ function Modes:tuning(boat,now)
  local speed,thrust,water,angular=1,1,1,1
  if self.modifier=="Turbo" then speed=self.config.Turbo.Speed;thrust=self.config.Turbo.Thrust end
  if self.modifier=="Slippery" then water=self.config.Slippery.WaterDrag;angular=self.config.Slippery.AngularDrag end
- local items=itemConfig.ById
- if now<(boat.baseBoostUntil or 0) then speed*=legacyItems.Rocket.SpeedMultiplier;thrust*=legacyItems.Rocket.ThrustMultiplier end
- if now<(boat.boostUntil or 0) then thrust*=items.Rocket.EffectParameters.ThrustMultiplier end
- local basePaddle=if now<(boat.baseSuperUntil or 0) then legacyItems.SuperPaddle.ThrustMultiplier else 1
- local extraPaddle=if now<(boat.superUntil or 0) then items.SuperPaddle.EffectParameters.ThrustMultiplier else 1
- thrust*=math.max(basePaddle,extraPaddle)
- local baseSlow=if now<(boat.baseSlowUntil or 0) then legacyItems.WaterBomb.SpeedMultiplier else 1
- local extraSlow=if now<(boat.slowUntil or 0) then items.Anchor.EffectParameters.SpeedMultiplier else 1
- local slow=math.min(baseSlow,extraSlow)
- speed*=slow;thrust*=slow
- if now<(boat.iceUntil or 0) then angular*=items.Ice.EffectParameters.AngularDrag end
+ local turn=1
+ local drive=boat.driveItem
+ if drive and now<drive.expires then
+  local p=drive.item.EffectParameters
+  local power=p.ThrustMultiplier or 1
+  if drive.item.EffectType=="HyperMotor" then
+   local step=math.min(p.Count,1+math.floor((now-drive.starts)/p.Interval))
+   power=1+(power-1)*step/p.Count
+  end
+  thrust*=power;turn*=p.TurnMultiplier or 1
+ end
+ local slow=boat.slowItem
+ if slow and now<slow.expires then
+  local p=slow.item.EffectParameters
+  speed*=p.SpeedMultiplier;thrust*=p.ThrustMultiplier or p.SpeedMultiplier
+ end
+ local steer=boat.steerItem
+ if steer and now<steer.expires then turn*=steer.item.EffectParameters.TurnMultiplier end
+ if now<(boat.iceUntil or 0) then angular*=itemConfig.ById.Ice.EffectParameters.AngularDrag end
  if now<(boat.penaltyUntil or 0) then speed*=self.config.Escape.SpeedMultiplier;thrust=0 end
- return speed,thrust,water,angular
+ return speed,thrust,water,angular,turn
 end
 function Modes:current(position)
  if self.modifier~="Rapids" then return Vector3.zero end

@@ -58,9 +58,9 @@ function Kayak:stroke(player, side, now)
  local multiplier = Coop.stroke(self,player,now,physics:occupied(self))
  local hull = self.hull
  Rewards.stroke(self,player,now)
- local speedScale,thrustScale=modes:tuning(self,workspace:GetServerTimeNow())
+ local speedScale,thrustScale,_,_,turnScale=modes:tuning(self,workspace:GetServerTimeNow())
  local angular = hull.AssemblyAngularVelocity
- local impulse,yaw = Drive.motion(hull.CFrame.LookVector,hull.AssemblyLinearVelocity,angular.Y,side,alternate,multiplier,speedScale,thrustScale)
+ local impulse,yaw = Drive.motion(hull.CFrame.LookVector,hull.AssemblyLinearVelocity,angular.Y,side,alternate,multiplier,speedScale,thrustScale,turnScale)
  hull:ApplyImpulse(impulse*hull.AssemblyMass)
  hull.AssemblyAngularVelocity = Vector3.new(angular.X,yaw,angular.Z)
  self.strokes += 1
@@ -87,6 +87,11 @@ function Kayak:update()
  end
  hull.WaterForce.Force = mass*((current-flat)*config.WaterDrag*waterScale+Vector3.yAxis*lift)
  local righting = hull.CFrame.UpVector:Cross(Vector3.yAxis)*config.UprightStrength
+ local balance=self.balanceItem
+ if balance and workspace:GetServerTimeNow()<balance.expires then
+  righting*=1+balance.item.EffectParameters.Resistance
+  angularScale*=1+balance.item.EffectParameters.Resistance
+ end
  hull.WaterTorque.Torque = mass*((self.capsized and Vector3.zero or righting)-angular*config.AngularDrag*angularScale)
 end
 
@@ -254,7 +259,7 @@ shared.Action.OnServerEvent:Connect(function(player, side, direction)
  if round.phase~="Playing" or workspace:GetServerTimeNow() < kayak.startsAt or kayak.race.finished or kayak.race.dnf or workspace:GetServerTimeNow()<(kayak.penaltyUntil or 0) then return end
  local raceNow=workspace:GetServerTimeNow()
  if side=="Balance" then physics:balance(player,kayak); return end
- if side=="Item" then Gear.item(kayak,raceNow,active,map.ItemBoxes);return end
+ if side=="Item" then Gear.item(kayak,raceNow,active,map.ItemBoxes,player.UserId);return end
  if physics:occupied(kayak)==2 and ((slot==1 and side~="Left") or (slot==2 and side~="Right")) then return end
  kayak:stroke(player,side,now)
 end)
@@ -550,6 +555,3 @@ RunService.Heartbeat:Connect(function(dt)
  end
  spectators:refresh(active,round.phase,Players:GetPlayers())
 end)
-
-
-

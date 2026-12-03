@@ -2,6 +2,7 @@ local config = require(game.ReplicatedStorage.PaddlePanic.PhysicsConfig)
 local kayakConfig = require(game.ReplicatedStorage.PaddlePanic.KayakConfig)
 local Ragdoll = require(script.Parent.PaddleRagdoll)
 local Route=require(script.Parent.PaddleRoute)
+local ItemEffects=require(script.Parent.RaceItemEffects)
 local Coop = require(script.Parent.PaddleCoop)
 local coopConfig = require(game.ReplicatedStorage.PaddlePanic.CoopConfig)
 local Physics = {}
@@ -23,6 +24,16 @@ function Physics:setMap(map)
  self.currents=map and map.Currents:GetChildren() or {}
  local levels=map and map:FindFirstChild("WaterLevels")
  self.waterLevels=levels and levels:GetChildren() or {}
+ -- Only designated props can be phased. Boundaries, terrain and route dividers stay solid.
+ self.passable={}
+ local moving=map and map:FindFirstChild("MovingObstacles")
+ for _,part in moving and moving:GetDescendants() or {} do
+  if part:IsA("BasePart") then self.passable[part]=true end
+ end
+ local scenery=map and map:FindFirstChild("Scenery")
+ for _,part in scenery and scenery:GetDescendants() or {} do
+  if part:IsA("BasePart") and (part:GetAttribute("RaceItemPassable")==true or part.Name=="RiverBoulder" or part.Name=="Reef") then self.passable[part]=true end
+ end
 end
 function Physics:waterHeight(position)
  for _,zone in self.waterLevels or {} do
@@ -165,8 +176,52 @@ function Physics:outOfBounds(position)
   or position.Z<(map and map:GetAttribute("BoundsMinZ") or config.BoundsMinZ)
   or position.Z>(map and map:GetAttribute("BoundsMaxZ") or config.BoundsMaxZ)
 end
+function Physics:endGhost(boat,checkOverlap)
+ local ghost=boat.ghostItem
+ if not ghost then return end
+ boat.ghostItem=nil
+ if checkOverlap and #ghost.parts>0 and boat.hull.Parent then
+  local params=OverlapParams.new()
+  params.FilterType=Enum.RaycastFilterType.Include;params.FilterDescendantsInstances=ghost.parts
+  if #workspace:GetPartsInPart(boat.hull,params)>0 then self:recoverBoat(boat) end
+ end
+ ghost.folder:Destroy()
+end
+
+function Physics:ghost(boat,expires)
+ self:endGhost(boat,false)
+ local folder=Instance.new("Folder")
+ folder.Name="ItemGhostConstraints";folder.Parent=boat.model
+ local bodies={}
+ for _,part in boat.model:GetDescendants() do
+  if part:IsA("BasePart") and part.CanCollide then table.insert(bodies,part) end
+ end
+ for _,player in boat.members or {} do
+  for _,part in player.Character and player.Character:GetChildren() or {} do
+   if part:IsA("BasePart") and part.CanCollide then table.insert(bodies,part) end
+  end
+ end
+ local nearby={}
+ local reach=config.MaxPhysicsSpeed*math.max(0,expires-now())+boat.hull.Size.Magnitude
+ for part in self.passable do
+  if part.Parent and (part.Position-boat.hull.Position).Magnitude<=reach+part.Size.Magnitude*.5 then
+   table.insert(nearby,part)
+   for _,body in bodies do
+    local constraint=Instance.new("NoCollisionConstraint")
+    constraint.Part0=body;constraint.Part1=part;constraint.Parent=folder
+   end
+  end
+ end
+ boat.ghostItem={folder=folder,parts=nearby,expires=expires}
+end
+
 local function useTube(boat)
  if not boat or (boat.tubeCharges or 0)<=0 or boat.race.finished or boat.race.dnf then return false end
+ local recovery=boat.recoveryItem
+ if recovery and recovery.EffectType=="PhoenixTube" then
+  boat.driveItem={item=recovery,starts=now(),expires=now()+recovery.EffectParameters.Seconds}
+ end
+ boat.recoveryItem=nil
  boat.tubeCharges-=1
  boat.model:SetAttribute("TubeCharges",boat.tubeCharges)
  boat.model:SetAttribute("TubeBlockedAt",now())
@@ -221,11 +276,13 @@ function Physics:apply(target,effect)
  end
  local boat=target
  if not self.boats[boat] or self:blockEffect(boat,now()) then return end
- boat.hull:ApplyImpulse((effect.velocity or Vector3.zero)*boat.hull.AssemblyMass)
- boat.hull.AssemblyAngularVelocity+=effect.spin or Vector3.zero
- if effect.capsize then
+ local strength=ItemEffects.resistance(boat,now())
+ boat.hull:ApplyImpulse((effect.velocity or Vector3.zero)*boat.hull.AssemblyMass*strength)
+ boat.hull.AssemblyAngularVelocity+=(effect.spin or Vector3.zero)*strength
+ local hardImpact=strength>=1 or (effect.velocity or Vector3.zero).Magnitude*strength>=config.WeakImpact
+ if effect.capsize and hardImpact then
   self:capsize(boat)
- elseif effect.eject then
+ elseif effect.eject and hardImpact then
   if self:occupied(boat)>0 and useTube(boat) then return end
   for _,player in boat.members do
    local r=self.players[player]
@@ -346,6 +403,7 @@ end
 function Physics:collision(boat,other)
  if not other:IsA("BasePart") or not other.CanCollide or other:IsDescendantOf(boat.model) then return end
  if other:FindFirstAncestorOfClass("Model") and other:FindFirstAncestorOfClass("Model"):FindFirstChildOfClass("Humanoid") then return end
+ if boat.ghostItem and self.passable[other] then return end
  if now()<boat.startsAt or boat.race.finished or now()<(boat.collisionUntil or 0) or now()<(boat.shieldUntil or 0) then return end
  local delta=other.Position-boat.hull.Position
  if delta.Magnitude<.01 then return end
@@ -356,7 +414,12 @@ function Physics:collision(boat,other)
  boat.collisionUntil=now()+config.CollisionCooldown
  boat.model:SetAttribute("LastImpact",strength)
  boat.model:SetAttribute("LastImpactAt",now())
- boat.hull.AssemblyLinearVelocity*=config.WeakSlowdown
+ local bounce=boat.bounceItem
+ if bounce and now()<bounce.expires then
+  ItemEffects.push(boat,ItemEffects.direction(-normal,boat.hull.CFrame.LookVector),bounce.item.EffectParameters.Push)
+  return
+ end
+ boat.hull.AssemblyLinearVelocity*=1-(1-config.WeakSlowdown)*ItemEffects.resistance(boat,now())
  local spin=Vector3.new(normal.Z,normal.X,-normal.X)*config.ImpactSpin
  if strength<config.MediumImpact then
   self:apply(boat,{spin=spin})
@@ -390,6 +453,7 @@ function Physics:attachBoat(boat)
  table.insert(boat.connections,boat.hull.Touched:Connect(function(other) self:collision(boat,other) end))
 end
 function Physics:removeBoat(boat)
+ self:endGhost(boat,false)
  Coop.reset(boat)
  boat.capsized=false
  boat.capsizedAt=nil
@@ -476,7 +540,13 @@ function Physics:update(dt)
    or (boat.capsizedAt and time-boat.capsizedAt>config.LostBoatTimeout) then
    self:recoverBoat(boat)
   end
-  if not boat.capsized and boat.hull.CFrame.UpVector.Y<math.cos(math.rad(config.CapsizeAngle)) then self:capsize(boat) end
+  if boat.ghostItem and time>=boat.ghostItem.expires then self:endGhost(boat,true) end
+  local capsizeAngle=config.CapsizeAngle
+  local ballast=boat.resistanceItem
+  if ballast and time<ballast.expires and ballast.item.EffectType=="Ballast" then
+   capsizeAngle+=(90-capsizeAngle)*ballast.item.EffectParameters.Resistance
+  end
+  if not boat.capsized and boat.hull.CFrame.UpVector.Y<math.cos(math.rad(capsizeAngle)) then self:capsize(boat) end
   local rescuable=false
   for _,member in boat.members do if self:rescueTarget(member,boat) then rescuable=true; break end end
   boat.model:SetAttribute("RescueAvailable",rescuable)
@@ -545,4 +615,3 @@ function Physics:update(dt)
  end
 end
 return Physics
-

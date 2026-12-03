@@ -5,8 +5,6 @@ local config=require(game.ReplicatedStorage.PaddlePanic.HUDConfig)
 local kayakConfig=require(game.ReplicatedStorage.PaddlePanic.KayakConfig)
 local shared=game.ReplicatedStorage.PaddlePanic
 local items=require(shared.ItemConfig)
-local baseItems={}
-for _,item in items.Legacy.Items do baseItems[item.Id]=item end
 local colors=require(shared.UITheme).Colors
 
 function View.new(gui,race)
@@ -19,7 +17,21 @@ function View.new(gui,race)
  ink.Image="rbxasset://textures/particles/smoke_main.dds";ink.ImageColor3=colors.Ink
  ink.AnchorPoint=Vector2.new(.5,.5);ink.Position=UDim2.fromScale(.65,.42);ink.Size=UDim2.fromScale(.5,.48)
  ink.ScaleType=Enum.ScaleType.Fit;ink.Rotation=-18;ink.Visible=false;ink.Parent=gui
- return setmetatable({gui=gui,race=race,speed=0,art=image,ink=ink,icons=gui.ItemSlot.Icons:GetChildren()},View)
+ local bubbles=Instance.new("Frame")
+ bubbles.Name="SoapBubbles";bubbles.Size=UDim2.fromScale(1,1)
+ bubbles.BackgroundTransparency=1;bubbles.Visible=false;bubbles.Active=false;bubbles.Parent=gui
+ for i=1,8 do
+  local bubble=Instance.new("Frame");bubble.AnchorPoint=Vector2.new(.5,.5)
+  local side=if i%2==0 then .76 else .17
+  bubble.Position=UDim2.fromScale(side+.065*math.sin(i*3),.15+.17*math.floor((i-1)/2))
+  bubble.Size=UDim2.fromScale(.055+(i%3)*.022,.1)
+  bubble.BackgroundColor3=Color3.fromRGB(136,220,255);bubble.BackgroundTransparency=.78
+  local aspect=Instance.new("UIAspectRatioConstraint");aspect.Parent=bubble
+  local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(.5,0);corner.Parent=bubble
+  local rim=Instance.new("UIStroke");rim.Color=Color3.new(1,1,1);rim.Transparency=.35;rim.Parent=bubble
+  bubble.Parent=bubbles
+ end
+ return setmetatable({bubbles=bubbles,gui=gui,race=race,speed=0,art=image,ink=ink,icons=gui.ItemSlot.Icons:GetChildren()},View)
 end
 
 function View:updateItem(model,driving,now)
@@ -27,18 +39,15 @@ function View:updateItem(model,driving,now)
  local mode=shared:GetAttribute("GameMode")
  if mode~=self.mode then
   self.mode=mode;self.poolKey=nil;self.modeItems={}
-  local enabled=false
   for _,item in items.Items do
-   if item.AllowedModes[mode] then
-    enabled=true
+   if item.IsActive and item.AllowedModes[mode] then
     self.modeItems[item.ItemId]=item
    end
   end
-  if enabled then for id,item in baseItems do self.modeItems[id]=item end end
  end
  local enabled=self.modeItems and next(self.modeItems)~=nil
  gui.ItemSlot.Visible=enabled==true;gui.Item.Visible=enabled==true
- if not enabled then self.ink.Visible=false;return end
+ if not enabled then self.ink.Visible=false;self.bubbles.Visible=false;return end
  local poolKey=model:GetAttribute("ItemPool") or ""
  if self.poolKey~=poolKey then
   self.poolKey=poolKey;self.pool={}
@@ -51,7 +60,7 @@ function View:updateItem(model,driving,now)
  local rolling=id~=nil and now<readyAt
  local effectLeft=(model:GetAttribute("ItemEffectUntil") or 0)-now
  local displayId=id or (effectLeft>0 and model:GetAttribute("ItemEffectId")) or nil
- local item=displayId and ((id and model:GetAttribute("ItemIsBase") and baseItems[id]) or items.ById[displayId])
+ local item=displayId and items.ById[displayId]
  if not displayId then
   if (model:GetAttribute("ShieldCharges") or 0)>0 then item=items.ById.WaterShield
   elseif (model:GetAttribute("TubeCharges") or 0)>0 then item=items.ById.LifeRing end
@@ -82,6 +91,7 @@ function View:updateItem(model,driving,now)
  gui.Item.Active=usable;gui.Item.AutoButtonColor=usable
  gui.Item.BackgroundTransparency=usable and .12 or .55
  local inkLeft=(model:GetAttribute("InkUntil") or 0)-now
+ self.bubbles.Visible=(model:GetAttribute("BubbleVisionUntil") or 0)>now
  self.ink.Visible=inkLeft>0
  if self.ink.Visible then self.ink.ImageTransparency=1-.94*math.clamp(inkLeft,0,1) end
 end
@@ -114,7 +124,7 @@ function View:update(model,hull,seated,phase,dt,held)
  end
  if not self.touch then gui.Item.Position=UDim2.fromOffset(gui.ItemSlot.Position.X.Offset,gui.ItemSlot.Position.Y.Offset+gui.ItemSlot.Size.Y.Offset*scale+8) end
  if not visible then
-  self.speed=0;gui.Warning.Visible=false;self.ink.Visible=false
+  self.speed=0;gui.Warning.Visible=false;self.ink.Visible=false;self.bubbles.Visible=false
   gui.ItemSlot.Visible=false;gui.Item.Visible=false;return
  end
  local now=workspace:GetServerTimeNow()

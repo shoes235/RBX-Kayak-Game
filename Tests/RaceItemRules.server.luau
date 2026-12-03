@@ -1,20 +1,22 @@
 -- Run inside an isolated Studio test server after installing the project modules.
 local config=require(game.ReplicatedStorage.PaddlePanic.ItemConfig)
 local Gear=require(game.ServerScriptService.PaddleGear)
-local counts,starters={},{}
-assert(#config.Items==16 and config.LoadoutLimit==4)
-for index,item in config.Items do
- assert(item.ItemId==string.format("ITEM_%03d",index))
+local counts={}
+local drawable=0
+local compatibility=0
+assert(config.LoadoutLimit==4 and #config.DefaultLoadout==0)
+for _,item in config.Items do
  assert(config.ById[item.Id]==item and config.ById[item.ItemId]==item)
- if item.IsStarterItem then
-  assert(not item.IsGachaAvailable)
-  table.insert(starters,item.Id)
- else
-  assert(item.IsGachaAvailable and item.GachaWeight>0)
+ if item.IsGachaAvailable then
+  drawable+=1
+  assert(item.GachaWeight>0 and item.IsActive and config.ById[item.ModelId]==item)
   counts[item.Rarity]=(counts[item.Rarity] or 0)+1
+ else
+  compatibility+=1
+  assert(item.IsActive)
  end
 end
-assert(#starters==4 and #config.DefaultLoadout==0)
+assert(drawable==42 and compatibility==7)
 local prices={BOX_NORMAL=250,BOX_PREMIUM=750,BOX_LEGENDARY=2000}
 for _,box in config.Draw.Boxes do
  local total=0
@@ -25,50 +27,17 @@ for _,box in config.Draw.Boxes do
  assert(total==100 and box.Price==prices[box.BoxId])
 end
 
-assert(not Gear.enabled("ItemRace") and #Gear.pool("ItemRace",{"LifeRing"})==0)
-assert(Gear.pick(1,1,{})==nil)
-local loadout={"Whirlpool","LifeRing","SuperPaddle","RandomBox"}
-local racePool=Gear.pool("Classic",loadout)
-assert(#racePool==11)
-local baseCount=#config.Legacy.Items
-assert(baseCount==7)
-for _,mode in {"Classic","NaturalDisaster","Chaos","Escape"} do
- local base=Gear.pool(mode,{})
- assert(#base==baseCount)
- for _,item in config.Legacy.Items do assert(table.find(base,item.Id)) end
+assert(Gear.enabled("ItemRace") and not Gear.enabled("Unknown"))
+assert(Gear.pick(1,1,{})==nil and #Gear.pool("Classic",{})==0)
+local deck={"R01","ITEM_017","LifeRing","WaterGun","unknown"}
+for _,mode in {"Classic","ItemRace","Chaos","Escape"} do
+ local pool=Gear.pool(mode,deck)
+ assert(#pool==3 and table.find(pool,"ITEM_017") and table.find(pool,"ITEM_015") and table.find(pool,"ITEM_038"))
+ for _=1,30 do assert(table.find(pool,Gear.pick(1,2,pool))) end
 end
-assert(table.find(racePool,"Whirlpool") and table.find(racePool,"ITEM_007"))
-assert(table.find(racePool,"SuperPaddle") and table.find(racePool,"ITEM_009"))
-assert(#Gear.pool("Classic",{"ITEM_007","Whirlpool","Rocket","unknown"})==8)
-local survival=Gear.pool("NaturalDisaster",loadout)
-assert(#survival==8 and table.find(survival,"ITEM_015"))
-for _,mode in {"Chaos","Escape"} do
- local general=Gear.pool(mode,loadout)
- assert(#general==11)
- for _,id in racePool do assert(table.find(general,id)) end
-end
-for _=1,50 do assert(Gear.pick(1,2,racePool,"ITEM_016")~="ITEM_016") end
-
--- A purchased variant and its base namesake use different durations and handling.
-local model=Instance.new("Model")
-model.Parent=game.ServerStorage
-model:SetAttribute("GameMode","Classic")
-local boat={model=model,race={},startsAt=0,itemPool=racePool}
-Gear.hold(boat,"SuperPaddle")
-assert(model:GetAttribute("Item")=="SuperPaddle" and model:GetAttribute("ItemIsBase"))
-assert(Gear.item(boat,10,{},nil) and boat.baseSuperUntil==14 and not boat.superUntil)
-Gear.hold(boat,"ITEM_009")
-assert(model:GetAttribute("Item")=="SuperPaddle" and not model:GetAttribute("ItemIsBase"))
-assert(Gear.item(boat,11,{},nil) and boat.superUntil==16 and boat.baseSuperUntil==14)
-Gear.clear(boat)
-assert(not boat.baseSuperUntil and not boat.superUntil)
-model:Destroy()
-
-local front,back=0,0
-local draws=3000
-for _=1,draws do
- if Gear.pick(1,2,{"WaterShield","Rocket"})=="Rocket" then front+=1 end
- if Gear.pick(2,2,{"WaterShield","Rocket"})=="Rocket" then back+=1 end
-end
-assert(front<draws*.3 and back>draws*.7)
-print("RaceItemRules: seven base items, four optional items, mode filters, rank weights and effect variants passed")
+local survival=Gear.pool("NaturalDisaster",deck)
+assert(#survival==2 and not table.find(survival,"ITEM_038"))
+assert(#Gear.pool("Classic",{"SuperPaddle","ITEM_009"})==1,"existing paid gear remains equipable")
+assert(#Gear.pool("Unknown",deck)==0)
+assert(Gear.pick(1,1,{"ITEM_016"},"ITEM_016")==nil)
+print("RaceItemRules: 42 draw variants, legacy ownership, equipped-only pickups and mode filters passed")

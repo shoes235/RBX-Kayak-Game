@@ -59,11 +59,6 @@ local function profile(value)
  end
  result.RaceOwned=table.clone(value.RaceOwned or {})
  for id,owned in pairs(result.RaceOwned) do assert(type(id)=="string" and owned==true,"Invalid race ownership") end
- -- Former free starters are now always available through the built-in race pool.
- -- Purchased expanded variants such as Whirlpool retain their original ownership IDs.
- for _,gear in RaceItems.Items do
-  if gear.IsStarterItem then result.RaceOwned[gear.Id]=nil end
- end
  -- A missing field denotes a legacy profile. An empty array is an intentional loadout.
  result.RaceLoadout={}
  local source=value.RaceLoadout
@@ -71,7 +66,7 @@ local function profile(value)
  assert(type(source)=="table","Invalid race loadout")
  for _,id in ipairs(source) do
   local item=RaceItems.ById[id]
-  if item and item.IsGachaAvailable and result.RaceOwned[item.Id] and not table.find(result.RaceLoadout,item.Id) then
+  if item and item.IsActive and result.RaceOwned[item.Id] and not table.find(result.RaceLoadout,item.Id) then
    table.insert(result.RaceLoadout,item.Id)
    if #result.RaceLoadout==RaceItems.LoadoutLimit then break end
   end
@@ -222,7 +217,7 @@ function Data:shop(player,action,id,equipAfter)
  if action=="EquipRaceItem" or action=="UnequipRaceItem" then
   if player:GetAttribute("Boat") then return false,"InRace" end
   local gear=RaceItems.ById[id]
-  if not gear or not gear.IsGachaAvailable then return false,"InvalidItem" end
+  if not gear or not gear.IsActive then return false,"InvalidItem" end
   if not p.RaceOwned[gear.Id] then return false,"NotOwned" end
   local slot=table.find(p.RaceLoadout,gear.Id)
   if action=="EquipRaceItem" then

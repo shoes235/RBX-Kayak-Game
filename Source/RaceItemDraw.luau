@@ -8,7 +8,7 @@ function Draw.odds(owned,box)
  for _,id in box.RewardPool do
   local item=config.ById[id]
   local rarity=item.Rarity
-  if owned[id] or box.RarityWeights[rarity]==0 then continue end
+  if not item.IsActive or not item.IsGachaAvailable or owned[id] or box.RarityWeights[rarity]==0 then continue end
   if not groupTotals[rarity] then total+=box.RarityWeights[rarity] end
   groupTotals[rarity]=(groupTotals[rarity] or 0)+item.GachaWeight
   result.remaining+=1
