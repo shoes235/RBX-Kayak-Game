@@ -7,11 +7,18 @@ if not button then
 	button.Name = "GraphicsQuality"
 	button.Parent = panel
 end
-button.Position = panel.Race.Position + UDim2.fromOffset(0, 60)
+-- Keep four full-size touch targets inside the phone's landscape safe area.
+for i, name in {"Click", "Fall", "Race", "GraphicsQuality"} do
+	local row = panel[name]
+	row.Position = UDim2.new(0, 16, .19 * i, 0)
+	row.Size = UDim2.new(1, -32, 0, 44)
+end
+panel.Close.Position = UDim2.new(1, -56, 0, 2)
+panel.Heading.Position = UDim2.fromOffset(16, 2)
 button:SetAttribute("Caption", "그래픽 품질")
 button.Text = "그래픽 품질   ·   보통"
 panel.Heading.Text = "설정"
-panel.Size = UDim2.new(panel.Size.X.Scale, panel.Size.X.Offset, 0, 310)
+panel.Size = UDim2.new(panel.Size.X.Scale, panel.Size.X.Offset, 1, -12)
 panel.Bounds.MaxSize = Vector2.new(panel.Bounds.MaxSize.X, 310)
 
 -- Optional scenery only. Course signs, hazards and collision geometry stay visible.
