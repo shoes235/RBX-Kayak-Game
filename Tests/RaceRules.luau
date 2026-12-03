@@ -21,7 +21,7 @@ for _,map in game.ServerStorage.Maps:GetChildren() do
  sample(race,race.route[1],race.route[1].Size.X)
  check(map.Name.." rejects outside gate",race.index==0)
  for _,gate in race.route do sample(race,gate) end
- check(map.Name.." sequential finish",race.index==#race.route and race.finished==11)
+ check(map.Name.." sequential finish",race.index==#race.route and race.finished and math.abs(race.finished-11)<0.001)
 end
 local gates=Instance.new("Folder")
 for i=1,2 do
@@ -49,7 +49,7 @@ hull.Position=Vector3.new(50,2,0)
 race:update(15)
 check("large teleport rejected",not race.finished)
 sample(race,race.route[2])
-check("rotated finish timestamp interpolated",race.finished==11)
+check("rotated finish timestamp interpolated",race.finished and math.abs(race.finished-11)<0.001)
 local boats={
  {model={Name="A"},race={finished=12,progress=1}},
  {model={Name="Z"},race={finished=11,progress=1}},

@@ -8,7 +8,6 @@ local Gear={}
 local areaItems={Whirlpool=true,Banana=true,Duck=true,Ice=true}
 
 function Gear.enabled(mode)
- if config.LegacyModes[mode] then return true end
  for _,item in config.Items do
   if item.AllowedModes[mode] then return true end
  end
@@ -18,10 +17,6 @@ end
 local baseItems={}
 for _,item in config.Legacy.Items do baseItems[item.Id]=item end
 
-local function allowed(item,mode)
- return item.AllowedModes[mode] or (config.LegacyModes[mode] and baseItems[item.Id]~=nil)
-end
-
 -- Base IDs and persisted ITEM_ IDs stay distinct even for items sharing an effect name.
 function Gear.pool(mode,loadout)
  local pool={}
@@ -29,7 +24,7 @@ function Gear.pool(mode,loadout)
  for _,item in config.Legacy.Items do table.insert(pool,item.Id) end
  for _,id in loadout or {} do
   local item=config.ById[id]
-  if item and item.IsGachaAvailable and allowed(item,mode) and not table.find(pool,item.ItemId) then
+  if item and item.IsGachaAvailable and item.AllowedModes[mode] and not table.find(pool,item.ItemId) then
    table.insert(pool,item.ItemId)
   end
  end
@@ -77,7 +72,7 @@ function Gear.item(boat,now,boats,folder)
   return boat.model:GetAttribute("Item")==nil
  end
  local item=config.ById[id]
- if not item or not allowed(item,mode) then return false end
+ if not item or not item.AllowedModes[mode] then return false end
  local replacement
  if areaItems[id] then
   if not Zones.spawn(boat,now,item,folder) then return false end

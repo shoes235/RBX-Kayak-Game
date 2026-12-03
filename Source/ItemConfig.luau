@@ -12,15 +12,15 @@ local legacy = {
 }
 
 
-local race = {ItemRace=true}
-local survival = {ItemRace=true,NaturalDisaster=true}
+local race = {Classic=true,Chaos=true,Escape=true}
+local survival = {Classic=true,Chaos=true,Escape=true,NaturalDisaster=true}
 local config = {
  IconAtlas={Image="rbxassetid://118764682337013",CellSize=Vector2.new(256,256),Columns=4},
  BoxRespawnTime=legacy.BoxRespawnTime, RouletteDuration=.65, HitProtection=1.35,
  MaxAddedSpeed=58, MaxUpSpeed=30, MaxSpin=3.5,
  LoadoutLimit=4, DefaultLoadout={},
  Draw={Rarities={"Common","Uncommon","Rare","Epic","Legendary"},Boxes={},ById={},BatchDiscount=.1},
- Legacy=legacy, Items={}, ById={}, LegacyModes={Chaos=true,Escape=true},
+ Legacy=legacy, Items={}, ById={},
 }
 
 local starterIds={Rocket=true,WaterShield=true,WaterBomb=true,Banana=true}
@@ -82,7 +82,7 @@ local function registerBox(box)
 end
 
 registerBox({
- BoxId="BOX_NORMAL",DisplayName="일반 랜덤박스",Description="기본 레이스 아이템을 수집하세요.",
+ BoxId="BOX_NORMAL",DisplayName="일반 랜덤박스",Description="장착할 레이스 아이템을 수집하세요.",
  Price=250,CurrencyType="RaceEarnedCoins",Thumbnail="",ModelName="BOX_NORMAL",ThemeColor=Color3.fromRGB(42,192,203),
  RarityWeights={Common=55,Uncommon=30,Rare=12,Epic=2.5,Legendary=.5},RewardPool=racePool,SortOrder=1,IsActive=true,
 })

@@ -18,6 +18,7 @@ local Gear = require(script.Parent.PaddleGear)
 local Data = require(script.Parent.PaddleData)
 local Rewards = require(script.Parent.PaddleRewards)
 local dataConfig = require(shared.DataConfig)
+local Victory=require(script.Parent.VictoryService).new(Data,shared)
 local roundId
 local timing = table.clone(require(shared.RoundConfig))
 for key,value in require(shared.LoadingConfig) do timing[key]=value end
@@ -32,6 +33,7 @@ local template = game.ServerStorage.PaddlePanicKayak
 local Physics = require(script.Parent.PaddlePhysics)
 local physics = Physics.new(course)
 local Coop = require(script.Parent.PaddleCoop)
+local Drive = require(script.Parent.PaddleDrive)
 
 local Kayak = {}
 Kayak.__index = Kayak
@@ -50,27 +52,17 @@ function Kayak.new(player, character, lane, startsAt)
 end
 
 function Kayak:stroke(player, side, now)
- local last = self.last[player]
- if not last then
-  last = {}
-  self.last[player] = last
- end
- if now - (last[side] or -math.huge) < config.StrokeInterval then return end
- last[side] = now
+ local alternate = Drive.accept(self,player,side,now)
+ if alternate == nil then return end
+ physics:paddled(player)
  local multiplier = Coop.stroke(self,player,now,physics:occupied(self))
  local hull = self.hull
- if self.capsized then return end
  Rewards.stroke(self,player,now)
- local forward = hull.CFrame.LookVector * Vector3.new(1,0,1)
- local speed = hull.AssemblyLinearVelocity:Dot(forward)
  local speedScale,thrustScale=modes:tuning(self,workspace:GetServerTimeNow())
- local gain = math.clamp(config.MaxSpeed*speedScale-speed,0,config.StrokeSpeed*multiplier*thrustScale)
- hull:ApplyImpulse(forward * hull.AssemblyMass * gain)
  local angular = hull.AssemblyAngularVelocity
- local direction = side == "Left" and 1 or -1
- local availableYaw = config.MaxPaddleYaw - angular.Y * direction
- local yaw = math.clamp(availableYaw, 0, config.StrokeYaw) * direction
- hull.AssemblyAngularVelocity = angular + Vector3.yAxis * yaw
+ local impulse,yaw = Drive.motion(hull.CFrame.LookVector,hull.AssemblyLinearVelocity,angular.Y,side,alternate,multiplier,speedScale,thrustScale)
+ hull:ApplyImpulse(impulse*hull.AssemblyMass)
+ hull.AssemblyAngularVelocity = Vector3.new(angular.X,yaw,angular.Z)
  self.strokes += 1
  self.model:SetAttribute("Strokes", self.strokes)
  self.model:SetAttribute(side.."StrokeAt", workspace:GetServerTimeNow())
@@ -264,7 +256,6 @@ shared.Action.OnServerEvent:Connect(function(player, side, direction)
  if side=="Balance" then physics:balance(player,kayak); return end
  if side=="Item" then Gear.item(kayak,raceNow,active,map.ItemBoxes);return end
  if physics:occupied(kayak)==2 and ((slot==1 and side~="Left") or (slot==2 and side~="Right")) then return end
- physics:paddled(player)
  kayak:stroke(player,side,now)
 end)
 
@@ -368,6 +359,10 @@ local function finishRound(now)
   end
   physics:removeBoat(kayak)
  end
+ task.defer(function()
+  local ok,err=pcall(function() Victory:finish(boats,roundId) end)
+  if not ok then warn("Victory presentation failed: "..tostring(err)) end
+ end)
 end
 
 round=require(script.Parent.RoundManager).new(timing,{
@@ -392,7 +387,7 @@ round=require(script.Parent.RoundManager).new(timing,{
  preview=function(expired) shared:SetAttribute("LoadingTimedOut",expired) end,
  loadFailed=function(reason)
   warn("Round preparation failed: "..reason)
-  shared:SetAttribute("LoadingError","Map preparation failed. Returning to the lobby shortly.")
+  shared:SetAttribute("LoadingError","맵을 준비하지 못했어요. 잠시 후 로비로 돌아갑니다.")
  end,
  prepare=function(roster,start)
   local players={}

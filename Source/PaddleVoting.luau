@@ -19,7 +19,7 @@ function Voting:maps(mode)
  }
  for _,map in self.storage:GetChildren() do
   local supports=","..(map:GetAttribute("SupportedModes") or "Classic,Chaos,NaturalDisaster,Escape")..","
-  if map:IsA("Model") and map:GetAttribute("Enabled")~=false and string.find(supports,","..(mode=="ItemRace" and "Classic" or mode)..",",1,true) then
+  if map:IsA("Model") and map:GetAttribute("Enabled")~=false and string.find(supports,","..mode..",",1,true) then
    table.insert(choices,{Id=map.Name,Name=map:GetAttribute("DisplayName") or map.Name,Description=mode.." race",Thumbnail=map:GetAttribute("Thumbnail") or mapThumbnails[map.Name] or "",Style=map:GetAttribute("VoteStyle") or mapStyles[map.Name] or "River"})
   end
  end

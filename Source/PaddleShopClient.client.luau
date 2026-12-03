@@ -25,6 +25,8 @@ local drawTab=categories.Daily:Clone()
 drawTab.Name="Draw"
 drawTab.Text="DRAW"
 local tabs={categories.Daily,drawTab,categories.Inventory,categories.Cash}
+categories.CanvasSize=UDim2.new()
+categories.AutomaticCanvasSize=Enum.AutomaticSize.None
 local gap=categories.UIListLayout.Padding
 for index,button in tabs do
  button.LayoutOrder=index
@@ -35,6 +37,7 @@ drawTab.Parent=categories
 local drawPanel=Instance.new("Frame")
 drawPanel.Name="DrawPanel"
 drawPanel.BackgroundTransparency=1
+drawPanel.ZIndex=shop.DailyProducts.ZIndex
 drawPanel.Position=shop.DailyProducts.Position
 drawPanel.Size=shop.DailyProducts.Size
 drawPanel.Visible=false
@@ -266,6 +269,11 @@ local function fillCard(row,id)
  local style=ShopVisual.Rarities[item and item.Rarity] or ShopVisual.Rarities.Common
  row.BackgroundColor3=Color3.fromHex(style.Card)
  row.Rarity.BackgroundColor3=Color3.fromHex(style.Badge)
+ local tierCount=table.find(raceItems.Draw.Rarities,item and item.Rarity) or 0
+ local marks=row.Rarity:FindFirstChild("TierMarks")
+ if marks then
+  for tier=1,5 do marks["Mark"..tier].Visible=tier<=tierCount end
+ end
  row.Sparkle.Visible=style.Shine==true
  row.NameLabel.TextColor3=ShopVisual.Ink;row.Price.TextColor3=ShopVisual.Ink
  local badge=row.Rarity.BackgroundColor3
@@ -281,7 +289,11 @@ local function fillCard(row,id)
   or item and item.Asset=="" and not item.VictoryId and not item.PaddleAnimationId and item.Name or ""
  row.PreviewText.Visible=row.PreviewText.Text~=""
  if item then
-  if item.Thumbnail~="" then row.Thumbnail.Image=item.Thumbnail;row.Thumbnail.Visible=true
+  if item.Thumbnail~="" then
+   row.Thumbnail.Image=item.Thumbnail
+   row.Thumbnail.ImageRectSize=item.ThumbnailRectSize or Vector2.zero
+   row.Thumbnail.ImageRectOffset=item.ThumbnailRectOffset or Vector2.zero
+   row.Thumbnail.Visible=true
   else preview(row.Preview,item) end
  end
 end
@@ -357,6 +369,7 @@ render=function()
   end
  end
  drawPanel.Visible=tab=="Draw"
+ shop.Notice.Visible=not drawPanel.Visible
  shop.Empty.Visible=visibleCount==0 and not cashPanel.Visible and not drawPanel.Visible
  shop.Empty.Text=showOwned and "표시할 보유 아이템이 없습니다."
   or tab=="Cash" and "No cash shop items are available yet."

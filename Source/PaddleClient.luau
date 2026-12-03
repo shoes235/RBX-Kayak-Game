@@ -12,15 +12,16 @@ local lighting = game:GetService("Lighting")
 local gui = player.PlayerGui:WaitForChild("PaddleHUD")
 local lobby = gui:WaitForChild("Lobby")
 local boats = workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
-local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.F]="Item",[Enum.KeyCode.ButtonY]="Item"}
+local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.Q]="Left",[Enum.KeyCode.E]="Right",[Enum.KeyCode.F]="Item",[Enum.KeyCode.ButtonY]="Item"}
 local config = require(shared:WaitForChild("KayakConfig"))
 local environmentConfig = require(shared:WaitForChild("EnvironmentConfig"))
 local raceOcclusion = {active=false, fogStart=nil, fogEnd=nil, lobbyState={}}
-
 local function setRaceOcclusion(active)
  if raceOcclusion.active==active then return end
  raceOcclusion.active=active
  if active then
+  raceOcclusion.atmosphere=lighting:FindFirstChildOfClass("Atmosphere")
+  if raceOcclusion.atmosphere then raceOcclusion.atmosphere.Parent=nil end
   raceOcclusion.fogStart=lighting.FogStart
   raceOcclusion.fogEnd=lighting.FogEnd
   lighting.FogStart=environmentConfig.RaceFogStart
@@ -29,54 +30,71 @@ local function setRaceOcclusion(active)
   if worldLobby then
    for _,object in worldLobby:GetDescendants() do
     if object:IsA("BasePart") then
-     raceOcclusion.lobbyState[object]={kind="part",value=object.LocalTransparencyModifier}
+     raceOcclusion.lobbyState[object]=object.LocalTransparencyModifier
      object.LocalTransparencyModifier=1
-    elseif object:IsA("ParticleEmitter") or object:IsA("Beam") or object:IsA("Trail") then
-     raceOcclusion.lobbyState[object]={kind="effect",value=object.Enabled}
-     object.Enabled=false
     end
    end
   end
  else
   lighting.FogStart=raceOcclusion.fogStart
   lighting.FogEnd=raceOcclusion.fogEnd
-  for object,state in raceOcclusion.lobbyState do
-   if object.Parent then
-    if state.kind=="part" then object.LocalTransparencyModifier=state.value else object.Enabled=state.value end
-   end
+  if raceOcclusion.atmosphere then
+   raceOcclusion.atmosphere.Parent=lighting
+   raceOcclusion.atmosphere=nil
+  end
+  for object,value in raceOcclusion.lobbyState do
+   if object.Parent then object.LocalTransparencyModifier=value end
   end
   table.clear(raceOcclusion.lobbyState)
-  raceOcclusion.fogStart=nil
-  raceOcclusion.fogEnd=nil
  end
 end
 
 local visualMask={map=nil,hidden={},nextUpdate=0}
 local function restoreVisualMask()
- for object,value in visualMask.hidden do if object.Parent then object.LocalTransparencyModifier=value end end
+ for object,value in visualMask.hidden do
+  if object.Parent then object.LocalTransparencyModifier=value end
+ end
  table.clear(visualMask.hidden)
 end
 local function setRaceVisualMask(active)
- if not active then visualMask.map=nil;restoreVisualMask();return end
+ if not active then
+  visualMask.map=nil
+  restoreVisualMask()
+  return
+ end
  if os.clock()<visualMask.nextUpdate then return end
  visualMask.nextUpdate=os.clock()+.5
- local course=workspace:FindFirstChild("PaddlePanic")
- local map=course and course:FindFirstChild("ActiveMap")
- if map~=visualMask.map then restoreVisualMask();visualMask.map=map end
- local nodes=map and map:FindFirstChild("RouteNodes")
+ local map=workspace:FindFirstChild("PaddlePanic") and workspace.PaddlePanic:FindFirstChild("ActiveMap")
+ if map~=visualMask.map then
+  restoreVisualMask()
+  visualMask.map=map
+ end
+ if not map then return end
+ local nodes=map:FindFirstChild("RouteNodes")
  if not nodes then return end
- local points={};for _,node in nodes:GetChildren() do if node:IsA("BasePart") then table.insert(points,node.Position) end end
+ local points={}
+ for _,node in nodes:GetChildren() do
+  if node:IsA("BasePart") then table.insert(points,node.Position) end
+ end
+ if #points==0 then return end
  local limit=(map:GetAttribute("ChannelWidth") or 252)/2+35
  for _,object in map:GetDescendants() do
-  if object:IsA("BasePart") and object.Name~="River" and object.Name~="WaterSegment" then
+  if object:IsA("BasePart") and not object:GetAttribute("KeepRaceBackdrop") and object.Name~="River" and object.Name~="WaterSegment" then
    local nearest=math.huge
-   for _,point in points do nearest=math.min(nearest,((object.Position-point)*Vector3.new(1,0,1)).Magnitude) end
+   for _,point in points do
+    local delta=(object.Position-point)*Vector3.new(1,0,1)
+    nearest=math.min(nearest,delta.Magnitude)
+   end
    local scenicBanks=map:FindFirstChild("ScenicBanks")
    local outside=object.Name=="OuterShoal" or (scenicBanks and object:IsDescendantOf(scenicBanks))
-   if (outside or nearest>limit) and visualMask.hidden[object]==nil then visualMask.hidden[object]=object.LocalTransparencyModifier;object.LocalTransparencyModifier=1 end
+   if (outside or nearest>limit) and visualMask.hidden[object]==nil then
+    visualMask.hidden[object]=object.LocalTransparencyModifier
+    object.LocalTransparencyModifier=1
+   end
   end
  end
 end
+
 local function canPaddle()
  if player:GetAttribute("Spectating") then return false end
  local state=player:GetAttribute("PaddleState")
@@ -99,7 +117,8 @@ local nextBalance=0
 local coopConfig=require(shared:WaitForChild("CoopConfig"))
 
 local function isHeld(side)
- return pressed[side] or pointers[side] ~= nil
+ for key in pressed do if keys[key]==side then return true end end
+ return pointers[side] ~= nil
 end
 
 local function startPaddle(side)
@@ -107,15 +126,15 @@ local function startPaddle(side)
   table.clear(pending)
   table.clear(nextStroke)
  elseif not nextStroke[side] then
-  pending[side] = os.clock() + config.PaddleChordWindow
+  pending[side] = pending[side] or os.clock() + config.PaddleChordWindow
   nextStroke[side] = pending[side] + config.PaddleHoldInterval
  end
 end
 
 input.InputBegan:Connect(function(event, processed)
  local side = keys[event.KeyCode]
- if processed or not side or pressed[side] or not canPaddle() then return end
- pressed[side] = true
+ if processed or not side or pressed[event.KeyCode] or not canPaddle() then return end
+ pressed[event.KeyCode] = true
  if side == "Left" or side == "Right" then
   startPaddle(side)
  else
@@ -124,7 +143,7 @@ input.InputBegan:Connect(function(event, processed)
 end)
 input.InputEnded:Connect(function(event)
  local side = keys[event.KeyCode]
- if side then pressed[side] = nil end
+ if side then pressed[event.KeyCode] = nil end
  for _,paddle in paddleSides do
   local pointer = pointers[paddle]
   if pointer == event or (pointer and pointer.UserInputType == Enum.UserInputType.MouseButton1

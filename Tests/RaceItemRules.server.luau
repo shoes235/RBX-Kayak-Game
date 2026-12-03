@@ -25,33 +25,34 @@ for _,box in config.Draw.Boxes do
  assert(total==100 and box.Price==prices[box.BoxId])
 end
 
-assert(not Gear.enabled("Classic") and #Gear.pool("Classic",{"LifeRing"})==0)
+assert(not Gear.enabled("ItemRace") and #Gear.pool("ItemRace",{"LifeRing"})==0)
 assert(Gear.pick(1,1,{})==nil)
 local loadout={"Whirlpool","LifeRing","SuperPaddle","RandomBox"}
-local racePool=Gear.pool("ItemRace",loadout)
+local racePool=Gear.pool("Classic",loadout)
 assert(#racePool==11)
 local baseCount=#config.Legacy.Items
 assert(baseCount==7)
-for _,mode in {"ItemRace","NaturalDisaster","Chaos","Escape"} do
+for _,mode in {"Classic","NaturalDisaster","Chaos","Escape"} do
  local base=Gear.pool(mode,{})
  assert(#base==baseCount)
  for _,item in config.Legacy.Items do assert(table.find(base,item.Id)) end
 end
 assert(table.find(racePool,"Whirlpool") and table.find(racePool,"ITEM_007"))
 assert(table.find(racePool,"SuperPaddle") and table.find(racePool,"ITEM_009"))
-assert(#Gear.pool("ItemRace",{"ITEM_007","Whirlpool","Rocket","unknown"})==8)
+assert(#Gear.pool("Classic",{"ITEM_007","Whirlpool","Rocket","unknown"})==8)
 local survival=Gear.pool("NaturalDisaster",loadout)
 assert(#survival==8 and table.find(survival,"ITEM_015"))
 for _,mode in {"Chaos","Escape"} do
- local legacy=Gear.pool(mode,loadout)
- assert(#legacy==9 and table.find(legacy,"ITEM_007") and table.find(legacy,"ITEM_009"))
+ local general=Gear.pool(mode,loadout)
+ assert(#general==11)
+ for _,id in racePool do assert(table.find(general,id)) end
 end
 for _=1,50 do assert(Gear.pick(1,2,racePool,"ITEM_016")~="ITEM_016") end
 
 -- A purchased variant and its base namesake use different durations and handling.
 local model=Instance.new("Model")
 model.Parent=game.ServerStorage
-model:SetAttribute("GameMode","ItemRace")
+model:SetAttribute("GameMode","Classic")
 local boat={model=model,race={},startsAt=0,itemPool=racePool}
 Gear.hold(boat,"SuperPaddle")
 assert(model:GetAttribute("Item")=="SuperPaddle" and model:GetAttribute("ItemIsBase"))

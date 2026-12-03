@@ -439,7 +439,8 @@ function Physics:recover(r,immediate)
   self:state(r,"Recovering")
   r.recoverAt=now()+(immediate and 0 or config.RecoveryDelay)
  end
- if now()<r.recoverAt or r.humanoid.Health<=0 then return end
+ if r.humanoid.Health<=0 then return end
+ if not immediate and r.recoverAt and now()<r.recoverAt then return end
  local boat=r.boat
  if not boat or not boat.hull.Parent then return end
  local p=self:safePosition(r,boat)

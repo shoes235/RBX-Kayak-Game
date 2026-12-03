@@ -4,8 +4,7 @@ return {
  MaxModeCandidates=2,
  MaxMapCandidates=3,
  Modes={
-  {Id="Classic",Name="Classic",Description="Race with map obstacles.",Thumbnail="rbxassetid://134341496030455",Style="River"},
-  {Id="ItemRace",Name="Item Race",Description="Race with your equipped items.",Thumbnail="rbxassetid://134341496030455",Style="River"},
+  {Id="Classic",Name="Classic",Description="Race with map obstacles and team items.",Thumbnail="rbxassetid://134341496030455",Style="River"},
   {Id="Chaos",Name="Chaos",Description="More frequent and overlapping map gimmicks.",Thumbnail="rbxassetid://73210321793279",Style="Chaos"},
   {Id="NaturalDisaster",Name="Natural Disasters",Description="Map gimmicks with warned natural disasters.",Thumbnail="rbxassetid://123766583114003",Style="Disaster"},
   {Id="Escape",Name="Escape",Description="Outrun the wave and reach the finish.",Thumbnail="rbxassetid://81452373166498",Style="Escape"},

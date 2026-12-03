@@ -102,7 +102,6 @@ function Effects.autoStroke(boat,now)
   local seat=boat.model["Seat"..slot]
   if player:GetAttribute("Spectating") or not boat.physics:canPaddle(player,boat) or not seat.Occupant or seat.Occupant.Parent~=player.Character then continue end
   local side=if together then (if slot==1 then "Left" else "Right") else (if boat.autoRight then "Right" else "Left")
-  boat.physics:paddled(player)
   boat:stroke(player,side,os.clock())
  end
  boat.autoRight=not boat.autoRight

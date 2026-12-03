@@ -25,12 +25,11 @@ end
 function View:updateItem(model,driving,now)
  local gui=self.gui
  local mode=shared:GetAttribute("GameMode")
- local legacy=items.LegacyModes[mode]
  if mode~=self.mode then
   self.mode=mode;self.poolKey=nil;self.modeItems={}
-  local enabled=legacy
+  local enabled=false
   for _,item in items.Items do
-   if item.AllowedModes[mode] or (legacy and baseItems[item.Id]) then
+   if item.AllowedModes[mode] then
     enabled=true
     self.modeItems[item.ItemId]=item
    end
