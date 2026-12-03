@@ -45,7 +45,7 @@ function Selector.select(items,config,seed,previousIds)
    local maximum=limit and limit.Max or config.DefaultCategoryMax
    if not picked[item.Id] and (not category or category==item.Category)
     and (allowPrevious or not previous[item.Id])
-    and (relaxMax or (counts[item.Category] or 0)<maximum) then
+    and (relaxMax and not config.StrictCategoryLimits or (counts[item.Category] or 0)<maximum) then
     groups[item.Rarity]=groups[item.Rarity] or {}
     table.insert(groups[item.Rarity],item)
    end

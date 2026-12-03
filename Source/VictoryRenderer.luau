@@ -101,7 +101,8 @@ function Renderer:update(id,t)
  for i,actor in self.actors do
   local p=Sequences.sample(id,t,i)
   if actor.ragdoll then continue end
-  actor.base=self.origin*CFrame.new(actor.offset,3,0)*p.Root
+  local rootPose=self.fixedOrientation and CFrame.new(p.Root.Position) or p.Root
+  actor.base=self.origin*CFrame.new(actor.offset,3,0)*rootPose
   actor.root.CFrame=actor.base
   -- R6 joint trees are shallow; repeated passes make ordering independent of GetDescendants.
   for _=1,3 do for _,j in actor.joints do
@@ -129,7 +130,7 @@ function Renderer:update(id,t)
     actor.tumbleAt=actor.tumbleAt or t
     local d=t-actor.tumbleAt
     local y=math.max(0,10*d-10*d*d)
-    actor.model:PivotTo(self.origin*CFrame.new(actor.offset,y,math.min(d*5,7))*CFrame.Angles(-d*6,0,0))
+    actor.model:PivotTo(self.origin*CFrame.new(actor.offset,y,math.min(d*5,7))*(self.fixedOrientation and CFrame.identity or CFrame.Angles(-d*6,0,0)))
    else self:ragdoll(actor) end
   end
  end

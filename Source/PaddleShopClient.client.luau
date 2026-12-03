@@ -15,7 +15,24 @@ local tab,showOwned="Daily",false
 local rotation
 local inventory={Owned={},Equipped={}}
 local rows={}
+local inventoryTools=shop:WaitForChild("InventoryTools")
+local filterIndex=0
+local function matchesInventory(item)
+ local category=Catalog.Categories[filterIndex]
+ local query=string.lower(inventoryTools.Search.Text):match("^%s*(.-)%s*$")
+ return (not category or item.Category==category.Id) and (query=="" or string.find(string.lower(item.Name),query,1,true)~=nil)
+end
+local dailyPanel=shop:WaitForChild("DailyProducts")
+local dailyRows={}
+for index=1,8 do dailyRows[index]=dailyPanel:WaitForChild("Slot"..index) end
 local previewRenderer,previewStart,previewId
+local previewRig
+do
+ local character=player.Character or player.CharacterAdded:Wait()
+ local humanoid=character:WaitForChild("Humanoid")
+ local ok,rig=pcall(function() return Players:CreateHumanoidModelFromDescriptionAsync(humanoid:GetAppliedDescription(),Enum.HumanoidRigType.R6) end)
+ if ok then previewRig=rig else warn("Shop avatar preview unavailable",rig) end
+end
 local messages={
  Saved="저장 완료",SessionOnly="장착·구매 완료 (Studio 세션 한정)",
  SavePending="저장 재시도 중입니다. 재접속 전 저장 완료를 확인하세요.",
@@ -45,11 +62,13 @@ local function preview(view,item)
  view.CurrentCamera=camera
  if item.VictoryId then
   local pack=shared:FindFirstChild("VictoryAssets")
-  if not pack or not pack:FindFirstChild("RigR6") then return end
+  local rig=pack and pack:FindFirstChild("RigR6") or previewRig
+  if not pack or not rig then return end
   local duo=item.Mode=="Duo"
-  local renderer=Renderer.new(view.World,duo and {pack.RigR6,pack.RigR6} or {pack.RigR6},pack,CFrame.identity,true)
+  local renderer=Renderer.new(view.World,duo and {rig,rig} or {rig},pack,CFrame.identity,true)
+  renderer.fixedOrientation=true
   renderer:update(item.VictoryId,1.2)
-  camera.CFrame=CFrame.lookAt(Vector3.new(duo and 10 or 7,6,-14),Vector3.new(0,3,0))
+  camera.CFrame=CFrame.lookAt(Vector3.new(0,3,duo and -19 or -14),Vector3.new(0,3,0))
   if view==details.Preview then previewRenderer=renderer;previewStart=os.clock();previewId=item.VictoryId end
   return
  end
@@ -66,11 +85,14 @@ local function preview(view,item)
   elseif v:IsA("BasePart") then v.Anchored=not animation or v.Name=="HumanoidRootPart";v.CanCollide=false end
  end
  clone.Parent=view.World
+ if animation then clone:PivotTo(CFrame.identity) end
  local cf,size=clone:GetBoundingBox()
  local distance=math.max(size.X,size.Y,size.Z,2)*1.8
- camera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(distance*.65,distance*.55,distance),cf.Position)
+ local offset=animation and Vector3.new(0,0,-distance) or Vector3.new(distance*.65,distance*.55,distance)
+ camera.CFrame=CFrame.lookAt(cf.Position+offset,cf.Position)
  if animation then
   local humanoid=clone:FindFirstChildOfClass("Humanoid")
+  if humanoid then humanoid.AutoRotate=false end
   local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
   if animator then
    local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
@@ -88,10 +110,10 @@ local function choose(id)
  preview(details.Preview,Catalog.ById[id])
  details.Visible=true;render()
 end
-local function rowFor(id)
- if rows[id] then return rows[id] end
- local row=shop.Products.Template:Clone()
- row.Name=id
+local function fillCard(row,id)
+ if row:GetAttribute("ItemId")==id then return end
+ row:SetAttribute("ItemId",id)
+ row.Preview.World:ClearAllChildren();row.Thumbnail.Visible=false
  local item=Catalog.ById[id]
  row.NameLabel.Text=item and item.Name or "판매 종료된 상품"
  row.Rarity.Text=item and item.Rarity or ""
@@ -103,33 +125,70 @@ local function rowFor(id)
   if item.Thumbnail~="" then row.Thumbnail.Image=item.Thumbnail;row.Thumbnail.Visible=true
   else preview(row.Preview,item) end
  end
+end
+for _,row in dailyRows do
+ row.Activated:Connect(function()
+  local id=row:GetAttribute("ItemId")
+  if id and not busy then choose(id) end
+ end)
+end
+local function rowFor(id)
+ if rows[id] then return rows[id] end
+ local row=shop.Products.Template:Clone();row.Name=id
+ fillCard(row,id)
  row.Parent=shop.Products;rows[id]=row
  row.Activated:Connect(function() if not busy then choose(id) end end)
  return row
+end
+local function showcaseOrder(ids)
+ local ordered={}
+ local slots={Kayak={1},Paddle={2,3},Victory={4,5,6,7,8}}
+ local counts={}
+ for _,id in ids do
+  local item=Catalog.ById[id]
+  local category=item and item.Category
+  local index=(counts[category] or 0)+1
+  if slots[category] and slots[category][index] then
+   counts[category]=index;ordered[slots[category][index]]=id
+  end
+ end
+ return ordered
 end
 render=function()
  local encoded=player:GetAttribute("ShopInventory")
  if encoded then inventory=Http:JSONDecode(encoded) end
  for _,row in rows do row.Visible=false end
+ for _,row in dailyRows do row.Visible=false end
  local ids={}
  if showOwned then
-  for _,item in Catalog.Items do if inventory.Owned[item.Id] then table.insert(ids,item.Id) end end
+  for _,item in Catalog.Items do if inventory.Owned[item.Id] and matchesInventory(item) then table.insert(ids,item.Id) end end
  elseif tab=="Daily" and isCurrent() then
-  ids=rotation.ItemIds
+  ids=showcaseOrder(rotation.ItemIds)
  end
+ local visibleCount=0
  for order,id in ids do
-  local row=rowFor(id);local item=Catalog.ById[id]
+  visibleCount+=1
+  local row=tab=="Daily" and not showOwned and dailyRows[order] or rowFor(id)
+  fillCard(row,id)
+  local item=Catalog.ById[id]
   row.LayoutOrder=order;row.Visible=true
   row.State.Text=item and inventory.Equipped[item.Category]==id and "보유 중 · 장착 중"
    or inventory.Owned[id] and "보유 중" or item and item.Active and "상세 보기 / 구매" or "구매 불가"
  end
  shop.VictoryRandom.Visible=showOwned
  shop.VictoryRandom.Text=inventory.VictoryRandom and "승리 랜덤: 켜짐" or "승리 랜덤: 꺼짐"
- shop.Empty.Visible=#ids==0
- shop.Empty.Text=showOwned and "보유한 상품이 없습니다."
+ shop.Empty.Visible=visibleCount==0
+ shop.Empty.Text=showOwned and "표시할 보유 아이템이 없습니다."
   or tab=="Cash" and "캐쉬 상점 준비 중\n등록된 캐시 상품이 없습니다."
   or isCurrent() and "현재 판매 가능한 상품이 없습니다." or "오늘의 상품을 불러오는 중입니다."
- shop.Products.Visible=#ids>0
+ dailyPanel.Visible=tab=="Daily" and not showOwned and visibleCount>0
+ shop.Products.Visible=not dailyPanel.Visible and visibleCount>0
+ inventoryTools.Visible=showOwned
+ shop.RotationTimer.Visible=tab=="Daily"
+ for _,name in {"Daily","Inventory","Cash"} do
+  local button=shop.Categories[name]
+  button.BackgroundColor3=button:GetAttribute(name==tab and "SelectedColor" or "IdleColor")
+ end
  if not selected then return end
  local item=Catalog.ById[selected]
  if not item then closeDetails();return end
@@ -160,6 +219,13 @@ end
 shop.Categories.Daily.Activated:Connect(function() setTab("Daily") end)
 shop.Categories.Cash.Activated:Connect(function() setTab("Cash") end)
 shop.Categories.Inventory.Activated:Connect(function() setTab("Inventory") end)
+inventoryTools.Search:GetPropertyChangedSignal("Text"):Connect(function() shop.Products.CanvasPosition=Vector2.zero;render() end)
+local function cycleFilter()
+ filterIndex=(filterIndex+1)%(#Catalog.Categories+1)
+ inventoryTools.Filter.Text="필터: "..(Catalog.Categories[filterIndex] and Catalog.Categories[filterIndex].Name or "전체")
+ shop.Products.CanvasPosition=Vector2.zero;render()
+end
+inventoryTools.Filter.Activated:Connect(cycleFilter)
 local function send(action,id,equip)
  if busy then return end
  busy=true;render();shop.Notice.Text="처리 중..."
@@ -221,5 +287,5 @@ Run.PreSimulation:Connect(function()
   local item=Emotes.ById[previewId];previewRenderer:update(previewId,(os.clock()-previewStart)%item.Duration)
  end
 end)
-script.Destroying:Connect(clearPreview)
+script.Destroying:Connect(function() clearPreview();if previewRig then previewRig:Destroy() end end)
 readRotation()
