@@ -19,7 +19,7 @@ local config = {
  BoxRespawnTime=legacy.BoxRespawnTime, RouletteDuration=.65, HitProtection=1.35,
  MaxAddedSpeed=58, MaxUpSpeed=30, MaxSpin=3.5,
  LoadoutLimit=4, DefaultLoadout={"Rocket","WaterShield","WaterBomb","Banana"},
- Draw={Prices={[1]=500,[10]=4500},RarityWeights={Common=45,Uncommon=30,Rare=15,Epic=8,Legendary=2}},
+ Draw={ChestImage="rbxgameasset://Images/RaceChestClosed",OpenChestImage="rbxgameasset://Images/RaceChestOpen",Prices={[1]=500,[10]=4500},RarityWeights={Common=45,Uncommon=30,Rare=15,Epic=8,Legendary=2}},
  Legacy=legacy, Items={}, ById={}, LegacyModes={Chaos=true,Escape=true},
 }
 

@@ -8,7 +8,7 @@
 
 ## 아트 연결과 검증 범위
 
-승인된 2D 잉크풍 원본은 `Assets/RaceItems/IconsInkOriginal.png`이며, 게임용 `ItemIcons.png`는 1024×1024 RGBA, 4열×4행으로 구성된다. 경험의 Asset Manager에 ItemIcons 이름으로 등록하거나 IconAtlas.Image에 등록된 이미지 ID를 지정한다. 슬롯·인벤토리·결과창은 동일한 매핑을 사용한다.
+승인된 로우폴리 3D풍 원본은 `Assets/RaceItems/IconsLowPolyOriginal.png`이며, 게임용 `ItemIcons.png`는 1024×1024 RGBA, 4열×4행으로 구성된다. 경험의 Asset Manager에 ItemIcons 이름으로 등록하거나 IconAtlas.Image에 등록된 이미지 ID를 지정한다. 슬롯·인벤토리·결과창은 동일한 매핑을 사용한다. RaceChestClosed.png와 RaceChestOpen.png는 Asset Manager에 각각 같은 이름으로 등록한다.
 
 실제 Roblox DataStore 재접속, 네트워크 동시 사용, 모바일 터치와 PC 레이아웃, 설치형 아이템 모델과 맵별 접촉은 대상 Place 복제본에서 확인해야 한다. 자석은 기존 박스를 끌어오며, 트랙 코인 오브젝트의 지급 경로는 현재 소스에 없다.
 

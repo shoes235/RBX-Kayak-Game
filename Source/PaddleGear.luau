@@ -24,7 +24,11 @@ function Gear.pick(rank,count,mode,excludeId,loadout)
   equipped[item and item.Id or id]=true
  end
  local band=2
- if count>1 then band=math.clamp(math.floor((rank-1)/(count-1)*3)+1,1,3) end
+ if legacy then
+  if count>=3 then band=math.clamp(math.ceil(rank/count*3),1,3) end
+ elseif count>1 then
+  band=math.clamp(math.floor((rank-1)/(count-1)*3)+1,1,3)
+ end
  local candidates={}
  local total=0
  for _,item in rows do
