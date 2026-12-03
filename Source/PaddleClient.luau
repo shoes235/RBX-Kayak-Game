@@ -120,7 +120,8 @@ run:BindToRenderStep("PaddleCamera",Enum.RenderPriority.Camera.Value-1,function(
  if model and model:GetAttribute("RaceStatus")~="Racing" then hull=nil end
  local camera = workspace.CurrentCamera
  local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
- local spectating=spectatorCamera:update(dt)
+ local introCamera=shared:GetAttribute("Phase")=="Preview"
+ local spectating=not introCamera and spectatorCamera:update(dt)
  local seated=hull~=nil and canPaddle()
  if driving~=(seated or spectating) then
   driving=seated or spectating
@@ -145,7 +146,7 @@ run:BindToRenderStep("PaddleCamera",Enum.RenderPriority.Camera.Value-1,function(
   info.AFK.Visible=false
   return
  end
- followSubject(camera,humanoid)
+ if not introCamera then followSubject(camera,humanoid) end
 end)
 
 local function syncCharacterState()

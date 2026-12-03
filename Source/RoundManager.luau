@@ -26,7 +26,11 @@ function RoundManager:update(now)
    if e.voteBegin then
     e.voteBegin("ModeVote")
     self:set("ModeVote",now+c.VoteSeconds)
-   else self.roster=ready;self:set("Preparing") end
+   else
+    self.roster=ready
+    if e.reveal then e.reveal() end
+    self:set("Revealing",now+c.RevealSeconds)
+   end
   end
  elseif self.phase=="ModeVote" and now>=self.deadline then
   e.voteEnd()
@@ -35,14 +39,40 @@ function RoundManager:update(now)
  elseif self.phase=="MapVote" and now>=self.deadline then
   e.voteEnd()
   self.roster=e.candidates()
-  self:set("Preparing")
+  if e.reveal then e.reveal() end
+  self:set("Revealing",now+c.RevealSeconds)
+ elseif self.phase=="Revealing" and now>=self.deadline then
+  self.loadingSince=now
+  self:set("Preparing",now+c.PrepareTimeout)
  elseif self.phase=="Preparing" then
-  local start=now+c.Countdown
-  self.busy=true
-  local launched=e.prepare(self.roster,start)
-  self.busy=false
-  self.roster=nil
-  if launched then self:set("Starting",workspace:GetServerTimeNow()+c.Countdown) else self:set("WaitingForPlayers") end
+  if not self.prepareTask then
+   self.prepareDone=false
+   self.prepareTask=task.defer(function()
+    local earliestStart=now+c.PrepareTimeout+c.ReadyTimeout+c.PreviewSeconds+c.Countdown
+    self.prepareOK,self.prepared=pcall(e.prepare,self.roster,earliestStart)
+    self.prepareDone=true
+   end)
+  elseif self.prepareDone or now>=self.deadline then
+   local timedOut=not self.prepareDone
+   if timedOut then task.cancel(self.prepareTask) end
+   self.prepareTask=nil;self.roster=nil
+   if not timedOut and self.prepareOK and self.prepared then
+    self:set("Loading",now+c.ReadyTimeout)
+   else
+    if e.loadFailed then e.loadFailed(timedOut and "맵 준비 제한시간 초과" or tostring(self.prepared)) end
+    self:set("LoadFailed",now+c.FailureSeconds)
+   end
+  end
+ elseif self.phase=="Loading" then
+  local expired=now>=self.deadline
+  if now-self.loadingSince>=c.MinimumSeconds and (e.ready() or expired) then
+   if e.preview then e.preview(expired) end
+   self:set("Preview",now+c.PreviewSeconds)
+  end
+ elseif self.phase=="Preview" and now>=self.deadline then
+  self:set("Starting",now+c.Countdown)
+ elseif self.phase=="LoadFailed" and now>=self.deadline then
+  self:set("Resetting")
  elseif self.phase=="Starting" and now>=self.deadline then
   e.start(now)
   self:set("Playing",now+c.Timeout)

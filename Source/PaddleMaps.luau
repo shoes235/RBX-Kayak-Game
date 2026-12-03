@@ -21,6 +21,7 @@ function Maps:load(selected)
  local template=choices[self.random:NextInteger(1,#choices)]
  local map=template:Clone()
  map.Name="ActiveMap"
+ self.active=map
  self:createWater(map)
  map.Parent=self.container
  self.active=map
@@ -150,5 +151,3 @@ function Maps:unload()
  self.shared:SetAttribute("MapName",nil)
 end
 return Maps
-
-
