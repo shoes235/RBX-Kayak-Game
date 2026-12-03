@@ -2,6 +2,7 @@ local Players=game:GetService("Players")
 local TweenService=game:GetService("TweenService")
 local RunService=game:GetService("RunService")
 local Debris=game:GetService("Debris")
+local SoundService=game:GetService("SoundService")
 local theme=require(game.ReplicatedStorage:WaitForChild("PaddlePanic"):WaitForChild("UITheme"))
 local motion=theme.Motion
 local player=Players.LocalPlayer
@@ -10,6 +11,8 @@ local screens={PaddleHUD=true,RaceHUD=true,SessionHUD=true,RacePresentation=true
 local popups={ServerPopup=true,PartyPopup=true,ShopPopup=true,Invitation=true,Vote=true,Spectator=true}
 local bound={}
 local scales={}
+local buttonClickSound=SoundService:FindFirstChild("ButtonClickSound")
+local fallSound=SoundService:FindFirstChild("FallSound")
 
 local function tween(object,seconds,properties,style)
  local animation=TweenService:Create(object,TweenInfo.new(seconds,style or Enum.EasingStyle.Quad,Enum.EasingDirection.Out),properties)
@@ -28,6 +31,7 @@ local function bind(o)
   or o.Name=="Warning" and screen.Name=="PaddleHUD"
   or o.Name=="Place" and o.Parent.Parent.Name=="List"
   or o.Name=="Value" and o.Parent.Name=="Coins"
+  or o.Name=="Stats" and screen.Name=="PaddleHUD"
  if not button and not popup and not feedback then return end
  local connections={}
  bound[o]=connections
@@ -60,6 +64,9 @@ local function bind(o)
   connect(o.MouseLeave,function() hovering=false;pressed=false;update() end)
   connect(o.InputBegan,function(input)
    if o.Active and (input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch) then pressed=true;update() end
+  end)
+  connect(o.Activated,function()
+   if buttonClickSound then buttonClickSound:Play() end
   end)
   connect(o.InputEnded,function(input)
    if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then pressed=false;update() end
@@ -95,6 +102,7 @@ local function bind(o)
   connect(o:GetPropertyChangedSignal("Text"),function()
    local changed=o.Text~=lastText;lastText=o.Text
    if not changed or o.Text=="" then return end
+   if o.Name=="Stats" and o.Text=="SPLASH!" and fallSound then fallSound:Play() end
    if o.Name=="Warning" then
     if rotationTween then rotationTween:Cancel() end
     o.Rotation=-motion.Shake
