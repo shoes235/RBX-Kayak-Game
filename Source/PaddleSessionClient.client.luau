@@ -5,6 +5,8 @@ local shared=game.ReplicatedStorage:WaitForChild("PaddlePanic")
 local gui=player.PlayerGui:WaitForChild("SessionHUD")
 local remote=shared:WaitForChild("SessionAction")
 local lobby=gui.Lobby
+local inputService=game:GetService("UserInputService")
+local mobileLobbyScale=lobby:GetAttribute("MobileScale") or 0.85
 local server=gui.ServerPopup
 local party=gui.PartyPopup
 local shop=gui.ShopPopup
@@ -18,7 +20,7 @@ lobby.PartyButton.Activated:Connect(function() if popup=="Party" then popup=nil 
 server.Close.Activated:Connect(function() popup=nil end)
 party.Close.Activated:Connect(function() popup=nil end)
 gui.Dim.Activated:Connect(function() popup=nil end)
-game:GetService("UserInputService").InputBegan:Connect(function(input,processed) if not processed and input.KeyCode==Enum.KeyCode.Escape then popup=nil end end)
+inputService.InputBegan:Connect(function(input,processed) if not processed and input.KeyCode==Enum.KeyCode.Escape then popup=nil end end)
 local function send(action,value) remote:FireServer(action,value) end
 server.Solo.Activated:Connect(function() send("Switch","SOLO") end)
 server.Duo.Activated:Connect(function() send("Switch","DUO") end)
@@ -123,7 +125,8 @@ game:GetService("RunService").Heartbeat:Connect(function()
  gui.Coins.ResponsiveScale.Scale=math.min(1,(size.X-24)/400)
  server.ResponsiveScale.Scale=math.min(1,(size.X-24)/400,(size.Y-24)/230)
  party.ResponsiveScale.Scale=math.min(1,(size.X-24)/400,(size.Y-24)/300)
- lobby.ResponsiveScale.Scale=math.min(1,(size.Y-100)/164)
+ local lobbyScale=inputService.PreferredInput==Enum.PreferredInput.Touch and mobileLobbyScale or 1
+ lobby.ResponsiveScale.Scale=math.min(lobbyScale,(size.Y-100)/164)
  gui.Invitation.ResponsiveScale.Scale=math.min(1,(size.X-24)/340)
  gui.Status.ResponsiveScale.Scale=math.min(gui.Status:GetAttribute("PreferredScale"),(size.X-24)/330)
 end)
