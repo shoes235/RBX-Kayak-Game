@@ -9,6 +9,7 @@
         "HUDConfig": {"$path": "Source/HUDConfig.luau"},
         "RaceItemModels": {"$path": "Assets/RaceItems/RaceItemModels.rbxmx"},
         "DrawBoxModels": {"$path": "Assets/RaceItems/DrawBoxModels.rbxmx"},
+        "DrawReel": {"$path": "Source/DrawReel.luau"},
         "ItemConfig": {"$path": "Source/ItemConfig.luau"},
         "ModeConfig": {"$path": "Source/ModeConfig.luau"}
       }
