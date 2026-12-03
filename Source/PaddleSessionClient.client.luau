@@ -22,8 +22,58 @@ party.Close.Activated:Connect(function() popup=nil end)
 gui.Dim.Activated:Connect(function() popup=nil end)
 inputService.InputBegan:Connect(function(input,processed) if not processed and input.KeyCode==Enum.KeyCode.Escape then popup=nil end end)
 local function send(action,value) remote:FireServer(action,value) end
-server.Solo.Activated:Connect(function() send("Switch","SOLO") end)
-server.Duo.Activated:Connect(function() send("Switch","DUO") end)
+local tween=game:GetService("TweenService")
+local function animate(o,scale)
+ local effect=o:FindFirstChild("Motion") or Instance.new("UIScale")
+ effect.Name="Motion";effect.Parent=o
+ tween:Create(effect,TweenInfo.new(.14,Enum.EasingStyle.Quad),{Scale=scale}):Play()
+end
+local function wireButton(b)
+ local base=b.Parent:FindFirstChild(b.Name.."Base")
+ if base then
+  local function sync()
+   base.Visible=b.Visible
+   base.BackgroundColor3=b.BackgroundColor3:Lerp(Color3.fromHex("243047"),.38)
+  end
+  sync()
+  b:GetPropertyChangedSignal("Visible"):Connect(sync)
+  b:GetPropertyChangedSignal("BackgroundColor3"):Connect(sync)
+ end
+ b.MouseEnter:Connect(function() if b.Interactable then animate(b,1.04) end end)
+ b.MouseLeave:Connect(function() animate(b,1) end)
+ local rest=b.Position
+ b.MouseButton1Down:Connect(function() b.Position=rest+UDim2.fromOffset(0,2) end)
+ local function reset() b.Position=rest end
+ b.MouseButton1Up:Connect(reset)
+ b.MouseLeave:Connect(reset)
+end
+for _,p in {server,party} do
+ for _,o in p:GetDescendants() do if o:IsA("TextButton") then wireButton(o) end end
+ p:GetPropertyChangedSignal("Visible"):Connect(function()
+  if p.Visible then
+   local effect=p:FindFirstChild("EntryMotion") or Instance.new("NumberValue",p)
+   effect.Name="EntryMotion";effect.Value=.93
+   tween:Create(effect,TweenInfo.new(.25,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Value=1}):Play()
+  end
+ end)
+end
+task.spawn(function()
+ local ok,err=pcall(function()
+  game:GetService("ContentProvider"):PreloadAsync({server.SoloCard.Illustration,server.DuoCard.Illustration})
+ end)
+ if not ok then warn("Server card illustration preload: "..tostring(err)) end
+end)
+local travelUntil=0
+local function travel(target)
+ if os.clock()<travelUntil or player:GetAttribute("Transferring") then return end
+ local leader=player:GetAttribute("PartyLeader")
+ if target==shared:GetAttribute("ServerType") or (leader and leader~=player.UserId) then return end
+ travelUntil=os.clock()+1
+ send("Switch",target)
+end
+server.Solo.Activated:Connect(function() travel("SOLO") end)
+server.Duo.Activated:Connect(function() travel("DUO") end)
+party.Travel.Activated:Connect(function() travel("DUO") end)
 party.Create.Activated:Connect(function() send("Create") end)
 party.Leave.Activated:Connect(function() send("Leave") end)
 party.Invite.Activated:Connect(function()
@@ -36,6 +86,37 @@ party.Invite.Activated:Connect(function()
  end
  send("Invite",id)
 end)
+local function portrait(id)
+ return "rbxthumb://type=AvatarBust&id="..id.."&w=180&h=180"
+end
+local rows={}
+local function loadFriends()
+ local ok,friends=pcall(function() return player:GetFriendsOnlineAsync(200) end)
+ if not ok then
+  localNotice="친구 목록을 불러오지 못했습니다.";noticeUntil=os.clock()+4
+  return
+ end
+ for _,row in rows do row:Destroy() end
+ table.clear(rows)
+ for i,f in friends do
+  local id=f.VisitorId
+  local row=party.FriendTemplate.Row:Clone()
+  row.LayoutOrder=i;row.Visible=true
+  row.Avatar.Image=portrait(id);row.Nickname.Text=f.DisplayName or f.UserName
+  local invite=row.Invite
+  invite.Activated:Connect(function() send("Invite",id) end)
+  wireButton(invite)
+  row.Parent=party.Friends;rows[id]=row
+ end
+ if #friends==0 then localNotice="현재 온라인 친구가 없습니다.";noticeUntil=os.clock()+4 end
+end
+local fetching=false
+local function refresh()
+ if fetching then return end
+ fetching=true;task.spawn(function() loadFriends();fetching=false end)
+end
+party:GetPropertyChangedSignal("Visible"):Connect(function() if party.Visible then refresh() end end)
+party.Member.Add.Activated:Connect(function() refresh();party.Target:CaptureFocus() end)
 local selection=0
 party.Next.Activated:Connect(function()
  local list={}
@@ -136,13 +217,52 @@ game:GetService("RunService").Heartbeat:Connect(function()
   timerBadge.BackgroundColor3=seconds<=5 and Color3.fromRGB(36,48,71) or Color3.fromRGB(36,48,71)
  end
  local serverType=shared:GetAttribute("ServerType") or "SOLO"
- server.Server.Text=serverType.." SERVER"
- party.Party.Text=player:GetAttribute("PartyMembers") or "No party"
+ local leaderId=player:GetAttribute("PartyLeader")
+ local member
+ for _,p in Players:GetPlayers() do
+  if leaderId and p.UserId~=leaderId and p:GetAttribute("PartyLeader")==leaderId then member=p;break end
+ end
+ local leader=(leaderId and Players:GetPlayerByUserId(leaderId)) or player
+ party.Party.Text=member and "2/2" or "1/2"
+ party.Leader.Avatar.Image=portrait(leader.UserId);party.Leader.Nickname.Text=leader.DisplayName
+ party.Member.Add.Visible=not member
+ party.Member.Role.Visible=member~=nil
+ party.Member.Nickname.Text=member and member.DisplayName or ""
+ local image=member and portrait(member.UserId) or ""
+ if image~=party.Member.Avatar.Image then
+  party.Member.Avatar.Image=image
+  if member then animate(party.Member.Avatar,1.04);task.delay(.18,function() animate(party.Member.Avatar,1) end) end
+ end
+ local moving=player:GetAttribute("Transferring") or os.clock()<travelUntil
+ local owner=not leaderId or leaderId==player.UserId
+ for _,entry in {{server.Solo,"SOLO"},{server.Duo,"DUO"},{party.Travel,"DUO"}} do
+  local b,target=entry[1],entry[2]
+  local current=serverType==target
+  b.Interactable=owner and not current and not moving
+  b.Text=moving and "이동 중…" or current and (b==party.Travel and "현재 듀오 서버" or "현재 서버") or not owner and "파티장 대기" or b==party.Travel and "듀오 서버 이동" or "이동하기 ›"
+  b.BackgroundColor3=current and Color3.fromHex("58D68D") or Color3.fromHex("FFD447")
+ end
+ local canInvite=owner and not member and not moving
+ party.Invite.Interactable=canInvite
+ for id,row in rows do
+  local pending=(player:GetAttribute("InvitePending_"..id) or 0)>os.time()
+  row.Invite.Interactable=canInvite and not pending
+  local status=pending and "전송됨 · 대기" or "초대"
+  if row.Invite.Text~=status then
+   row.Invite.Text=status;row.Invite.TextSize=pending and 12 or 16
+   animate(row.Avatar,1.04);task.delay(.16,function() if row.Parent then animate(row.Avatar,1) end end)
+  end
+ end
+ for _,card in {server.SoloCard,server.DuoCard} do
+  local current=(card==server.SoloCard and serverType=="SOLO") or (card==server.DuoCard and serverType=="DUO")
+  card.Current.Visible=current
+  card.Population.Text=current and ("접속 인원  "..#Players:GetPlayers().." / "..Players.MaxPlayers) or ""
+ end
  party.Notice.Text=noticeUntil and os.clock()<noticeUntil and localNotice or player:GetAttribute("SessionNotice") or ""
  server.Notice.Text=party.Notice.Text
  party.Create.Visible=player:GetAttribute("PartyLeader")==nil
  party.Leave.Visible=player:GetAttribute("PartyLeader")~=nil
- server.Matching.Text=player:GetAttribute("Transferring") and "Moving..." or serverType=="SOLO" and "Solo ready" or player:GetAttribute("PartyMembers") and "Waiting with party" or "Auto matching · odd player waits"
+ server.Matching.Text=moving and "이동 중…" or serverType=="SOLO" and "솔로 레이스" or member and "파티 매칭" or "자동 파트너 매칭"
  gui.Invitation.Visible=inLobby and player:GetAttribute("InviteFrom")~=nil and (player:GetAttribute("InviteExpires") or 0)>os.time()
  gui.Dim.Visible=server.Visible or party.Visible or shop.Visible or gui.Invitation.Visible
  gui.Invitation.Message.Text=(player:GetAttribute("InviteName") or "Friend").." invited you to a party"
@@ -165,8 +285,8 @@ game:GetService("RunService").Heartbeat:Connect(function()
  gui.Vote.ResponsiveScale.Scale=math.min(gui.Vote:GetAttribute("PreferredScale"),(size.X-24)/gui.Vote.Size.X.Offset,(size.Y-90)/gui.Vote.Size.Y.Offset)
  shop.ResponsiveScale.Scale=math.min(1,(size.X-uiTheme.ViewportMargin)/shop.Size.X.Offset,(size.Y-uiTheme.ViewportMargin)/shop.Size.Y.Offset)
  gui.Coins.ResponsiveScale.Scale=math.min(1,(size.X-24)/400)
- server.ResponsiveScale.Scale=math.min(1,(size.X-24)/400,(size.Y-24)/230)
- party.ResponsiveScale.Scale=math.min(1,(size.X-24)/400,(size.Y-24)/300)
+ server.ResponsiveScale.Scale=math.min(1,(size.X-24)/server.Size.X.Offset,(size.Y-24)/server.Size.Y.Offset)*(server:FindFirstChild("EntryMotion") and server.EntryMotion.Value or 1)
+ party.ResponsiveScale.Scale=math.min(1,(size.X-24)/party.Size.X.Offset,(size.Y-24)/party.Size.Y.Offset)*(party:FindFirstChild("EntryMotion") and party.EntryMotion.Value or 1)
  local lobbyScale=inputService.PreferredInput==Enum.PreferredInput.Touch and mobileLobbyScale or 1
  lobby.ResponsiveScale.Scale=math.min(lobbyScale,(size.Y-100)/164)
  gui.Invitation.ResponsiveScale.Scale=math.min(1,(size.X-24)/340)
