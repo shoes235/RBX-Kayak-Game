@@ -59,6 +59,31 @@ function Maps:load(selected)
  map.Parent=self.container
  self.active=map
  self:applyEnvironment(map)
+ for _,body in map.MovingObstacles:GetChildren() do
+  local art=body:FindFirstChild("CourseObstacleArt")
+  if art then
+   local parts=art:GetChildren()
+   local function syncObstacleAlpha()
+    for _,part in parts do part.Transparency=body.Transparency end
+   end
+   body:GetPropertyChangedSignal("Transparency"):Connect(syncObstacleAlpha)
+   syncObstacleAlpha()
+  end
+ end
+ for _,groupName in {"MovingObstacles","Gimmicks"} do
+  local group=map:FindFirstChild(groupName)
+  if not group then continue end
+  for _,object in group:GetChildren() do
+   local cue=object:FindFirstChild("CourseWarning")
+   if cue and cue:IsA("Highlight") then
+    local function refresh()
+     cue.Enabled=object:GetAttribute("Warning")==true
+    end
+    object:GetAttributeChangedSignal("Warning"):Connect(refresh)
+    refresh()
+   end
+  end
+ end
  self.previous=template.Name
  self.shared:SetAttribute("MapId",template.Name)
  self.shared:SetAttribute("MapName",map:GetAttribute("DisplayName"))
@@ -66,6 +91,15 @@ function Maps:load(selected)
 end
 
 function Maps:applyEnvironment(map)
+ local settings=map:FindFirstChild("LightingSettings")
+ if settings and settings:GetAttribute("GradeTint") then
+  local grade=Instance.new("ColorCorrectionEffect")
+  grade.Name="PaddleCourseGrade"
+  grade.TintColor=settings:GetAttribute("GradeTint")
+  grade.Saturation=settings:GetAttribute("GradeSaturation") or 0
+  grade.Parent=Lighting
+  self.courseGrade=grade
+ end
  self.environment={}
  for _,group in {{map:FindFirstChild("LightingSettings"),Lighting,lightingProperties},{map:FindFirstChild("WaterSettings"),workspace.Terrain,waterProperties}} do
   local settings,target,properties=group[1],group[2],group[3]
@@ -169,6 +203,7 @@ function Maps:createRouteWater(map)
 end
 
 function Maps:unload()
+ if self.courseGrade then self.courseGrade:Destroy();self.courseGrade=nil end
  if self.active then
   for _,sound in self.active:GetDescendants() do if sound:IsA("Sound") then sound:Stop() end end
  end

@@ -14,18 +14,13 @@ local lobby = gui:WaitForChild("Lobby")
 local boats = workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
 local keys = {[Enum.KeyCode.A]="Left",[Enum.KeyCode.D]="Right",[Enum.KeyCode.Q]="Left",[Enum.KeyCode.E]="Right",[Enum.KeyCode.F]="Item",[Enum.KeyCode.ButtonY]="Item"}
 local config = require(shared:WaitForChild("KayakConfig"))
-local environmentConfig = require(shared:WaitForChild("EnvironmentConfig"))
-local raceOcclusion = {active=false, fogStart=nil, fogEnd=nil, lobbyState={}}
+local raceOcclusion = {active=false, lobbyState={}}
 local function setRaceOcclusion(active)
  if raceOcclusion.active==active then return end
  raceOcclusion.active=active
  if active then
   raceOcclusion.atmosphere=lighting:FindFirstChildOfClass("Atmosphere")
   if raceOcclusion.atmosphere then raceOcclusion.atmosphere.Parent=nil end
-  raceOcclusion.fogStart=lighting.FogStart
-  raceOcclusion.fogEnd=lighting.FogEnd
-  lighting.FogStart=environmentConfig.RaceFogStart
-  lighting.FogEnd=environmentConfig.RaceFogEnd
   local worldLobby=workspace:FindFirstChild("PaddleLobby")
   if worldLobby then
    for _,object in worldLobby:GetDescendants() do
@@ -36,8 +31,6 @@ local function setRaceOcclusion(active)
    end
   end
  else
-  lighting.FogStart=raceOcclusion.fogStart
-  lighting.FogEnd=raceOcclusion.fogEnd
   if raceOcclusion.atmosphere then
    raceOcclusion.atmosphere.Parent=lighting
    raceOcclusion.atmosphere=nil
