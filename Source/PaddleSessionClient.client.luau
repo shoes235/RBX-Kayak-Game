@@ -29,7 +29,17 @@ local function animate(o,scale)
  tween:Create(effect,TweenInfo.new(.14,Enum.EasingStyle.Quad),{Scale=scale}):Play()
 end
 local function wireButton(b)
- b.MouseEnter:Connect(function() animate(b,1.04) end)
+ local base=b.Parent:FindFirstChild(b.Name.."Base")
+ if base then
+  local function sync()
+   base.Visible=b.Visible
+   base.BackgroundColor3=b.BackgroundColor3:Lerp(Color3.fromHex("243047"),.38)
+  end
+  sync()
+  b:GetPropertyChangedSignal("Visible"):Connect(sync)
+  b:GetPropertyChangedSignal("BackgroundColor3"):Connect(sync)
+ end
+ b.MouseEnter:Connect(function() if b.Interactable then animate(b,1.04) end end)
  b.MouseLeave:Connect(function() animate(b,1) end)
  local rest=b.Position
  b.MouseButton1Down:Connect(function() b.Position=rest+UDim2.fromOffset(0,2) end)
@@ -90,14 +100,10 @@ local function loadFriends()
  table.clear(rows)
  for i,f in friends do
   local id=f.VisitorId
-  local row=Instance.new("Frame")
-  row.Size=UDim2.new(1,-8,0,46);row.BackgroundTransparency=1;row.LayoutOrder=i
-  local avatar=party.Leader.Avatar:Clone()
-  avatar.Size=UDim2.fromOffset(44,44);avatar.Position=UDim2.fromOffset(6,0);avatar.Image=portrait(id);avatar.Parent=row
-  local name=party.Leader.Nickname:Clone()
-  name.Text=(f.DisplayName or f.UserName).." · 온라인";name.Size=UDim2.new(1,-180,1,0);name.Position=UDim2.fromOffset(56,0);name.TextSize=17;name.TextXAlignment=Enum.TextXAlignment.Left;name.Parent=row
-  local invite=party.Invite:Clone()
-  invite.Position=UDim2.new(1,-108,0,5);invite.Size=UDim2.fromOffset(98,35);invite.Parent=row
+  local row=party.FriendTemplate.Row:Clone()
+  row.LayoutOrder=i;row.Visible=true
+  row.Avatar.Image=portrait(id);row.Nickname.Text=f.DisplayName or f.UserName
+  local invite=row.Invite
   invite.Activated:Connect(function() send("Invite",id) end)
   wireButton(invite)
   row.Parent=party.Friends;rows[id]=row
@@ -221,7 +227,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
   local b,target=entry[1],entry[2]
   local current=serverType==target
   b.Interactable=owner and not current and not moving
-  b.Text=moving and "이동 중…" or current and "✓ 현재 서버" or not owner and "파티장 대기" or b==party.Travel and "듀오 서버 이동" or "이동하기 ›"
+  b.Text=moving and "이동 중…" or current and (b==party.Travel and "현재 듀오 서버" or "현재 서버") or not owner and "파티장 대기" or b==party.Travel and "듀오 서버 이동" or "이동하기 ›"
   b.BackgroundColor3=current and Color3.fromHex("58D68D") or Color3.fromHex("FFD447")
  end
  local canInvite=owner and not member and not moving
@@ -229,9 +235,17 @@ game:GetService("RunService").Heartbeat:Connect(function()
  for id,row in rows do
   local pending=(player:GetAttribute("InvitePending_"..id) or 0)>os.time()
   row.Invite.Interactable=canInvite and not pending
-  row.Invite.Text=pending and "대기 중" or "초대"
+  local status=pending and "전송됨 · 대기" or "초대"
+  if row.Invite.Text~=status then
+   row.Invite.Text=status;row.Invite.TextSize=pending and 12 or 16
+   animate(row.Avatar,1.04);task.delay(.16,function() if row.Parent then animate(row.Avatar,1) end end)
+  end
  end
- server.Server.Text=serverType.." · "..#Players:GetPlayers().."/"..Players.MaxPlayers
+ for _,card in {server.SoloCard,server.DuoCard} do
+  local current=(card==server.SoloCard and serverType=="SOLO") or (card==server.DuoCard and serverType=="DUO")
+  card.Current.Visible=current
+  card.Population.Text=current and ("접속 인원  "..#Players:GetPlayers().." / "..Players.MaxPlayers) or ""
+ end
  party.Notice.Text=noticeUntil and os.clock()<noticeUntil and localNotice or player:GetAttribute("SessionNotice") or ""
  server.Notice.Text=party.Notice.Text
  party.Create.Visible=player:GetAttribute("PartyLeader")==nil
