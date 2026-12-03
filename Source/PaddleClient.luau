@@ -82,27 +82,51 @@ local function setRaceOcclusion(active)
  end
 end
 
-local visualMask={map=nil,hidden={},nextUpdate=0}
+local visualMask={map=nil,hidden={},nextUpdate=0,added=nil,removing=nil}
+local function restoreMaskedPart(object)
+ local value=visualMask.hidden[object]
+ if value~=nil then
+  object.LocalTransparencyModifier=value
+  visualMask.hidden[object]=nil
+ end
+end
 local function restoreVisualMask()
- for object,value in visualMask.hidden do
-  if object.Parent then object.LocalTransparencyModifier=value end
+ if visualMask.added then visualMask.added:Disconnect();visualMask.added=nil end
+ if visualMask.removing then visualMask.removing:Disconnect();visualMask.removing=nil end
+ for object in visualMask.hidden do
+  if object.Parent then restoreMaskedPart(object) end
  end
  table.clear(visualMask.hidden)
+ visualMask.map=nil
+ visualMask.nextUpdate=0
 end
+local function applyBakedMask(object)
+ if object:IsA("BasePart") and object:GetAttribute("HideRaceBackdrop")==true and visualMask.hidden[object]==nil then
+  visualMask.hidden[object]=object.LocalTransparencyModifier
+  object.LocalTransparencyModifier=1
+ end
+end
+script.Destroying:Connect(restoreVisualMask)
 local function setRaceVisualMask(active)
  if not active then
-  visualMask.map=nil
-  restoreVisualMask()
+  if visualMask.map then restoreVisualMask() end
   return
  end
- if os.clock()<visualMask.nextUpdate then return end
- visualMask.nextUpdate=os.clock()+.5
- local map=workspace:FindFirstChild("PaddlePanic") and workspace.PaddlePanic:FindFirstChild("ActiveMap")
+ local map=boats.Parent:FindFirstChild("ActiveMap")
  if map~=visualMask.map then
   restoreVisualMask()
   visualMask.map=map
  end
- if not map then return end
+ if not map or visualMask.added then return end
+ if map:GetAttribute("RaceBackdropMaskVersion")==1 then
+  visualMask.added=map.DescendantAdded:Connect(applyBakedMask)
+  visualMask.removing=map.DescendantRemoving:Connect(restoreMaskedPart)
+  for _,object in map:GetDescendants() do applyBakedMask(object) end
+  return
+ end
+ -- Unbaked map templates retain the original distance-based behavior.
+ if os.clock()<visualMask.nextUpdate then return end
+ visualMask.nextUpdate=os.clock()+.5
  local nodes=map:FindFirstChild("RouteNodes")
  if not nodes then return end
  local points={}
