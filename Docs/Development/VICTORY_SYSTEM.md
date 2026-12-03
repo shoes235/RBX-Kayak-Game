@@ -1,7 +1,7 @@
 # 승리 이모트 시스템 — 2026-12-03
 ## 구현 상태
 36개 정의(개인/공용 28, 듀오 8)와 R6 절차식 동작 초안을 구현했다. 기존 PaddleData, ShopCatalog, 결과 처리와 연동한다. 서버 구매 검증, 중복 방지, 랜덤 장착 저장, 듀오 초대, 동기화 시각, 개인 건너뛰기, 고정 카메라 및 종료 정리를 지원한다.
-VictoryConfig.Enabled=false이며 모든 신규 정의는 PendingReview/IsEnabled=false이다. 검토 자산은 Workspace.VictorySystemReview에만 있다. 기존 승인된 victory_cheer는 유지한다.
+VictoryConfig.Enabled=true로 승인된 1~3위 단상과 기존 victory_cheer를 재생한다. 신규 36종 정의는 PendingReview/IsEnabled=false를 유지한다. 단상 적용 및 최신 검증은 TOP_THREE_PODIUM.md를 참고한다.
 AnimationId, PartnerAnimationId, IconId, SFXId는 빈 값이다. 동작은 SequenceId를 통한 자체 관절 연출이다. 개별 표정 자산과 효과음은 미완성이며 업로드된 썸네일 대신 ViewportFrame 포즈를 사용한다. 신규 시각 자산은 사용자 승인 전 판매/승리 연출에 활성화하지 않는다.
 ## 책임과 변경 파일
 - VictoryEmoteData/Config: 36종 정의, 가격, 시간, 관절/발사 설정.

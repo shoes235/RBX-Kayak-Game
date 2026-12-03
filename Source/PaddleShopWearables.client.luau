@@ -2,6 +2,7 @@ local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
 local shared=game.ReplicatedStorage:WaitForChild("PaddlePanic")
 local Catalog=require(shared:WaitForChild("ShopCatalog"))
+local victoryConfig=require(shared:WaitForChild("VictoryConfig"))
 local config=require(shared:WaitForChild("EnvironmentConfig"))
 local assets=shared:WaitForChild("ShopAssets")
 local boats=workspace:WaitForChild("PaddlePanic"):WaitForChild("Kayaks")
@@ -59,7 +60,7 @@ RunService.Heartbeat:Connect(function(dt)
    r.played=false
   end
   r.character=character
-  if phase=="Results" and not r.played and player:GetAttribute("FinishRank")==1 and humanoid and humanoid.Health>0 then
+  if not victoryConfig.Enabled and phase=="Results" and not r.played and player:GetAttribute("FinishRank")==1 and humanoid and humanoid.Health>0 then
    local animation=asset(player:GetAttribute("EquippedVictory"),"Victory")
    local animator=humanoid:FindFirstChildOfClass("Animator")
    if animation and animation:IsA("Animation") and animator then

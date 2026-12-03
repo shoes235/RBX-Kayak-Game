@@ -340,11 +340,9 @@ local function finishRound(now)
   end
   physics:removeBoat(kayak)
  end
- local winner
- for _,boat in boats do if boat.race.finished and boat.race.finishRank==1 then winner=boat;break end end
  -- Cosmetic work cannot interrupt rank calculation, rewards, or lobby recovery.
  task.defer(function()
-  local ok,err=pcall(function() Victory:finish(winner,roundId) end)
+  local ok,err=pcall(function() Victory:finish(boats,roundId) end)
   if not ok then warn("Victory presentation failed: "..tostring(err)) end
  end)
 end
