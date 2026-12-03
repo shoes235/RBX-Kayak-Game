@@ -1,0 +1,52 @@
+-- Cosmetic values only. Asset names resolve below PaddlePanic.ShopAssets.
+local Catalog={
+ Categories={
+  {Id="Kayak",Name="카약 스킨",Default="kayak_classic"},
+  {Id="Paddle",Name="패들 스킨",Default="paddle_default"},
+  {Id="Effect",Name="물결·이동 이펙트"},
+  {Id="Victory",Name="승리 이모트"},
+  {Id="Trail",Name="트레일"},
+  {Id="Aura",Name="아우라"},
+  {Id="Emote",Name="감정 표현"},
+  {Id="Title",Name="칭호"},
+ },
+ Rarities={Common=Color3.fromRGB(156,163,175),Uncommon=Color3.fromRGB(77,190,112),Rare=Color3.fromRGB(75,153,245),Epic=Color3.fromRGB(175,101,235),Legendary=Color3.fromRGB(245,195,65)},
+ RequestInterval=.35,
+ Items={},ById={},ByCategory={},
+}
+local rows={
+ {"kayak_classic","클래식 카약","기본 지급되는 클래식 카약입니다.","Kayak","Common",0,"ClassicKayak"},
+ {"kayak_racing","레이싱 카약","날렵한 선수와 레이싱 장식. 속도는 기본 카약과 같습니다.","Kayak","Uncommon",500,"RacingKayak"},
+ {"kayak_log","통나무 카약","나무결과 통나무 선체로 강을 탐험하세요.","Kayak","Rare",800,"LogKayak"},
+ {"kayak_duck","오리 튜브","오리 머리와 둥근 튜브가 돋보이는 카약입니다.","Kayak","Epic",1200,"DuckKayak"},
+ {"kayak_ghost","유령선","유령 선체를 가진 신비로운 배입니다.","Kayak","Legendary",2500,"GhostKayak"},
+ {"kayak_pirate","해적선","해적 장식과 돛을 갖춘 작은 해적선입니다.","Kayak","Legendary",3000,"PirateKayak"},
+ {"paddle_default","기본 패들","처음부터 사용할 수 있는 양날 패들입니다.","Paddle","Common",0,"DefaultPaddle"},
+ {"paddle_wood","나무 패들","넓은 나무 날과 손잡이를 갖춘 패들입니다.","Paddle","Uncommon",250,"WoodPaddle"},
+ {"paddle_glow","야광 패들","빛나는 날이 물 위에 선명한 궤적을 그립니다.","Paddle","Rare",700,"GlowPaddle"},
+ {"paddle_gold","황금 패들","황금 장식으로 완성한 의식용 패들입니다.","Paddle","Legendary",1500,"GoldPaddle"},
+ {"paddle_banana","왕바나나 패들","거대한 통바나나를 양손으로 들고 노를 젓습니다.","Paddle","Epic",1000,"BananaPaddle"},
+ {"effect_bubbles","비눗방울","이동할 때 작은 비눗방울이 떠오릅니다.","Effect","Uncommon",400,"Bubbles"},
+ {"effect_rainbow","무지개 물결","선미에 무지개빛 물결을 남깁니다.","Effect","Epic",1000,"Rainbow"},
+ {"effect_ghost","유령 안개","희미한 안개가 카약 뒤를 따라갑니다.","Effect","Epic",1500,"GhostMist"},
+ {"victory_confetti","종이 폭죽","1위 완주 시 종이 폭죽으로 축하합니다.","Victory","Rare",500,"Confetti"},
+ {"victory_trophy","트로피 세리머니","1위 완주 시 황금 트로피를 보여 줍니다.","Victory","Epic",1000,"Trophy"},
+ {"victory_cheer","승리의 환호","결과 화면에서 양팔을 들고 환호합니다.","Victory","Rare",500,"VictoryCheer"},
+ {"trail_blue","푸른 물빛","카약 뒤에 푸른 궤적을 남깁니다.","Trail","Uncommon",400,"BlueTrail"},
+ {"trail_rainbow","무지개 트레일","카약 뒤에 7색 궤적을 남깁니다.","Trail","Epic",1000,"RainbowTrail"},
+ {"aura_mint","민트 아우라","캐릭터 주변에 은은한 민트빛이 감돕니다.","Aura","Rare",800,"MintAura"},
+ {"aura_gold","황금 아우라","캐릭터 주변에 금빛 입자가 떠오릅니다.","Aura","Legendary",1500,"GoldAura"},
+ {"title_conqueror","강의 정복자","캐릭터 위에 표시되는 칭호입니다.","Title","Epic",1500,""},
+}
+for _,category in Catalog.Categories do Catalog.ByCategory[category.Id]=category end
+for order,row in rows do
+ local item={Id=row[1],Name=row[2],Description=row[3],Category=row[4],Rarity=row[5],Price=row[6],Currency="Coins",Asset=row[7],Thumbnail="",Active=true,SortOrder=order,Default=row[6]==0,PaymentType="Coins"}
+ if item.Id=="victory_confetti" or item.Id=="victory_trophy" then item.Active=false end
+ assert(not Catalog.ById[item.Id],"Duplicate shop ID")
+ Catalog.ById[item.Id]=item
+ table.insert(Catalog.Items,item)
+end
+-- Robux entries must supply real ProductId/PassId and a server receipt handler.
+-- Unknown payment types are deliberately rejected by the coin purchase path.
+return Catalog
+
