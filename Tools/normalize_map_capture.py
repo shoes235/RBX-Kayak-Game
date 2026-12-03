@@ -27,5 +27,18 @@ def normalize(source, output):
     image.save(output, quality=92, optimize=True)
 
 
+def verify_stable(previous, current):
+    """Compare two frames captured at least two seconds apart after camera warm-up."""
+    def sample(path):
+        with Image.open(path) as frame:
+            return np.asarray(frame.convert("RGB").resize((64, 36)), dtype=float)
+
+    difference = np.abs(sample(previous) - sample(current)).mean()
+    print(f"Mean RGB difference: {difference:.3f}")
+    return difference < 2.5
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--verify-stable":
+        sys.exit(0 if verify_stable(Path(sys.argv[2]), Path(sys.argv[3])) else 1)
     normalize(Path(sys.argv[1]), Path(sys.argv[2]))
