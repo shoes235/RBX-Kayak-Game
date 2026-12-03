@@ -1,7 +1,7 @@
 -- Run in Edit mode on the target authoring copy after the map templates are installed.
 assert(not game:GetService("RunService"):IsRunning(), "Edit mode required")
 local photos = {
-	EgyptianOasis = "rbxassetid://116208562793181",
+	EgyptianOasis = "rbxassetid://114938279068112",
 	FloodedCity = "rbxassetid://126226219938721",
 	FrozenOcean = "rbxassetid://125188732518281",
 	HauntedMansion = "rbxassetid://139722288259963",
@@ -10,8 +10,8 @@ local photos = {
 	RapidCanyon = "rbxassetid://101745942192326",
 	Sewer = "rbxassetid://80445308593074",
 	StormySea = "rbxassetid://118362000148418",
-	TropicalIsland = "rbxassetid://96193790217358",
-	VolcanicIsland = "rbxassetid://96605200678030",
+	TropicalIsland = "rbxassetid://70495287457216",
+	VolcanicIsland = "rbxassetid://122085452191303",
 	WildRiver = "rbxassetid://84632276555389",
 }
 local maps = game.ServerStorage.Maps
