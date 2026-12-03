@@ -123,8 +123,6 @@ render=function()
   row.State.Text=item and inventory.Equipped[item.Category]==id and "보유 중 · 장착 중"
    or inventory.Owned[id] and "보유 중" or item and item.Active and "상세 보기 / 구매" or "구매 불가"
  end
- shop.Title.Text=showOwned and "보유 상품" or tab=="Daily" and "일일 상점" or "캐쉬 상점"
- shop.InventoryButton.Text=showOwned and "상점으로 돌아가기" or "보유 상품"
  shop.VictoryRandom.Visible=showOwned
  shop.VictoryRandom.Text=inventory.VictoryRandom and "승리 랜덤: 켜짐" or "승리 랜덤: 꺼짐"
  shop.Empty.Visible=#ids==0
@@ -156,14 +154,12 @@ local function readRotation()
  rotation=nextRotation;render()
 end
 local function setTab(value)
- tab=value;showOwned=false;closeDetails()
+ tab=value;showOwned=value=="Inventory";closeDetails()
  shop.Products.CanvasPosition=Vector2.zero;render()
 end
 shop.Categories.Daily.Activated:Connect(function() setTab("Daily") end)
 shop.Categories.Cash.Activated:Connect(function() setTab("Cash") end)
-shop.InventoryButton.Activated:Connect(function()
- showOwned=not showOwned;closeDetails();shop.Products.CanvasPosition=Vector2.zero;render()
-end)
+shop.Categories.Inventory.Activated:Connect(function() setTab("Inventory") end)
 local function send(action,id,equip)
  if busy then return end
  busy=true;render();shop.Notice.Text="처리 중..."

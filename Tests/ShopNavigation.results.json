@@ -1,0 +1,16 @@
+{
+  "Passed": 11,
+  "Checks": [
+    "inventory tab shows owned items",
+    "inventory hides daily timer",
+    "owned item retains equip action",
+    "cash tab shows empty state",
+    "daily products and timer restored",
+    "center title remains shop",
+    "three tab order",
+    "separate inventory button removed",
+    "timer below cards",
+    "three cards per row",
+    "scrolling retained"
+  ]
+}

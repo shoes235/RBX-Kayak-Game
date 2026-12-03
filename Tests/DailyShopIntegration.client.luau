@@ -5,7 +5,7 @@ task.defer(function()
  local function check(name,ok) assert(ok,name);table.insert(checks,name) end
  local ok,err=xpcall(function()
   check("eight daily cards",rotation and #rotation.ItemIds==8)
-  setTab("Cash");check("cash empty state",shop.Empty.Visible and not shop.Products.Visible and shop.Title.Text=="캐쉬 상점")
+  setTab("Cash");check("cash empty state",shop.Empty.Visible and not shop.Products.Visible and tab=="Cash")
   setTab("Daily");check("daily tab restored",shop.Products.Visible)
   showOwned=true;render();check("owned inventory available",rows.kayak_classic and rows.kayak_classic.Visible)
   showOwned=false;render()
