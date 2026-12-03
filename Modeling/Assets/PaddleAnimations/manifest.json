@@ -1,0 +1,125 @@
+{
+  "creatorUserId": "1612444308",
+  "approvedByUser": true,
+  "clips": [
+    {
+      "id": "PA_001",
+      "side": "Left",
+      "assetId": "86346986699813"
+    },
+    {
+      "id": "PA_001",
+      "side": "Right",
+      "operationId": "c5adda96-df7d-49d4-9bd1-e42ff5257778",
+      "assetId": "98987419624141"
+    },
+    {
+      "id": "PA_002",
+      "side": "Left",
+      "operationId": "41634775-a421-4ba3-a766-02844ee5b261",
+      "assetId": "135984680651609"
+    },
+    {
+      "id": "PA_002",
+      "side": "Right",
+      "operationId": "2185679c-c42f-4add-af2d-efedf4c868e2",
+      "assetId": "121405895762928"
+    },
+    {
+      "id": "PA_003",
+      "side": "Left",
+      "operationId": "6f3bdebf-c70c-4236-b102-477273a2cc7a",
+      "assetId": "127541629209407"
+    },
+    {
+      "id": "PA_003",
+      "side": "Right",
+      "operationId": "ea5295ee-ee94-40db-be9f-f855fa656c2d",
+      "assetId": "133374819639129"
+    },
+    {
+      "id": "PA_004",
+      "side": "Left",
+      "operationId": "499e85f3-e9ad-4eef-ac9f-e8f76b42e958",
+      "assetId": "126954346143392"
+    },
+    {
+      "id": "PA_004",
+      "side": "Right",
+      "operationId": "8b366de5-1b89-4479-996b-eff11100a60d",
+      "assetId": "72155538794833"
+    },
+    {
+      "id": "PA_005",
+      "side": "Left",
+      "operationId": "62e7f4c4-6154-4708-89cc-79a4188b2a01",
+      "assetId": "123763519713189"
+    },
+    {
+      "id": "PA_005",
+      "side": "Right",
+      "operationId": "f10133d3-09d3-4dd1-b30f-c36958690801",
+      "assetId": "97904251624869"
+    },
+    {
+      "id": "PA_006",
+      "side": "Left",
+      "operationId": "17dd20e5-4715-4c92-9c77-60528bec623a",
+      "assetId": "116443674356647"
+    },
+    {
+      "id": "PA_006",
+      "side": "Right",
+      "operationId": "ae12293f-0e67-4359-a202-b49fb8a317bd",
+      "assetId": "129801350132800"
+    },
+    {
+      "id": "PA_007",
+      "side": "Left",
+      "operationId": "a8ac65f7-70ed-49d8-9532-d7e745245b17",
+      "assetId": "105518437568810"
+    },
+    {
+      "id": "PA_007",
+      "side": "Right",
+      "operationId": "f09161ea-fa73-4615-a0f6-f9e531f7f42d",
+      "assetId": "86764435782112"
+    },
+    {
+      "id": "PA_008",
+      "side": "Left",
+      "operationId": "5364da73-f2ec-4c0c-8579-53b6bd6cfda7",
+      "assetId": "102512594772499"
+    },
+    {
+      "id": "PA_008",
+      "side": "Right",
+      "operationId": "e7bf7cb5-3c97-4c3f-9d1c-ea0e3d8f2129",
+      "assetId": "94117419680398"
+    },
+    {
+      "id": "PA_009",
+      "side": "Left",
+      "operationId": "49e06d7d-55eb-452f-83e1-19a465abfce1",
+      "assetId": "132845494719005"
+    },
+    {
+      "id": "PA_009",
+      "side": "Right",
+      "operationId": "628ab29f-c1cf-43f1-adbc-a67825c36c16",
+      "assetId": "97855662462079"
+    },
+    {
+      "id": "PA_010",
+      "side": "Left",
+      "operationId": "a9551a60-fc65-482f-88fc-09f2710cccd6",
+      "assetId": "89128711503057"
+    },
+    {
+      "id": "PA_010",
+      "side": "Right",
+      "operationId": "44947417-81cf-4d31-8eed-5dede4bbc794",
+      "assetId": "74503603469354"
+    }
+  ]
+}

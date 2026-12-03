@@ -1,0 +1,34 @@
+{
+  "approved": true,
+  "approvalDate": "2026-12-03",
+  "items": [
+    {
+      "id": "trail_blue",
+      "name": "BlueTrail",
+      "price": 400,
+      "asset": "ShopAssets_BlueTrail.rbxm",
+      "preview": "ShopPreviews_BlueTrail.rbxm"
+    },
+    {
+      "id": "trail_rainbow",
+      "name": "RainbowTrail",
+      "price": 1000,
+      "asset": "ShopAssets_RainbowTrail.rbxm",
+      "preview": "ShopPreviews_RainbowTrail.rbxm"
+    },
+    {
+      "id": "aura_mint",
+      "name": "MintAura",
+      "price": 800,
+      "asset": "ShopAssets_MintAura.rbxm",
+      "preview": "ShopPreviews_MintAura.rbxm"
+    },
+    {
+      "id": "aura_gold",
+      "name": "GoldAura",
+      "price": 1500,
+      "asset": "ShopAssets_GoldAura.rbxm",
+      "preview": "ShopPreviews_GoldAura.rbxm"
+    }
+  ]
+}
