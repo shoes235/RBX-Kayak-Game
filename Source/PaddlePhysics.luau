@@ -338,7 +338,7 @@ end
 function Physics:board(r,boat,slot)
  local player=r.player
  local target=boat.model["Seat"..slot]
- if boat.capsized or target.Occupant or boat.reservations[slot] then return false end
+ if boat.capsized or target.Occupant or boat.reservations[slot] or (boat.returningCrew and boat.returningCrew[slot] and boat.returningCrew[slot]~=player.UserId) then return false end
  local previousSlot=boat.members[1]==player and 1 or 2
  if previousSlot~=slot then
   boat.members[previousSlot],boat.members[slot]=boat.members[slot],player
@@ -553,7 +553,7 @@ function Physics:update(dt)
   boat.hull.RescuePrompt.Enabled=rescuable
   boat.model:SetAttribute("ControlMode",self:occupied(boat)==2 and "Duo" or "Solo")
   boat.hull.FlipPrompt.Enabled=boat.capsized==true
-  for i=1,2 do boat.model["Seat"..i].BoardPrompt.Enabled=not boat.capsized and boat.model["Seat"..i].Occupant==nil end
+  for i=1,2 do boat.model["Seat"..i].BoardPrompt.Enabled=not boat.capsized and boat.model["Seat"..i].Occupant==nil and not (boat.returningCrew and boat.returningCrew[i]) end
   boat.previousVelocity=boat.hull.AssemblyLinearVelocity
  end
  for _,r in self.players do

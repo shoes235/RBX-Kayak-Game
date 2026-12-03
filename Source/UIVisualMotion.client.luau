@@ -28,6 +28,7 @@ local function bind(o)
   or o.Name=="Warning" and screen.Name=="PaddleHUD"
   or o.Name=="Place" and o.Parent.Parent.Name=="List"
   or o.Name=="Value" and o.Parent.Name=="Coins"
+  or o.Name=="Stats" and screen.Name=="PaddleHUD"
  if not button and not popup and not feedback then return end
  local connections={}
  bound[o]=connections

@@ -1,5 +1,12 @@
 return table.freeze({
  EffectDistance=240,
+ DecorationMoveThreshold=12,
+ DecorationUpdateInterval=.4,
+ GraphicsProfiles={
+  Low={Label="낮음",Next="Medium",Shadows=false,Bloom=false,DecorationDistance=180,EffectDistance=120,ParticleScale=.35},
+  Medium={Label="보통",Next="High",Shadows=true,Bloom=true,DecorationDistance=360,EffectDistance=200,ParticleScale=.7},
+  High={Label="높음",Next="Low",Shadows=true,Bloom=true,DecorationDistance=math.huge,EffectDistance=240,ParticleScale=1},
+ },
  EffectUpdateInterval=.05,
  WaterRayHeight=16,
  WaterRayDepth=40,
@@ -8,6 +15,9 @@ return table.freeze({
  WakeMinSpeed=3,
  WakeMaxRate=16,
  WakeSpeedScale=35,
+ WakeTurnRate=1.8,
+ WakeTurnBias=.45,
+ ImpactFoamCount=3,
  FOVGain=7,
  FOVResponse=4,
  ImpactShake=.08,

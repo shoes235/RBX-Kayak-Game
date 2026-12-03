@@ -10,19 +10,19 @@ function Maps.new(container, storage, shared)
 end
 
 function Maps:createRaceBounds(map)
- local finish=map:FindFirstChild("FinishLine")
  local start=map:FindFirstChild("Start")
- local finishGate=finish and finish.Value
+ local checkpoints=map:FindFirstChild("Checkpoints")
+ local finishGate=checkpoints and checkpoints:FindFirstChild("Finish")
  if not start or not finishGate then return end
  local bounds=Instance.new("Folder")
  bounds.Name="RaceBounds"
  bounds.Parent=map
- local width=(map:GetAttribute("ChannelWidth") or map:GetAttribute("BoundsX") or 252)+40
- local function wall(name,cf)
+ local width=(map:GetAttribute("ChannelWidth") or 252)+80
+ local function wall(name,cf,size)
   local part=Instance.new("Part")
   part.Name=name
-  part.Size=Vector3.new(width,32,8)
-  part.CFrame=cf*CFrame.new(0,16,0)
+  part.Size=size
+  part.CFrame=cf
   part.Transparency=1
   part.Anchored=true
   part.CanCollide=true
@@ -30,13 +30,13 @@ function Maps:createRaceBounds(map)
   part.CanQuery=false
   part.Parent=bounds
  end
- wall("StartBoundary",start.CFrame*CFrame.new(0,0,8))
- wall("FinishBoundary",finishGate.CFrame*CFrame.new(0,0,-8))
+ wall("StartBoundary",start.CFrame*CFrame.new(0,20,10),Vector3.new(width,40,10))
+ wall("FinishBoundary",finishGate.CFrame*CFrame.new(0,20,-10),Vector3.new(width,40,10))
  for _,surface in map:GetChildren() do
   if surface:IsA("BasePart") and (surface.Name=="River" or surface.Name=="WaterSegment") then
    local half=surface.Size.X/2+5
-   wall("LeftBoundary",surface.CFrame*CFrame.new(-half,16,0))
-   wall("RightBoundary",surface.CFrame*CFrame.new(half,16,0))
+   wall("LeftBoundary",surface.CFrame*CFrame.new(-half,20,0),Vector3.new(10,40,surface.Size.Z+12))
+   wall("RightBoundary",surface.CFrame*CFrame.new(half,20,0),Vector3.new(10,40,surface.Size.Z+12))
   end
  end
 end

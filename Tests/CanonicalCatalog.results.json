@@ -1,0 +1,172 @@
+{
+  "products": 84,
+  "maps": [
+    [
+      "TropicalIsland",
+      "rbxassetid://113986542753920",
+      21
+    ],
+    [
+      "RapidCanyon",
+      "rbxassetid://90460894612949",
+      22
+    ],
+    [
+      "FrozenOcean",
+      "rbxassetid://114742200787444",
+      21
+    ],
+    [
+      "FloodedCity",
+      "rbxassetid://118952557611113",
+      21
+    ],
+    [
+      "PirateBay",
+      "rbxassetid://95106131297958",
+      23
+    ],
+    [
+      "StormySea",
+      "rbxassetid://79074250134510",
+      22
+    ],
+    [
+      "VolcanicIsland",
+      "rbxassetid://96468975066520",
+      22
+    ],
+    [
+      "WildRiver",
+      "rbxassetid://125617407278494",
+      23
+    ],
+    [
+      "Sewer",
+      "rbxassetid://122639988715167",
+      23
+    ],
+    [
+      "HauntedMansion",
+      "rbxassetid://139535818135640",
+      24
+    ],
+    [
+      "EgyptianOasis",
+      "rbxassetid://118572284954013",
+      24
+    ],
+    [
+      "LostOcean",
+      "rbxassetid://84024645215228",
+      24
+    ]
+  ],
+  "active": [
+    "kayak_classic",
+    "kayak_racing",
+    "kayak_log",
+    "kayak_duck",
+    "kayak_ghost",
+    "kayak_pirate",
+    "paddle_default",
+    "paddle_wood",
+    "paddle_glow",
+    "paddle_gold",
+    "paddle_banana",
+    "effect_bubbles",
+    "effect_rainbow",
+    "effect_ghost",
+    "victory_cheer",
+    "trail_blue",
+    "trail_rainbow",
+    "aura_mint",
+    "aura_gold",
+    "title_conqueror",
+    "kayak_toaster",
+    "paddle_spatula",
+    "PA_001",
+    "PA_002",
+    "PA_003",
+    "PA_004",
+    "PA_005",
+    "PA_006",
+    "PA_007",
+    "PA_008",
+    "PA_009",
+    "PA_010",
+    "KAYAK_BANANA",
+    "KAYAK_BATHTUB",
+    "KAYAK_HOTDOG",
+    "KAYAK_TOILET",
+    "KAYAK_CARDBOARD",
+    "KAYAK_CROCODILE",
+    "KAYAK_WATERMELON",
+    "KAYAK_COFFIN",
+    "KAYAK_SUSHI",
+    "KAYAK_SLIPPER",
+    "KAYAK_SHOPPING_CART",
+    "KAYAK_BREAD",
+    "KAYAK_BANANA_GOLD",
+    "KAYAK_UFO"
+  ],
+  "art": 84,
+  "items": 49,
+  "inactive": [
+    "victory_confetti",
+    "victory_trophy",
+    "VE_001",
+    "VE_002",
+    "VE_003",
+    "VE_004",
+    "VE_005",
+    "VE_006",
+    "VE_007",
+    "VE_008",
+    "VE_009",
+    "VE_010",
+    "VE_011",
+    "VE_012",
+    "VE_013",
+    "VE_014",
+    "VE_015",
+    "VE_016",
+    "VE_017",
+    "VE_018",
+    "VE_019",
+    "VE_020",
+    "VE_021",
+    "VE_022",
+    "VE_023",
+    "VE_024",
+    "VE_025",
+    "VE_026",
+    "VE_027",
+    "VE_028",
+    "VE_D001",
+    "VE_D002",
+    "VE_D003",
+    "VE_D004",
+    "VE_D005",
+    "VE_D006",
+    "VE_D007",
+    "VE_D008"
+  ],
+  "duplicateRemotes": [],
+  "streaming": true,
+  "missingArt": [],
+  "mapIntroductionPhotos": {
+    "VolcanicIsland": "rbxassetid://122085452191303",
+    "StormySea": "rbxassetid://118362000148418",
+    "FloodedCity": "rbxassetid://126226219938721",
+    "Sewer": "rbxassetid://80445308593074",
+    "TropicalIsland": "rbxassetid://70495287457216",
+    "WildRiver": "rbxassetid://84632276555389",
+    "LostOcean": "rbxassetid://100813796877374",
+    "EgyptianOasis": "rbxassetid://114938279068112",
+    "PirateBay": "rbxassetid://106872877482318",
+    "HauntedMansion": "rbxassetid://139722288259963",
+    "FrozenOcean": "rbxassetid://125188732518281",
+    "RapidCanyon": "rbxassetid://101745942192326"
+  }
+}

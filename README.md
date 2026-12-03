@@ -8,7 +8,7 @@ Roblox Studio에서 실행하는 1인 및 2인 물리 협동 카약 레이싱 �
 
 ## 실행
 
-1. 최신 12종 맵과 개그 카약은 Roblox Studio에서 Paddle Panic Place `99998777309065`의 저장 버전 31을 연다. 이 버전은 클라우드에 저장했으며 미게시다. 로컬 `Paddle Panic.rbxl`은 이전 파일로 최종 신규 맵 버전을 포함하지 않는다.
+1. 저장소 루트의 `Paddle Panic.rbxl`을 Roblox Studio에서 연다. 이 파일이 유일한 개발 기준 place다. 맵 12개는 ServerStorage.Maps에 보관하고 선택한 맵을 레이스 때 Workspace에 복제한다.
 2. **Play**를 실행하면 공유 로비에 스폰된다. 다인 테스트는 **Server & Clients**에서 진행한다. 로비 전광판에서 서버 인원과 라운드 상태를 확인할 수 있다. 난간에는 투명 충돌벽이 있으며, 로비 경계 밖으로 밀려나면 스폰 지점으로 복귀한다.
 3. 기본 SOLO 서버에서 시작한다. 30초 대기 → 모드 투표 12초 → 맵 투표 12초 → 팀 배정 → 준비 3초 순서다. DUO는 2명 이상이 필요하다. AFK 버튼을 켜면 참가를 건너뛴다.
 4. 좌측 상점·서버·파티 버튼은 각각 중앙 팝업을 연다. 코인은 좌측 상단에 표시한다. SOLO·DUO는 시작 Place 하나를 공유하며 DUO만 예약 서버로 배정한다. 실제 이동은 시작 Place 게시 후 검증해야 한다. 설정과 검증 내역은 [서버·파티·모드 확장](Docs/Development/MODES.md)을 참고한다.
@@ -84,5 +84,5 @@ Roblox Studio에서 실행하는 1인 및 2인 물리 협동 카약 레이싱 �
 - `ReplicatedStorage.PaddlePanic.PhysicsConfig`에서 충돌 기준, 레그돌, 수영, 전복, 재탑승 거리와 보호 시간, 자동 복구를 조정한다.
 - `PaddlePhysics`는 서버 상태·좌석 검증·수영·복구·공통 물리 효과를, `PaddleRagdoll`은 Motor6D 및 AnimationConstraint 관절 전환을 담당한다.
 - `Source/`는 Studio 스크립트의 검토용 소스 사본이다. 자동 동기화는 구성하지 않았다. Studio 편집 후 소스 사본을 갱신해야 한다.
-- `Paddle Panic.before-physics.rbxl`은 변경 전 백업이다.
+- 이전 단계별 place는 `Backups/Places/`에 보관한다. 개발 및 테스트 절차는 [AGENTS.md](AGENTS.md)를 따른다.
 - 최신 구현 범위·연동 방법·실행 검증 및 제한은 [물리 시스템 개발 기록](Docs/Development/PHYSICS.md)을 참고한다.

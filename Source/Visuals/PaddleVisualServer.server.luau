@@ -4,6 +4,8 @@ local assets=shared.VisualAssets
 local config=require(shared.VisualConfig)
 local boats=workspace.PaddlePanic.Kayaks
 local Cosmetics=require(script.Parent.PaddleCosmetics)
+local Playback=require(shared.PaddleAnimationPlayback)
+local Definitions=require(shared.PaddleAnimationData)
 local records={}
 local colorIndex=0
 
@@ -29,6 +31,7 @@ boats.ChildAdded:Connect(styleBoat)
 for _,boat in boats:GetChildren() do styleBoat(boat) end
 
 local function unequip(record)
+ if record.playback then record.playback:destroy();record.playback=nil end
  if not record.gear then return end
  for _,track in record.tracks do track:Stop(config.AnimationBlend);track:Destroy() end
  for _,ik in record.iks do ik:Destroy() end
@@ -51,7 +54,6 @@ local function refresh(player)
  end
  if record.gear and record.gear.Parent==character then return end
  unequip(record)
- if humanoid.RigType~=Enum.HumanoidRigType.R15 then warn('PaddleVisual requires the project R15 rig');return end
  local gear=Cosmetics.paddle(player):Clone()
  gear.Name='EquippedPaddle'
  gear:PivotTo(root.CFrame*config.IdleOffset)
@@ -59,6 +61,8 @@ local function refresh(player)
  motor.Name='PaddleGrip';motor.Part0=root;motor.Part1=gear.Shaft;motor.C0=config.IdleOffset;motor.Parent=gear.Shaft
  gear.Parent=character
  record.gear=gear
+ record.hidden=false;record.transparency={}
+ for _,part in gear:GetDescendants() do if part:IsA('BasePart') then record.transparency[part]=part.Transparency end end
  record.iks={}
  for _,side in {'Left','Right'} do
   local hand=character:FindFirstChild(side..'Hand')
@@ -72,7 +76,10 @@ local function refresh(player)
  local animator=humanoid:FindFirstChildOfClass('Animator')
  if not animator then warn('PaddleVisual: character Animator missing');unequip(record);return end
  record.tracks={}
+ record.playback=Playback.new(animator,humanoid.RigType.Name,assets.Animations,config)
+ record.playback:setItem(player:GetAttribute('EquippedPaddleAnimation'))
  for _,animation in assets.Animations:GetChildren() do
+  if animation.Name~='Idle' or humanoid.RigType~=Enum.HumanoidRigType.R15 then continue end
   local ok,track=pcall(function() return animator:LoadAnimation(animation) end)
   if ok then
    track.Priority=animation.Name=='Idle' and Enum.AnimationPriority.Action or Enum.AnimationPriority.Action2
@@ -86,11 +93,16 @@ end
 local function stroke(player,side)
  local record=records[player]
  if not record or not record.gear then return end
- local track=record.tracks['Paddle'..side]
- local opposite=record.tracks['Paddle'..(side=='Left' and 'Right' or 'Left')]
- if opposite and opposite.IsPlaying then opposite:Stop(config.AnimationBlend) end
- if track and not track.IsPlaying then
-  track:Play(config.AnimationBlend,config.AnimationWeight,math.max(track.Length,.5)/config.StrokeDuration)
+ if record.playback then
+  local _,effectiveId=record.playback:stroke(side)
+  local item=effectiveId and Definitions.ById[effectiveId]
+  record.gear:SetAttribute('ClipDrivesPaddle',item and item.IncludesPaddleJoint or false)
+  record.gear:SetAttribute('HandsOnly',item and item.HandsOnly or false)
+  local hidden=item and item.HidePaddle or false
+  if record.hidden~=hidden then
+   record.hidden=hidden
+   for part,transparency in record.transparency do if part.Parent then part.Transparency=hidden and 1 or transparency end end
+  end
  end
 end
 
@@ -101,6 +113,14 @@ local function register(player)
  local function changed() task.defer(refresh,player) end
  connect(player:GetAttributeChangedSignal('PaddleState'),changed)
  connect(player:GetAttributeChangedSignal('Boat'),changed)
+ connect(player:GetAttributeChangedSignal('EquippedPaddleAnimation'),function()
+  if record.playback then record.playback:setItem(player:GetAttribute('EquippedPaddleAnimation')) end
+  if record.gear then record.gear:SetAttribute('ClipDrivesPaddle',false);record.gear:SetAttribute('HandsOnly',false) end
+  if record.hidden then
+   for part,transparency in record.transparency do if part.Parent then part.Transparency=transparency end end
+   record.hidden=false
+  end
+ end)
  connect(player:GetAttributeChangedSignal('EquippedPaddle'),function() unequip(record);changed() end)
  for _,category in {'Kayak','Effect'} do
   connect(player:GetAttributeChangedSignal('Equipped'..category),function()

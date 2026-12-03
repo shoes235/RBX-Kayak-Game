@@ -1,0 +1,11 @@
+local RunService = game:GetService("RunService")
+local model = script.Parent
+local bubble = model:WaitForChild("Bubble")
+local cycleSeconds = model:WaitForChild("CycleSeconds")
+local connection = RunService.Heartbeat:Connect(function()
+    local period = math.max(0.1, cycleSeconds.Value)
+    bubble.Color = Color3.fromHSV(workspace:GetServerTimeNow() % period / period, 0.72, 1)
+end)
+script.Destroying:Connect(function()
+    connection:Disconnect()
+end)

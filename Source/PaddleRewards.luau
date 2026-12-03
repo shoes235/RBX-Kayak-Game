@@ -47,7 +47,11 @@ function Rewards.settle(data,boat,player,left)
  if boat.rewards[player] then return boat.rewards[player] end
  local r=Rewards.calculate(boat.contributions[player],boat.race.finished,boat.race.finishRank,left)
  local time=boat.race.finished and boat.race.finished-boat.startsAt
- local ok=data:complete(player,boat.roundId,r,boat.recordKey or boat.mapId,time,boat.race.finishRank)
+ local prior=boat.rejoinCredits and boat.rejoinCredits[player] or 0
+ local payment=table.clone(r)
+ payment.total=math.max(0,r.total-prior)
+ local ok=data:complete(player,boat.roundId,payment,boat.recordKey or boat.mapId,time,boat.race.finishRank)
+ r.credited=ok and payment.total or 0
  if not ok then r.total=0;r.participation=0;r.finish=0;r.rank=0;r.coop=0;r.reason="DATA UNAVAILABLE" end
  boat.rewards[player]=r
  return r

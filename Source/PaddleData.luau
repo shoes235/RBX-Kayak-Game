@@ -288,12 +288,12 @@ function Data:receipt(player,receipt,coins)
  return saved,saved and "Saved" or "SavePending"
 end
 
-function Data:participate(player,id)
+function Data:participate(player,id,alreadyCounted)
  if not self:ready(player) then return false end
  local e=self.profiles[player]
  if e.rounds[id] then return false end
  e.rounds={[id]="Started"}
- e.data.Participations+=1
+ if not alreadyCounted or not self.store then e.data.Participations+=1 end
  self:publish(player,e.data)
  return true
 end

@@ -5,6 +5,12 @@ local config=require(shared:WaitForChild('EnvironmentConfig'))
 local assets=shared:WaitForChild('VisualAssets'):WaitForChild('Effects')
 local boats=workspace:WaitForChild('PaddlePanic'):WaitForChild('Kayaks')
 local player=Players.LocalPlayer
+local profile
+local function updateQuality()
+ profile=config.GraphicsProfiles[player:GetAttribute('GraphicsQuality') or 'Medium'] or config.GraphicsProfiles.Medium
+end
+player:GetAttributeChangedSignal('GraphicsQuality'):Connect(updateQuality)
+updateQuality()
 local ui=player.PlayerGui:WaitForChild('RacePresentation')
 local startLights=ui.Countdown:FindFirstChild('StartLights')
 local raceAudio=game:GetService('SoundService'):WaitForChild('RaceEffects')
@@ -30,7 +36,7 @@ local function waterAt(position)
  return hit and hit.Material==Enum.Material.Water and hit.Position or nil
 end
 local function emitAt(effect,position,count)
- effect.attachment.WorldPosition=position;effect.emitter:Emit(count)
+ effect.attachment.WorldPosition=position;effect.emitter:Emit(math.max(1,math.round(count*profile.ParticleScale)))
 end
 local function register(p)
  players[p]={splash=emitter('PaddleSplash',assets.Splash),entry=emitter('WaterEntry',assets.Splash),stamp=0,entered=false}
@@ -71,7 +77,7 @@ RunService.Heartbeat:Connect(function(dt)
   if not root then continue end
   if r.character~=c then r.character=c;r.entered=false;r.stamp=math.max(p:GetAttribute('LeftPaddleAt') or 0,p:GetAttribute('RightPaddleAt') or 0) end
   local state=p:GetAttribute('PaddleState')
-  local near=camera and (root.Position-camera.CFrame.Position).Magnitude<config.EffectDistance
+  local near=camera and (root.Position-camera.CFrame.Position).Magnitude<profile.EffectDistance
   local wetState=state=='Swimming' or state=='Ragdoll'
   if not wetState then r.entered=false end
   if near and wetState and not r.entered then
@@ -100,16 +106,27 @@ RunService.Heartbeat:Connect(function(dt)
  end
  for b,r in boatEffects do
   local hull=b:FindFirstChild('Hull');if not hull then continue end
-  local near=camera and (hull.Position-camera.CFrame.Position).Magnitude<config.EffectDistance
+  local near=camera and (hull.Position-camera.CFrame.Position).Magnitude<profile.EffectDistance
   local speed=(hull.AssemblyLinearVelocity*Vector3.new(1,0,1)).Magnitude
   local active=near and phase=='Playing' and speed>config.WakeMinSpeed and not b:GetAttribute('Capsized') and b:GetAttribute('RaceStatus')=='Racing'
-  for sign,e in {[-1]=r.left,[1]=r.right} do
-   local point=hull.CFrame:PointToWorldSpace(Vector3.new(sign*1.45,-.6,5.9))
-   local water=active and waterAt(point) or nil
-   e.emitter.Enabled=water~=nil
-   if water then
-    e.attachment.WorldPosition=water+Vector3.yAxis*.06
-    e.emitter.Rate=config.WakeMaxRate*math.clamp(speed/config.WakeSpeedScale,0,1)
+  local impactAt=b:GetAttribute('LastImpactAt') or 0
+  local hit=r.impactAt~=nil and impactAt>r.impactAt
+  r.impactAt=impactAt
+  if not active then
+   if r.left.emitter.Enabled then r.left.emitter.Enabled=false end
+   if r.right.emitter.Enabled then r.right.emitter.Enabled=false end
+  else
+   local intensity=math.clamp((speed-config.WakeMinSpeed)/(config.WakeSpeedScale-config.WakeMinSpeed),0,1)
+   local turn=math.clamp(hull.AssemblyAngularVelocity.Y/config.WakeTurnRate,-1,1)
+   for sign,e in {[-1]=r.left,[1]=r.right} do
+    local point=hull.CFrame:PointToWorldSpace(Vector3.new(sign*1.45,-.6,5.9))
+    local water=waterAt(point)
+    e.emitter.Enabled=water~=nil
+    if water then
+     e.attachment.WorldPosition=water+Vector3.yAxis*.06
+     e.emitter.Rate=config.WakeMaxRate*intensity*(1+sign*turn*config.WakeTurnBias)*profile.ParticleScale
+     if hit then e.emitter:Emit(math.max(1,math.round(config.ImpactFoamCount*profile.ParticleScale))) end
+    end
    end
   end
   if b:GetAttribute('FinishTime') and not r.finished then

@@ -3,6 +3,8 @@ local RunService=game:GetService('RunService')
 local shared=game.ReplicatedStorage:WaitForChild('PaddlePanic')
 local assets=shared:WaitForChild('VisualAssets')
 local config=require(shared:WaitForChild('VisualConfig'))
+local Pose=require(shared.PaddleAnimationPose)
+local R6Grip=require(shared.PaddleR6Grip)
 local records={}
 
 local function clear(record)
@@ -41,11 +43,17 @@ RunService.PreAnimation:Connect(function(dt)
    record.side=side;record.lastLeft=left;record.lastRight=right
   end
   local elapsed=now-record.phaseStart
-  local t=math.clamp(elapsed/config.StrokeDuration,0,1)
-  local strength=math.sin(t*math.pi)
-  local target=config.IdleOffset*CFrame.new(record.side*.15*strength,-.35*strength,config.StrokeReach*(t*2-1)*strength)
-   *CFrame.Angles(0,-record.side*math.rad(16)*strength,-record.side*config.StrokeTilt*strength)
+  if gear:GetAttribute('ClipDrivesPaddle') then
+   motor.C0=config.IdleOffset;record.pose=config.IdleOffset;continue
+  end
+  local target=Pose.target(config,record.side,elapsed)
   record.pose=record.pose:Lerp(target,1-math.exp(-config.PoseResponse*math.min(dt,.1)))
   motor.C0=record.pose
+ end
+end)
+
+RunService.PreSimulation:Connect(function()
+ for player,record in records do
+  if record.gear and player.Character then R6Grip.apply(player.Character,record.gear) end
  end
 end)
