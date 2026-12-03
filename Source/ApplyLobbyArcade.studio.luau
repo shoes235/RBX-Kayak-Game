@@ -47,6 +47,7 @@ local function comicIcon(parent,name,index,x,size)
  local old=parent:FindFirstChild(name)
  if old and old:IsA("TextLabel") then old:Destroy() end
  local icon=child(parent,"ImageLabel",name)
+ parent.ClipsDescendants=false
  icon.BackgroundTransparency=1
  icon.AnchorPoint=Vector2.new(0,.5)
  icon.Position=UDim2.new(0,x,.5,0)
@@ -66,8 +67,8 @@ local function title(button,base,dots,icon,en,ko)
  button.AutoButtonColor=false
  surface(button,base,dots)
  button.TextTransparency = 1
- comicIcon(button,"LobbyIcon",icon,4,30)
- label(button,"LobbyCaption",en,36,1)
+ comicIcon(button,"LobbyIcon",icon,-10,52)
+ label(button,"LobbyCaption",en,45,1)
  translations[en] = ko
 end
 title(session.Lobby.ShopButton,"FFD447","E8AF25",0,"Shop","상점")
@@ -105,9 +106,9 @@ session.Coins.Size=UDim2.fromOffset(126,44)
 session.Coins.Outline.Color=white
 local bounds=session.Coins:FindFirstChildOfClass("UISizeConstraint")
 if bounds then bounds.MinSize=Vector2.new(0,bounds.MinSize.Y) end
-comicIcon(session.Coins,"CoinIcon",5,6,29)
-session.Coins.Value.Position=UDim2.fromOffset(39,5)
-session.Coins.Value.Size=UDim2.new(1,-45,1,-10)
+comicIcon(session.Coins,"CoinIcon",5,-6,46)
+session.Coins.Value.Position=UDim2.fromOffset(44,5)
+session.Coins.Value.Size=UDim2.new(1,-50,1,-10)
 session.Coins.Value.Font=Enum.Font.GothamBlack
 local loc=game:GetService("LocalizationService")
 local strings=child(loc,"LocalizationTable","LobbyArcadeStrings")
