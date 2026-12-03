@@ -41,6 +41,7 @@ local rows={
 for _,category in Catalog.Categories do Catalog.ByCategory[category.Id]=category end
 for order,row in rows do
  local item={Id=row[1],Name=row[2],Description=row[3],Category=row[4],Rarity=row[5],Price=row[6],Currency="Coins",Asset=row[7],Thumbnail="",Active=true,SortOrder=order,Default=row[6]==0,PaymentType="Coins"}
+ item.IsDailyShopEligible=row[8]~=false;item.ShopWeight=row[9] or 1
  if item.Id=="victory_confetti" or item.Id=="victory_trophy" then item.Active=false end
  assert(not Catalog.ById[item.Id],"Duplicate shop ID")
  Catalog.ById[item.Id]=item
@@ -54,7 +55,14 @@ for _,v in Victory.Items do
   Asset="",Thumbnail=v.IconId,Active=v.IsEnabled and v.AssetStatus=="Approved",SortOrder=100+v.SortOrder,Default=v.IsDefault,PaymentType="Coins",
   VictoryId=v.Id,Mode=v.Mode,AssetStatus=v.AssetStatus}
  assert(not Catalog.ById[item.Id],"Duplicate victory catalog ID")
+ item.IsDailyShopEligible=v.IsDailyShopEligible~=false;item.ShopWeight=v.ShopWeight or 1
  Catalog.ById[item.Id]=item;table.insert(Catalog.Items,item)
+end
+-- These fields only control rotation eligibility; IDs, prices and ownership stay unchanged.
+for _,item in Catalog.Items do
+ local assets=script.Parent:FindFirstChild("ShopAssets")
+ local asset=assets and assets:FindFirstChild(item.Asset)
+ item.IsDailyShopEligible=item.IsDailyShopEligible and not item.Default and (item.Asset=="" or asset~=nil and asset:GetAttribute("Approved")==true)
 end
 return Catalog
 

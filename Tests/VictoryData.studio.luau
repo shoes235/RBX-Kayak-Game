@@ -30,7 +30,8 @@ local catalog=require(fixture.ShopCatalog)
 local writes={};local fail=false
 local store={UpdateAsync=function(_,key,callback) if fail then error("simulated write failure") end;local result=callback(writes[key]);if result then writes[key]=result end;return result end}
 local settings={Attempts=1,RetryDelay=0,LeaseSeconds=180,ShutdownSeconds=2}
-local data=require(dataModule).new(store,settings)
+local salePolicy={canPurchase=function(_,id) return id=="VE_001","NotInDailyShop" end}
+local data=require(dataModule).new(store,settings,salePolicy)
 local attrs={};local player={UserId=1,Parent=true,SetAttribute=function(_,k,v)attrs[k]=v end}
 check("profile load",data:load(player));check("default granted",data.profiles[player].data.Owned.VE_003==true)
 data.profiles[player].data.Coins=1000
@@ -40,7 +41,7 @@ local ok,code=data:shop(player,"Buy","VE_001",true);check("duplicate blocked",no
 ok,code=data:shop(player,"Buy","VE_028",true);check("unreviewed blocked",not ok and code=="AssetPending")
 check("random setting",data:shop(player,"Random","Victory",true))
 check("release",data:release(player))
-local reconnect=require(dataModule).new(store,settings)
+local reconnect=require(dataModule).new(store,settings,salePolicy)
 check("profile reload",reconnect:load(player))
 local p=reconnect.profiles[player].data
 check("ownership equipment random round trip",p.Owned.VE_001 and p.Equipped.Victory=="VE_001" and p.VictoryRandom and p.Coins==750)

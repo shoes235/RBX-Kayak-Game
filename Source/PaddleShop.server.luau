@@ -2,6 +2,36 @@ local Players=game:GetService("Players")
 local shared=game.ReplicatedStorage.PaddlePanic
 local Catalog=require(shared.ShopCatalog)
 local Data=require(script.Parent.PaddleData)
+local Http=game:GetService("HttpService")
+local Run=game:GetService("RunService")
+local Config=require(script.Parent.ShopRotationConfig)
+local Repository=require(script.Parent.ShopRotationRepository)
+local DailyShop=require(script.Parent.DailyShopService)
+local store
+if Run:IsStudio() and Config.StudioSessionOnly then
+ -- Studio preview cannot read or overwrite the production rotation.
+ local values={}
+ store={
+  GetAsync=function(_,key) return values[key] end,
+  UpdateAsync=function(_,key,transform) values[key]=transform(values[key]);return values[key] end,
+ }
+ shared:SetAttribute("DailyShopEnvironment","StudioPreview")
+else
+ store=game:GetService("DataStoreService"):GetDataStore(Run:IsStudio() and Config.StudioStoreName or Config.StoreName)
+ shared:SetAttribute("DailyShopEnvironment",Run:IsStudio() and "StudioTestStore" or "Live")
+end
+local daily=DailyShop.new(Catalog,Config,Repository.new(store,Config),os.time,function(rotation)
+ shared:SetAttribute("DailyShopRotation",Http:JSONEncode(rotation))
+end)
+Data.dailyShop=daily
+task.spawn(function()
+ while true do
+  local ok=daily:refresh()
+  shared:SetAttribute("DailyShopReady",ok)
+  if not ok and daily.lastError then warn("Daily shop refresh failed: "..daily.lastError) end
+  task.wait(Config.RefreshCheckSeconds)
+ end
+end)
 local request=shared.ShopRequest
 local last={}
 

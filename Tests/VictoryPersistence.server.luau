@@ -11,7 +11,8 @@ local ok,result=xpcall(function()
  defs.ById.VE_001.IsEnabled=true;defs.ById.VE_001.AssetStatus="Approved"
  local store=game:GetService("DataStoreService"):GetDataStore("VictoryEmoteVerification_v1")
  local adapter={UpdateAsync=function(_,_,callback) return store:UpdateAsync(key,callback) end}
- local data=require(fixture.PaddleData).new(adapter,{Attempts=2,RetryDelay=.5,LeaseSeconds=60,ShutdownSeconds=5})
+ local salePolicy={canPurchase=function(_,id) return id=="VE_001","NotInDailyShop" end}
+ local data=require(fixture.PaddleData).new(adapter,{Attempts=2,RetryDelay=.5,LeaseSeconds=60,ShutdownSeconds=5},salePolicy)
  local player=Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
  assert(data:load(player),"Load failed")
  if stage==1 then

@@ -43,8 +43,8 @@ local function profile(value)
  return result
 end
 
-function Data.new(store,settings)
- return setmetatable({store=store,config=settings or config,profiles={},closing=false},Data)
+function Data.new(store,settings,dailyShop)
+ return setmetatable({store=store,config=settings or config,profiles={},closing=false,dailyShop=dailyShop},Data)
 end
 
 function Data:publish(player,p)
@@ -122,6 +122,9 @@ function Data:shop(player,action,id,equipAfter)
   if not emote or not emote.IsEnabled or emote.AssetStatus~="Approved" then return false,"AssetPending" end
  end
  if action=="Buy" then
+  if not self.dailyShop then return false,"ShopUnavailable" end
+  local allowed,reason=self.dailyShop:canPurchase(id)
+  if not allowed then return false,reason end
   if p.Owned[id] then return false,"Owned" end
   if not item.Active then return false,"Unavailable" end
   if item.Currency~="Coins" or item.PaymentType~="Coins" then return false,"PaymentUnavailable" end

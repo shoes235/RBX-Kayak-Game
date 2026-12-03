@@ -1,0 +1,96 @@
+{
+  "unit": {
+    "Storage": "isolated in-memory failure simulation",
+    "Checks": {
+      "1": "KST midnight starts rotation",
+      "2": "one second before midnight uses previous day",
+      "3": "restart within day keeps rotation ID",
+      "4": "configured reset hour",
+      "5": "eight unique items",
+      "6": "same seed independent of DT order",
+      "7": "no repeats when enough fresh items",
+      "8": "empty catalog safe",
+      "9": "short catalog fills without duplicates",
+      "10": "inactive excluded",
+      "11": "event or reward opt-out excluded",
+      "12": "default rewards excluded",
+      "13": "category caps relax when pool is short",
+      "14": "category minimum and maximum honored",
+      "15": "category minimum can reuse previous stock when required",
+      "16": "specific rarity simulation",
+      "17": "rarity probability independent of item count",
+      "18": "individual item weight honored within rarity",
+      "19": "lost update response retains confirmed list",
+      "20": "restart or changed catalog does not reroll",
+      "21": "concurrent servers adopt first committed list",
+      "22": "repository outage never returns unconfirmed list",
+      "23": "service loads confirmed rotation",
+      "24": "cached refresh avoids DataStore requests",
+      "25": "current item allowed",
+      "26": "out-of-rotation buy blocked",
+      "27": "unknown ID blocked",
+      "28": "disabled item blocked without reroll",
+      "29": "buy just before expiry allowed",
+      "30": "buy exactly at expiry blocked",
+      "31": "next day refresh succeeds",
+      "32": "second server gets same next-day rotation",
+      "33": "service outage fails closed",
+      "34": "outage retries are throttled",
+      "35": "service recovers after outage",
+      "36": "legacy profile loads without migration loss",
+      "37": "non-sale purchase cannot debit coins",
+      "38": "purchase persists debit and ownership together",
+      "39": "duplicate purchase cannot double debit",
+      "40": "purchase does not replace daily item",
+      "41": "uncertain profile save remains pending",
+      "42": "pending purchase blocks further mutation",
+      "43": "retry persists both debit and item",
+      "44": "profile release",
+      "45": "rejoin keeps purchase receipt and equipment",
+      "46": "insufficient funds blocked",
+      "47": "expired rotation cannot charge",
+      "48": "owned equipment still works after rotation",
+      "49": "missing rotation policy fails closed"
+    },
+    "SampleCount": 2000,
+    "Passed": 49,
+    "LegendaryEqualWeightSamples": 990
+  },
+  "integration": {
+    "Passed": 12,
+    "Checks": [
+      "eight daily cards",
+      "cash empty state",
+      "daily tab restored",
+      "owned inventory available",
+      "card opens details",
+      "confirmation opens",
+      "purchase charges DT price",
+      "owned card state",
+      "duplicate purchase preserves coins",
+      "equipment preserved",
+      "vertical scrolling available",
+      "expired list hidden"
+    ]
+  },
+  "datastore": {
+    "Rotation": {
+      "EndsAt": 1796310000,
+      "Version": 1,
+      "RotationID": "V5ed48656ccf044a3854c",
+      "ItemIds": {
+        "1": "kayak_racing",
+        "2": "paddle_wood"
+      },
+      "StartsAt": 1796223600
+    },
+    "Passed": true,
+    "Store": "PaddleDailyShop_Test_v1",
+    "Key": "V5ed48656ccf044a3854c"
+  },
+  "persistence": {
+    "Check": "Persisted rotation survives Play session end and fresh read",
+    "Passed": true,
+    "RotationID": "V5ed48656ccf044a3854c"
+  }
+}
